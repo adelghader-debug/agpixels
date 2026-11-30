@@ -74,11 +74,12 @@ h1 em, h2 em, .accent { font-style: italic; color: #fff; }
 .nav a { text-decoration: none; transition: color .2s; }
 .nav a:hover { color: var(--ink); }
 .header-phone, .header-whatsapp { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; text-decoration: none; color: var(--ink); white-space: nowrap; }
-.header-phone { margin-left: auto; font-variant-numeric: tabular-nums; }
+.header-phone { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
 .header-phone svg, .header-whatsapp svg { width: 16px; height: 16px; color: var(--violet); }
 .header-whatsapp { color: var(--ink-2); }
 .header-whatsapp:hover, .header-phone:hover { color: var(--ink); }
 .nav-cta { height: 40px; padding: 0 18px; font-size: 14px; }
+.nav-cta-short { display: none; }
 .nav-toggle { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; cursor: pointer; padding: 0; }
 .nav-toggle span { display: block; width: 20px; height: 1.5px; background: var(--ink); transition: transform .3s var(--ease), opacity .2s; }
 .nav-open .nav-toggle span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
@@ -517,6 +518,19 @@ h1 em, h2 em, .accent { font-style: italic; color: #fff; }
 @media (min-width: 700px) {
   .hp-fan--two .hp-phone[data-pos="c"] { --x: 46px; }
   .hp-fan--two .hp-phone[data-pos="l"] { --x: -78px; --y: 28px; }
+}
+
+/* Long header CTA (Google Ads page) gets a shorter label on phones so the round phone button keeps its size. */
+@media (max-width: 420px) {
+  .nav-cta-full { display: none; }
+  .nav-cta-short { display: inline; }
+}
+/* Smallest phones (320 to 359px): tighten the header so logo, phone button and CTA fit without sideways scroll. */
+@media (max-width: 359px) {
+  .header-inner { gap: 6px; }
+  .brand-logo { width: 92px; }
+  .header-phone { width: 36px; height: 36px; }
+  .nav-cta { padding: 0 10px; font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
