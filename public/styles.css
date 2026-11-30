@@ -510,6 +510,15 @@ h1 em, h2 em, .accent { font-style: italic; color: #fff; }
   .hq-by { margin-top: 8px; }
 }
 
+/* Two-phone variant (Google Ads page: only the Ads clients). */
+.hp-fan--two .hp-phone[data-pos="c"] { --x: 34px; --r: 3deg; }
+.hp-fan--two .hp-phone[data-pos="l"] { --x: -58px; --y: 22px; --r: -6deg; }
+.motion:not(.ready) .hp-fan--two .hp-phone[data-pos="c"] { --x: 0px; --r: 0deg; }
+@media (min-width: 700px) {
+  .hp-fan--two .hp-phone[data-pos="c"] { --x: 46px; }
+  .hp-fan--two .hp-phone[data-pos="l"] { --x: -78px; --y: 28px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hp-phone, .hp-phone::after { transition: none; }
 }
