@@ -525,12 +525,14 @@ h1 em, h2 em, .accent { font-style: italic; color: #fff; }
   .nav-cta-full { display: none; }
   .nav-cta-short { display: inline; }
 }
-/* Smallest phones (320 to 359px): tighten the header so logo, phone button and CTA fit without sideways scroll. */
+/* Smallest phones (320 to 359px): tighten the header so logo, phone button and CTA fit without sideways scroll,
+   and give long form buttons ("Get my free account review") less side padding so the form fits too. */
 @media (max-width: 359px) {
   .header-inner { gap: 6px; }
   .brand-logo { width: 92px; }
   .header-phone { width: 36px; height: 36px; }
   .nav-cta { padding: 0 10px; font-size: 13px; }
+  .form-submit { padding: 0 16px; font-size: 15px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
