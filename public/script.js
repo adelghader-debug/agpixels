@@ -26,15 +26,22 @@
   const cta = document.querySelector('.sticky-cta');
   const hero = document.querySelector('.hero');
   if (!cta || !hero) return;
+  const forms = Array.from(document.querySelectorAll('form.contact-form'));
 
   const onScroll = () => {
     const heroBottom = hero.offsetTop + hero.offsetHeight - 100;
     const contactSection = document.getElementById('contact');
     const contactTop = contactSection ? contactSection.offsetTop : Infinity;
     const scrolled = window.scrollY;
+    const vh = window.innerHeight;
+    // Never cover a quote form: hide while any form is on screen
+    const formOnScreen = forms.some((f) => {
+      const r = f.getBoundingClientRect();
+      return r.bottom > 0 && r.top < vh;
+    });
 
-    // Show after scrolling past hero, hide when contact section is in view
-    const shouldShow = scrolled > heroBottom && scrolled < contactTop - 200;
+    // Show after scrolling past hero, hide when contact section or a form is in view
+    const shouldShow = scrolled > heroBottom && scrolled < contactTop - 200 && !formOnScreen;
     cta.classList.toggle('is-visible', shouldShow);
   };
 
