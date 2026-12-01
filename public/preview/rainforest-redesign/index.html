@@ -125,9 +125,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero .actions { margin-top: 2.2rem; display: flex; flex-wrap: wrap; gap: .8rem; }
 .mobile-art { position: relative; align-self: stretch; min-height: clamp(400px, calc(100svh - 330px), 600px); }
 .mobile-art .hang { top: -4px; }
-.mobile-art .h1 { --size: clamp(220px, 27vw, 400px); --drop: clamp(30px, 3vw, 50px); left: 22%; --delay: .15s; z-index: 1; }
-.mobile-art .h2 { --size: clamp(130px, 13vw, 185px); --drop: clamp(220px, 26vw, 360px); left: 0; --delay: .45s; z-index: 2; }
-.mobile-art .h3 { --size: clamp(120px, 12vw, 165px); --drop: clamp(150px, 17vw, 240px); right: 0; --delay: .7s; z-index: 2; }
+.mobile-art .h1 { --size: clamp(220px, 27vw, 400px); --drop: clamp(30px, 3vw, 50px); left: 22%; --delay: .15s; z-index: 3; }
+.mobile-art .h2 { --size: clamp(130px, 13vw, 185px); --drop: clamp(220px, 26vw, 360px); left: 0; --delay: .45s; z-index: 4; }
+.mobile-art .h3 { --size: clamp(120px, 12vw, 165px); --drop: clamp(230px, 25vw, 350px); right: 0; --delay: .7s; z-index: 1; }
 .vine { position: absolute; right: -40px; bottom: -30px; width: clamp(140px, 16vw, 230px); fill: var(--farm); opacity: .55; transform-origin: 70% 100%; animation: vine 9s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes vine { from { transform: rotate(-2.5deg); } to { transform: rotate(2deg); } }
 
@@ -157,6 +157,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .js .wall.will-paint { background: transparent; }
 .js .wall.will-paint::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--wallbg); clip-path: inset(0 100% 0 0); transition: clip-path 1.6s cubic-bezier(.65, 0, .35, 1); }
 .js .wall.will-paint.is-painted::after { clip-path: inset(0 0 0 0); }
+/* text on a wall waits for its paint, so pink text never sits on the pink page */
+.js .wall.will-paint:not(.is-painted) .rise.is-in { opacity: 0; }
+.js .wall.will-paint.is-painted .rise { transition-delay: calc(var(--d, 0s) + .9s); }
 .head { display: grid; gap: 1rem; max-width: 40rem; }
 .head h2 { font-size: var(--step-3); }
 .head p { font-size: var(--step-1); line-height: 1.5; }
@@ -515,7 +518,7 @@ figure.hang { margin: 0; }
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
   var painter = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-painted'); painter.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px 12% 0px' });
+  }, { rootMargin: '0px 0px -15% 0px' });
   document.querySelectorAll('.wall').forEach(function (w) {
     if (w.getBoundingClientRect().top > window.innerHeight) { w.classList.add('will-paint'); painter.observe(w); }
   });
