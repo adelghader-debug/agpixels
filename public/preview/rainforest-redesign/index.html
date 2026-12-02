@@ -77,11 +77,11 @@ figure.frame { margin: var(--mould); }
 /* frames are set onto the wall: they rise a little and turn to their resting angle */
 .settle { rotate: var(--tilt, 0deg); }
 @keyframes settle {
-  from { opacity: 0; transform: translate3d(0, 26px, 0) rotate(2deg); }
+  from { opacity: 0; transform: translate3d(0, 18px, 0) rotate(1.5deg); }
   to   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
 }
 .js .settle { opacity: 0; will-change: transform, opacity; }
-.js .settle.is-in { animation: settle 1.6s var(--ease-out) var(--d, 0s) both; }
+.js .settle.is-in { animation: settle 1s var(--ease-out) var(--d, 0s) both; }
 
 /* ---------- wooden ledge ---------- */
 .ledge, .track::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='40'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .45' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='600' height='40' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 600px 100%, var(--sturdy); border-radius: 2px; box-shadow: 0 16px 20px -14px rgb(55 46 40 / .65); }
@@ -116,9 +116,9 @@ figure.frame { margin: var(--mould); }
 .hero .actions { margin-top: 2.2rem; display: flex; flex-wrap: wrap; gap: .8rem; }
 .hero-art { position: relative; align-self: stretch; min-height: clamp(400px, calc(100svh - 330px), 600px); }
 .hero-art .frame { position: absolute; }
-.hero-art .fa { width: clamp(240px, 25vw, 360px); aspect-ratio: 4 / 5; left: 21%; top: 1%; z-index: 2; --d: .1s; }
-.hero-art .fb { width: clamp(170px, 17vw, 240px); aspect-ratio: 4 / 3; left: 0; bottom: 5%; z-index: 3; --tilt: -3deg; --d: .35s; }
-.hero-art .fc { width: clamp(120px, 12vw, 170px); aspect-ratio: 1; right: 0; top: 12%; z-index: 3; --tilt: 2.5deg; --d: .55s; }
+.hero-art .fa { width: clamp(240px, 25vw, 360px); aspect-ratio: 4 / 5; left: 21%; top: 1%; z-index: 2; --d: 0s; }
+.hero-art .fb { width: clamp(170px, 17vw, 240px); aspect-ratio: 4 / 3; left: 0; bottom: 5%; z-index: 3; --tilt: -3deg; --d: .12s; }
+.hero-art .fc { width: clamp(120px, 12vw, 170px); aspect-ratio: 1; right: 0; top: 12%; z-index: 3; --tilt: 2.5deg; --d: .22s; }
 .vine { will-change: transform; position: absolute; right: -40px; bottom: -30px; width: clamp(140px, 16vw, 230px); fill: var(--farm); opacity: .55; transform-origin: 70% 100%; animation: vine 9s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes vine { from { transform: rotate(-2.5deg); } to { transform: rotate(2deg); } }
 
@@ -146,13 +146,13 @@ figure.frame { margin: var(--mould); }
 .wall { isolation: isolate; }
 .wall--farm { --wallbg: var(--farm); } .wall--swiss { --wallbg: var(--swiss); } .wall--pink { --wallbg: var(--pink); }
 .js .wall.will-paint { background: transparent; }
-.js .wall.will-paint::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--wallbg); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.5s cubic-bezier(.65, 0, .35, 1); will-change: transform; }
+.js .wall.will-paint::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--wallbg); transform: scaleX(0); transform-origin: 0 50%; transition: transform .85s cubic-bezier(.65, 0, .35, 1); will-change: transform; }
 .js .wall.will-paint.is-painted::after { transform: scaleX(1); }
 /* text on a wall waits for its paint, so pink text never sits on the pink page */
 .js .wall.will-paint:not(.is-painted) .rise.is-in { opacity: 0; }
-.js .wall.will-paint.is-painted .rise { transition-delay: calc(var(--d, 0s) + .9s); }
+.js .wall.will-paint.is-painted .rise { transition-delay: calc(var(--d, 0s) + .3s); }
 .js .wall.will-paint:not(.is-painted) .settle.is-in { animation: none; opacity: 0; }
-.js .wall.will-paint.is-painted .settle.is-in { animation-delay: calc(var(--d, 0s) + .9s); }
+.js .wall.will-paint.is-painted .settle.is-in { animation-delay: calc(var(--d, 0s) + .3s); }
 .head { display: grid; gap: 1rem; max-width: 40rem; }
 .head h2 { font-size: var(--step-3); }
 .head p { font-size: var(--step-1); line-height: 1.5; }
@@ -197,10 +197,10 @@ figure.frame { margin: var(--mould); }
 .track::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; z-index: -1; }
 .track .frame { flex: none; }
 .g1 { width: clamp(170px, 16vw, 230px); aspect-ratio: 4 / 3; --d: 0s; }
-.g2 { width: clamp(130px, 11vw, 160px); aspect-ratio: 1; --d: .12s; }
-.g3 { width: clamp(160px, 14vw, 200px); aspect-ratio: 4 / 5; --d: .24s; }
-.g4 { width: clamp(120px, 10.5vw, 150px); aspect-ratio: 3 / 4; --d: .36s; }
-.g5 { width: clamp(160px, 15vw, 215px); aspect-ratio: 4 / 3; --d: .48s; }
+.g2 { width: clamp(130px, 11vw, 160px); aspect-ratio: 1; --d: .07s; }
+.g3 { width: clamp(160px, 14vw, 200px); aspect-ratio: 4 / 5; --d: .14s; }
+.g4 { width: clamp(120px, 10.5vw, 150px); aspect-ratio: 3 / 4; --d: .21s; }
+.g5 { width: clamp(160px, 15vw, 215px); aspect-ratio: 4 / 3; --d: .28s; }
 
 /* ---------- philosophy ---------- */
 .philo .wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: end; }
@@ -236,7 +236,7 @@ figure.frame { margin: var(--mould); }
 .footer .bottom { margin-top: 3.5rem; padding-top: 1.4rem; border-top: 1px solid rgb(251 227 234 / .2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem; font-size: .88rem; color: var(--pink); }
 
 /* ---------- reveal (content is visible by default; JS only adds the entrance) ---------- */
-.js .rise { opacity: 0; transform: translate3d(0, 20px, 0); transition: opacity .9s var(--ease-out), transform 1.2s var(--ease-out); transition-delay: var(--d, 0s); }
+.js .rise { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .55s var(--ease-out), transform .75s var(--ease-out); transition-delay: var(--d, 0s); }
 .js .rise.is-in, .js .door.rise.is-in { opacity: 1; transform: none; }
 .js .point.rise { transform: none; }
 
@@ -309,8 +309,8 @@ figure.frame { margin: var(--mould); }
     <div class="wrap">
       <div>
         <h1 id="hero-title" class="rise">We do daycare and preschool <span class="soft">differently.</span></h1>
-        <p class="lede rise" style="--d:.12s">We bring the best of preschool education methods together in one balanced curriculum, in small, creative spaces in North Vancouver, Coquitlam and Langley.</p>
-        <div class="actions rise" style="--d:.24s">
+        <p class="lede rise" style="--d:.08s">We bring the best of preschool education methods together in one balanced curriculum, in small, creative spaces in North Vancouver, Coquitlam and Langley.</p>
+        <div class="actions rise" style="--d:.16s">
           <a class="btn" href="#centres">Find your centre <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
           <a class="btn btn--line" href="#">Register</a>
         </div>
@@ -341,7 +341,7 @@ figure.frame { margin: var(--mould); }
     <div class="wrap">
       <div class="head">
         <h2 id="centres-title" class="rise">Find your Rainforest centre</h2>
-        <p class="rise" style="--d:.1s">Three licensed centres across Metro Vancouver, each open Monday to Friday, 7 a.m. to 6 p.m.</p>
+        <p class="rise" style="--d:.06s">Three licensed centres across Metro Vancouver, each open Monday to Friday, 7 a.m. to 6 p.m.</p>
       </div>
       <div class="doors">
         <article class="door rise">
@@ -355,7 +355,7 @@ figure.frame { margin: var(--mould); }
             <div class="foot"><a class="btn" href="#">Apply now</a><p class="phone"><span>Centre</span>604-770-1955</p></div>
           </div>
         </article>
-        <article class="door rise" style="--d:.12s">
+        <article class="door rise" style="--d:.08s">
           <div class="arch"><img src="img/coq-interior.jpg" alt="Inside the Coquitlam centre" width="800" height="450" loading="lazy"></div>
           <span class="tag is-wait" aria-hidden="true">Waitlist open</span>
           <div class="body">
@@ -366,7 +366,7 @@ figure.frame { margin: var(--mould); }
             <div class="foot"><a class="btn btn--line" href="#">Join the waitlist</a><p class="phone"><span>Centre</span>778-355-0555</p></div>
           </div>
         </article>
-        <article class="door rise" style="--d:.24s">
+        <article class="door rise" style="--d:.16s">
           <div class="arch"><img src="img/interior.jpg" alt="Inside the Langley centre" width="900" height="438" loading="lazy"></div>
           <span class="tag is-wait" aria-hidden="true">Waitlist open</span>
           <div class="body">
@@ -407,7 +407,7 @@ figure.frame { margin: var(--mould); }
     <div class="wrap">
       <div class="head">
         <h2 id="peek-title" class="rise">Take a peek inside</h2>
-        <p class="rise" style="--d:.1s">Our child care centres in North Vancouver, Coquitlam and Langley.</p>
+        <p class="rise" style="--d:.06s">Our child care centres in North Vancouver, Coquitlam and Langley.</p>
       </div>
       <div class="gallery"><div class="track">
         <figure class="frame settle g1"><div class="pic"><img src="img/pond.jpg" alt="Children walking to the duck pond" width="900" height="407" loading="lazy"></div></figure>
@@ -425,12 +425,12 @@ figure.frame { margin: var(--mould); }
       <div>
         <h2 id="philo-title" class="sr-only">Our child care centre philosophy</h2>
         <p class="statement rise">We recognize every child has the potential to become whoever they aspire to be.</p>
-        <div class="copy rise" style="--d:.12s">
+        <div class="copy rise" style="--d:.08s">
           <p>At our Vancouver daycares we nurture that instinct, building strong, confident children who believe in themselves and in each other.</p>
           <p>The Rainforest family is a stepping stone towards the many relationships children will build through life. We keep communication open between families, caregivers and children, so everyone shares the same goals.</p>
         </div>
       </div>
-      <div class="values rise" style="--d:.2s">
+      <div class="values rise" style="--d:.14s">
         <h3>With us, children learn</h3>
         <ul>
           <li>Strong values</li><li>Manners</li><li>Positive peer and adult interaction</li><li>Responsibility</li><li>Respect for themselves</li><li>Respect for their peers</li><li>Respect for their possessions</li><li>Respect for their environment</li>
@@ -446,8 +446,8 @@ figure.frame { margin: var(--mould); }
       </div>
       <div>
         <h2 id="reg-title" class="rise">Ready to join the Rainforest family?</h2>
-        <p class="rise" style="--d:.1s">One registration form covers all three centres. If your centre has a waitlist, registering puts your child on it.</p>
-        <div class="actions rise" style="--d:.2s">
+        <p class="rise" style="--d:.06s">One registration form covers all three centres. If your centre has a waitlist, registering puts your child on it.</p>
+        <div class="actions rise" style="--d:.14s">
           <a class="btn" href="#">Register now <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
           <span class="call">Or call 604-837-0800</span>
         </div>
@@ -494,10 +494,10 @@ figure.frame { margin: var(--mould); }
     entries.forEach(function (e) {
       if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+  }, { rootMargin: '0px 0px -4% 0px', threshold: 0 });
   var painter = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-painted'); painter.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -15% 0px' });
+  }, { rootMargin: '0px 0px -6% 0px' });
   document.querySelectorAll('.wall').forEach(function (w) {
     if (w.getBoundingClientRect().top > window.innerHeight) { w.classList.add('will-paint'); painter.observe(w); }
   });
