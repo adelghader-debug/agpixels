@@ -114,11 +114,11 @@ figure.frame { margin: var(--mould); }
 .hero h1 .soft { color: var(--wood-lo); }
 .hero .lede { margin-top: 1.5rem; font-size: var(--step-1); line-height: 1.55; max-width: 31ch; color: var(--swiss); }
 .hero .actions { margin-top: 2.2rem; display: flex; flex-wrap: wrap; gap: .8rem; }
-.hero-art { position: relative; align-self: stretch; min-height: clamp(400px, calc(100svh - 330px), 600px); }
+.hero-art { --aw: clamp(240px, 25vw, 360px); position: relative; align-self: center; height: calc(var(--aw) * 1.25 + 70px); }
 .hero-art .frame { position: absolute; }
-.hero-art .fa { width: clamp(240px, 25vw, 360px); aspect-ratio: 4 / 5; left: 21%; top: 1%; z-index: 2; --d: 0s; }
-.hero-art .fb { width: clamp(170px, 17vw, 240px); aspect-ratio: 4 / 3; left: 0; bottom: 5%; z-index: 3; --tilt: -3deg; --d: .12s; }
-.hero-art .fc { width: clamp(120px, 12vw, 170px); aspect-ratio: 1; right: 0; top: 12%; z-index: 3; --tilt: 2.5deg; --d: .22s; }
+.hero-art .fa { width: var(--aw); aspect-ratio: 4 / 5; left: 21%; top: 0; z-index: 2; --d: 0s; }
+.hero-art .fb { width: calc(var(--aw) * .66); aspect-ratio: 4 / 3; left: 0; top: calc(var(--aw) * .82); z-index: 3; --tilt: -3deg; --d: .12s; }
+.hero-art .fc { width: calc(var(--aw) * .47); aspect-ratio: 1; left: calc(21% + var(--aw) * .74); top: calc(var(--aw) * .16); z-index: 3; --tilt: 2.5deg; --d: .22s; }
 .vine { will-change: transform; position: absolute; right: -40px; bottom: -30px; width: clamp(140px, 16vw, 230px); fill: var(--farm); opacity: .55; transform-origin: 70% 100%; animation: vine 9s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes vine { from { transform: rotate(-2.5deg); } to { transform: rotate(2deg); } }
 
@@ -148,11 +148,6 @@ figure.frame { margin: var(--mould); }
 .js .wall.will-paint { background: transparent; }
 .js .wall.will-paint::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--wallbg); transform: scaleX(0); transform-origin: 0 50%; transition: transform .85s cubic-bezier(.65, 0, .35, 1); will-change: transform; }
 .js .wall.will-paint.is-painted::after { transform: scaleX(1); }
-/* text on a wall waits for its paint, so pink text never sits on the pink page */
-.js .wall.will-paint:not(.is-painted) .rise.is-in { opacity: 0; }
-.js .wall.will-paint.is-painted .rise { transition-delay: calc(var(--d, 0s) + .3s); }
-.js .wall.will-paint:not(.is-painted) .settle.is-in { animation: none; opacity: 0; }
-.js .wall.will-paint.is-painted .settle.is-in { animation-delay: calc(var(--d, 0s) + .3s); }
 .head { display: grid; gap: 1rem; max-width: 40rem; }
 .head h2 { font-size: var(--step-3); }
 .head p { font-size: var(--step-1); line-height: 1.5; }
@@ -193,32 +188,31 @@ figure.frame { margin: var(--mould); }
 /* ---------- gallery: framed photos standing on a picture ledge ---------- */
 .peek { overflow: hidden; }
 .peek .head { margin-bottom: clamp(2rem, 4vw, 3rem); }
-.track { position: relative; isolation: isolate; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0 clamp(.5rem, 2vw, 1.5rem) 18px; }
+.track { position: relative; isolation: isolate; display: flex; align-items: flex-end; justify-content: space-around; gap: 1.5rem; padding: 0 clamp(.5rem, 2vw, 1.5rem) 18px; }
 .track::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18px; z-index: -1; }
 .track .frame { flex: none; }
-.g1 { width: clamp(170px, 16vw, 230px); aspect-ratio: 4 / 3; --d: 0s; }
-.g2 { width: clamp(130px, 11vw, 160px); aspect-ratio: 1; --d: .07s; }
-.g3 { width: clamp(160px, 14vw, 200px); aspect-ratio: 4 / 5; --d: .14s; }
-.g4 { width: clamp(120px, 10.5vw, 150px); aspect-ratio: 3 / 4; --d: .21s; }
-.g5 { width: clamp(160px, 15vw, 215px); aspect-ratio: 4 / 3; --d: .28s; }
+.track .frame { padding: clamp(6px, .55vw, 8px); border-radius: 8px; }
+.track .frame .pic { border-radius: 4px; }
+.track .frame--arch { border-radius: 999px 999px 8px 8px; }
+.track .frame--arch .pic { border-radius: 999px 999px 4px 4px; }
+.g1 { width: clamp(300px, 31vw, 430px); aspect-ratio: 4 / 3; --d: 0s; }
+.g2 { width: clamp(230px, 22vw, 300px); aspect-ratio: 3 / 4; --d: .08s; }
+.g3 { width: clamp(210px, 20vw, 270px); aspect-ratio: 3 / 4; --d: .16s; }
 
 /* ---------- philosophy ---------- */
 .philo .wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: end; }
 .philo .statement { margin: 0; font-family: var(--display); font-size: var(--step-3); line-height: 1.12; color: var(--pink); text-wrap: balance; }
 .philo .copy { display: grid; gap: 1.1rem; margin-top: 2rem; max-width: 56ch; }
 .values h3 { font-size: var(--step-2); margin-bottom: 1.2rem; }
-.values ul { display: flex; flex-wrap: wrap; gap: .55rem; }
-.values li { border: 1.5px solid rgb(251 227 234 / .5); border-radius: 999px; padding: .45rem 1rem; font-weight: 600; font-size: .95rem; transition: background-color .3s, color .3s; }
-.values li:hover { background: var(--pink); color: var(--swiss); }
+.values ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1.6rem; }
+.values li { display: flex; gap: .6rem; align-items: baseline; font-size: 1rem; line-height: 1.4; }
+.values li::before { content: ""; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--farm); translate: 0 -.08em; }
 .philo .vine2 { position: absolute; left: -30px; top: 50%; width: 150px; fill: var(--farm); opacity: .35; transform: scaleX(-1) rotate(8deg); pointer-events: none; }
 
 /* ---------- register ---------- */
 .register .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
 .register .art { width: clamp(190px, 21vw, 270px); }
 .register .art .frame { aspect-ratio: 4 / 5; }
-.register .sign { width: 100%; height: 100%; border-radius: 999px 999px 6px 6px; background: var(--pink); display: grid; place-items: center; color: var(--swiss); }
-.register .sign svg { width: 76%; height: auto; }
-.register .sign svg path, .register .sign svg polygon, .register .sign svg rect, .register .sign svg circle { fill: currentColor; }
 .register h2 { font-size: var(--step-3); max-width: 16ch; }
 .register p { margin-top: 1.1rem; font-size: var(--step-1); max-width: 40ch; }
 .register .actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
@@ -245,6 +239,7 @@ figure.frame { margin: var(--mould); }
   .nav { display: none; }
   .menu-toggle { display: inline-flex; align-items: center; }
   .doors { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; }
+  .vine { display: none; }
   .gallery { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gl) var(--gr); margin-inline: calc(-1 * var(--gl)) calc(-1 * var(--gr)); padding-inline: var(--gl) var(--gr); padding-top: 14px; scrollbar-width: thin; }
   .track { width: max-content; justify-content: flex-start; gap: 1.4rem; }
   .track .frame { scroll-snap-align: start; }
@@ -254,13 +249,14 @@ figure.frame { margin: var(--mould); }
 }
 @media (max-width: 760px) {
   .hero .wrap { grid-template-columns: 1fr; min-height: 0; padding-block: 1rem 1.5rem; gap: 1rem; }
-  .hero-art { order: -1; min-height: 0; height: 250px; }
-  .hero-art .fa { width: 172px; left: calc(50% - 86px); top: 2px; }
-  .hero-art .fb { width: 128px; bottom: 2px; }
-  .hero-art .fc { width: 96px; top: 10px; }
+  .hero-art { --aw: 172px; order: -1; height: 262px; width: 100%; max-width: 360px; margin-inline: auto; }
+  .hero-art .fa { left: calc(50% - 86px); }
+  .hero-art .fb { width: 128px; top: 150px; }
+  .hero-art .fc { width: 96px; left: auto; right: 0; top: 18px; }
   .vine { display: none; }
   .why .portrait { width: 220px; }
   .register .art { width: 200px; }
+  .values ul { grid-template-columns: 1fr; }
   .hero h1 { font-size: 2.55rem; }
   .hero .lede { margin-top: 1rem; font-size: 1.08rem; }
   .hero .actions { margin-top: 1.4rem; }
@@ -316,9 +312,9 @@ figure.frame { margin: var(--mould); }
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="frame frame--arch settle fa"><div class="pic"><img src="img/hero.jpg" alt="" width="900" height="407"></div></div>
-        <div class="frame settle fb"><div class="pic"><img src="img/paint.jpg" alt="" width="900" height="407"></div></div>
-        <div class="frame frame--soft settle fc"><div class="pic"><img src="img/magnify.jpg" alt="" width="900" height="407"></div></div>
+        <div class="frame frame--arch settle fa"><div class="pic"><img src="img/turtle.jpg" alt="" width="720" height="960"></div></div>
+        <div class="frame settle fb"><div class="pic"><img src="img/paint.jpg" alt="" width="1160" height="525"></div></div>
+        <div class="frame frame--soft settle fc"><div class="pic"><img src="img/magnify.jpg" alt="" width="1160" height="525"></div></div>
       </div>
     </div>
     <svg class="vine" viewBox="0 -64 501 1024" aria-hidden="true"><g transform="translate(0 896) scale(1 -1)"><path d="M490.088 615.725c-0.1 0.201-0.201 0.501-0.301 0.702-24.57-11.432-44.326-29.985-54.354-53.853-6.218-14.641-8.023-30.587-5.415-46.030-9.728 27.277-21.561 53.652-35.601 79.024-6.719 12.134-13.839 23.868-21.16 34.999-0.401 0.602-0.903 1.304-1.304 1.905 1.504 0.702 3.109 1.504 4.613 2.206 30.386 15.544 54.855 39.512 67.391 69.697 13.237 31.69 11.132 64.783-3.009 93.565-0.1 0.301-0.301 0.602-0.501 1.003-33.094-15.343-59.769-40.414-73.207-72.505-10.73-25.272-11.733-53.552-2.808-79.525 0.903-2.507 1.905-5.114 2.908-7.622l-0.301 0.401c-17.249 24.971-36.503 48.437-57.563 70.299 0 0 0 0 0 0 1.805 0.903 3.711 1.705 5.415 2.708 30.386 15.544 54.855 39.512 67.391 69.697 13.237 31.69 11.132 64.783-3.009 93.565-0.1 0.301-0.301 0.602-0.501 1.003-33.094-15.343-59.769-40.515-73.207-72.505-10.73-25.272-11.733-53.552-2.808-79.425 1.504-4.412 3.309-8.725 5.315-12.937 0.201-0.301 0.301-0.702 0.501-1.003-1.805 1.905-3.711 3.811-5.516 5.616-1.905 1.905-3.811 3.811-5.716 5.616-3.109 3.009-6.117 5.917-9.126 8.725-6.318 5.816-12.235 11.132-17.851 15.945-17.65 15.243-36.403 29.082-56.059 41.618 11.733 10.73 21.461 23.466 28.681 37.607 6.92 13.538 10.931 28.38 12.034 43.523 0 0.501 0 0.903 0 1.404 0.1 1.605 0.201 3.209 0.201 4.814 0 0.802 0 1.705 0 2.507 0 1.203 0 2.407-0.1 3.61 0 0.903-0.1 1.805-0.201 2.708-0.1 1.103-0.1 2.206-0.201 3.41-0.1 0.903-0.201 1.805-0.301 2.808-0.1 1.103-0.201 2.106-0.401 3.209s-0.301 1.905-0.501 2.808c-0.201 0.903-0.401 2.106-0.602 3.109s-0.401 1.905-0.702 2.808c-0.201 0.903-0.501 2.006-0.702 3.009-0.301 1.003-0.501 1.905-0.802 2.908-0.301 0.903-0.602 1.905-0.903 2.908-0.301 0.903-0.602 1.905-1.003 2.908-0.401 0.903-0.602 1.805-1.003 2.808-0.301 0.903-0.802 1.905-1.203 2.908s-0.702 1.705-1.103 2.607-0.903 2.006-1.304 2.908c-0.401 0.903-0.802 1.605-1.203 2.507-0.501 1.003-1.003 2.006-1.504 2.908-0.401 0.802-0.802 1.504-1.304 2.307-0.602 1.003-1.103 2.006-1.705 3.009-0.401 0.702-0.903 1.404-1.304 2.106-0.602 1.003-1.304 2.006-2.006 3.109-0.401 0.602-0.903 1.304-1.304 1.905-0.702 1.003-1.504 2.106-2.206 3.109l-1.304 1.705c-0.802 1.103-1.705 2.106-2.507 3.209-0.401 0.501-0.802 0.903-1.203 1.404-0.903 1.103-1.905 2.206-2.908 3.309-0.1 0.1-0.201 0.201-0.301 0.401-0.802 0.903-1.605 1.705-2.407 2.607-0.1 0.1-0.301 0.301-0.401 0.501-6.92-5.716-13.338-12.134-19.054-19.154-13.137-16.045-22.263-34.598-25.974-54.755-0.702-4.112-1.304-8.324-1.605-12.536-0.602-8.424-0.201-16.747 1.103-25.071-6.418 6.619-13.438 12.736-20.959 18.051-30.988 22.163-69.296 32.693-107.304 32.091 5.014-31.188 23.366-61.073 54.354-83.135 7.922-5.616 16.246-10.53 24.971-14.641-10.229-0.201-20.358-1.103-30.386-2.908-40.013-7.020-73.408-25.873-95.872-51.245 32.893-15.644 72.606-21.661 112.719-14.641 39.111 6.819 71.803 25.071 94.267 49.54 16.146-10.129 50.543-33.695 88.45-71.803-19.656 10.43-41.818 15.444-64.081 14.341-27.177-1.203-51.546-10.73-69.497-25.572 19.756-13.137 45.128-20.458 72.405-19.255 26.274 1.103 49.741 10.129 67.491 24.068l0.401-0.401c0.1-0.1 0.201-0.201 0.301-0.401l1.905-2.006c19.455-20.558 37.306-42.52 53.351-65.786-28.982 15.544-64.282 23.466-101.387 20.659-40.715-3.109-76.517-18.553-102.49-41.518 30.486-18.753 69.096-28.581 109.811-25.472 39.010 2.908 73.508 17.349 99.181 38.71 7.521-11.332 14.842-23.366 21.762-36.002 16.346-29.684 29.684-60.872 39.913-93.164-22.062 20.959-52.047 36.303-87.347 42.52-40.013 7.020-79.726 1.003-112.619-14.541 22.464-25.372 55.858-44.225 95.872-51.245 38.008-6.719 75.714-1.605 107.605 12.235 37.306-127.561 38.108-308.574-78.924-547.551l10.229-3.41c68.594 139.896 103.092 272.071 102.591 392.812-0.201 57.162-8.223 111.817-23.868 163.563 0 0 0 0 0-0.1 1.504 0.702 2.908 1.404 4.312 2.106 22.564 11.533 40.615 29.283 49.941 51.646 9.627 22.664 8.825 48.036-2.106 69.697z"/></g></svg>
@@ -367,7 +363,7 @@ figure.frame { margin: var(--mould); }
           </div>
         </article>
         <article class="door rise" style="--d:.16s">
-          <div class="arch"><img src="img/interior.jpg" alt="Inside the Langley centre" width="900" height="438" loading="lazy"></div>
+          <div class="arch"><img src="img/interior.jpg" alt="Inside the Langley centre" width="1280" height="620" loading="lazy"></div>
           <span class="tag is-wait" aria-hidden="true">Waitlist open</span>
           <div class="body">
             <h3>Langley</h3>
@@ -389,7 +385,7 @@ figure.frame { margin: var(--mould); }
           <h2 id="why-title" class="rise">Why our program is like no other in Metro Vancouver</h2>
         </div>
         <div class="portrait" aria-hidden="true">
-          <div class="frame frame--arch settle"><div class="pic"><img src="img/dough.jpg" alt="" width="900" height="407" loading="lazy"></div></div>
+          <div class="frame frame--arch settle"><div class="pic"><img src="img/sand-tray.jpg" alt="" width="720" height="960" loading="lazy"></div></div>
         </div>
       </div>
       <div class="points">
@@ -410,11 +406,9 @@ figure.frame { margin: var(--mould); }
         <p class="rise" style="--d:.06s">Our child care centres in North Vancouver, Coquitlam and Langley.</p>
       </div>
       <div class="gallery"><div class="track">
-        <figure class="frame settle g1"><div class="pic"><img src="img/pond.jpg" alt="Children walking to the duck pond" width="900" height="407" loading="lazy"></div></figure>
-        <figure class="frame frame--soft settle g2"><div class="pic"><img src="img/bugs.jpg" alt="Children looking for bugs" width="280" height="208" loading="lazy"></div></figure>
-        <figure class="frame frame--arch settle g3"><div class="pic"><img src="img/cubbies.jpg" alt="The cubbies at the Coquitlam centre" width="900" height="506" loading="lazy"></div></figure>
-        <figure class="frame settle g4"><div class="pic"><img src="img/paint-outside.jpg" alt="Children painting outside" width="280" height="370" loading="lazy"></div></figure>
-        <figure class="frame settle g5"><div class="pic"><img src="img/carpet.jpg" alt="Children together at carpet time" width="800" height="390" loading="lazy"></div></figure>
+        <figure class="frame settle g1"><div class="pic"><img src="img/apple-pie.jpg" alt="Children making apple pie with play dough" width="852" height="640" loading="lazy"></div></figure>
+        <figure class="frame frame--arch settle g2"><div class="pic"><img src="img/apple-teacher.jpg" alt="A teacher stacking apples with the children" width="720" height="960" loading="lazy"></div></figure>
+        <figure class="frame settle g3"><div class="pic"><img src="img/chalk-rain.jpg" alt="Children in rain gear painting with chalk and water outside" width="720" height="960" loading="lazy"></div></figure>
       </div></div>
     </div>
   </section>
@@ -442,7 +436,7 @@ figure.frame { margin: var(--mould); }
   <section class="wall wall--pink register" id="register" aria-labelledby="reg-title">
     <div class="wrap">
       <div class="art" aria-hidden="true">
-        <div class="frame frame--arch settle"><div class="sign"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 567.1 207.1" aria-hidden="true"><g><g><path d="M150.3,105.9a28.83,28.83,0,0,0-8.8-6.2,25.17,25.17,0,0,0-10.2-2.1,26.25,26.25,0,0,0-20.1,9c-5.5,6-8.3,13.6-8.3,23,0,9,2.9,16.6,8.6,22.6s12.5,9.1,20.3,9.1a24,24,0,0,0,9.7-1.9,28.36,28.36,0,0,0,8.9-6.1v6.4h15.2V99.1H150.4v6.8Zm-4,36.5a15.7,15.7,0,0,1-11.9,5,15.46,15.46,0,0,1-11.7-5.1c-3.2-3.4-4.7-7.7-4.7-12.9a18.2,18.2,0,0,1,4.7-12.8,15.07,15.07,0,0,1,11.7-5,15.61,15.61,0,0,1,11.9,4.9c3.1,3.3,4.7,7.5,4.7,12.8S149.4,139.1,146.3,142.4Z"/><path d="M186.8,74.3a9.52,9.52,0,0,0-6.8,2.8,9.35,9.35,0,0,0-2.8,6.9,9.73,9.73,0,0,0,2.9,7.1A9.07,9.07,0,0,0,187,94a9.73,9.73,0,0,0,9.6-9.8,9.9,9.9,0,0,0-9.8-9.9Z"/><rect x="179.2" y="99.2" width="15.2" height="60.6"/><path d="M261.9,159.8v-40c0-7-1.8-12.2-5.3-15.8a20.83,20.83,0,0,0-15.3-6.3,23.52,23.52,0,0,0-8.6,1.7,36.89,36.89,0,0,0-9.4,6.1V99.3H208.1v60.6h15.2V135.6c0-6.3.2-10.4.7-12.3a16.64,16.64,0,0,1,4.6-8.5,10.94,10.94,0,0,1,7.9-3.1,9.18,9.18,0,0,1,6,1.9,10.3,10.3,0,0,1,3.4,5.4c.7,2.3,1,7.2,1,14.4v26.5h15Z"/><path d="M274.8,159.8H290V112.1h9.6V99.2H290l.1-7.6c0-1.7.3-2.9.9-3.4a5.86,5.86,0,0,1,3.9-1.1,18.34,18.34,0,0,1,5.4,1V76.5a32.92,32.92,0,0,0-10.7-2.2c-4.4,0-7.8,1-10.2,2.9a11.67,11.67,0,0,0-4.2,7.9c-.2,1.5-.3,6.1-.4,14.1h-5.4v12.9h5.4v47.7Z"/><path d="M353.1,101.9A31.6,31.6,0,0,0,337,97.6a31.66,31.66,0,0,0-31.4,31.9,31,31,0,0,0,9.2,22.5,30.14,30.14,0,0,0,22.2,9.3,32.08,32.08,0,0,0,16.2-4.2,30.33,30.33,0,0,0,11.6-11.7,32.25,32.25,0,0,0,4.3-16,31.51,31.51,0,0,0-4.2-15.9A32.81,32.81,0,0,0,353.1,101.9ZM349,142.2a15.85,15.85,0,0,1-11.9,5,15.4,15.4,0,0,1-11.8-4.9c-3.1-3.3-4.7-7.5-4.7-12.8a17.7,17.7,0,0,1,4.7-12.6,16.78,16.78,0,0,1,23.7,0,17.78,17.78,0,0,1,4.7,12.7A16.89,16.89,0,0,1,349,142.2Z"/><path d="M410.4,99.2a14.64,14.64,0,0,0-6.2-1.6,14.16,14.16,0,0,0-7.7,2.3,15,15,0,0,0-5.6,6.9V99.2h-13v60.6H393V135.3l-.1-2.9c0-8.5.8-14.1,2.4-17s3.6-4.3,5.9-4.3a11.66,11.66,0,0,1,4.4,1.3Z"/><path d="M461.8,142a20.25,20.25,0,0,1-14.6,6,17.88,17.88,0,0,1-11.7-3.8,16,16,0,0,1-5.6-10.3h48.8l.1-2.9c0-10-3-18.1-9-24.2s-13.7-9.2-23.3-9.2a30.09,30.09,0,0,0-22.4,9.2c-6,6.1-8.9,13.8-8.9,23q0,13.5,9,22.5c6,6,13.7,9,23.2,9a35.83,35.83,0,0,0,15.9-3.3,30.37,30.37,0,0,0,11.5-10ZM436,114.1a18.08,18.08,0,0,1,11.2-3.6,17.49,17.49,0,0,1,10.3,3.2,15.07,15.07,0,0,1,5.9,8.2H430.5C432.2,118.2,434,115.5,436,114.1Z"/><path d="M513,146.3a7.26,7.26,0,0,1-4.8,1.5,13.55,13.55,0,0,1-6.4-1.9,23.58,23.58,0,0,1-6.3-5l-9.3,10.2a25.35,25.35,0,0,0,21.2,10.4q9.9,0,15.9-5.4a17.32,17.32,0,0,0,5.9-13.5,17.58,17.58,0,0,0-3.3-10.6c-2.2-3-6.2-6-12.1-8.8l-5.6-2.8a16.75,16.75,0,0,1-4.5-2.8,3.28,3.28,0,0,1-.9-2.2,3.17,3.17,0,0,1,1.5-2.7,6.78,6.78,0,0,1,4-1.1c3.1,0,6.6,1.9,10.4,5.7l9.4-9.4a24.09,24.09,0,0,0-8.8-7.4,25.13,25.13,0,0,0-11.1-2.6c-5.7,0-10.5,1.7-14.2,5.1a16.06,16.06,0,0,0-5.5,12.3c0,7.4,4.9,13.6,14.7,18.5l5.1,2.6q6.6,3.3,6.6,6.9A4.87,4.87,0,0,1,513,146.3Z"/><polygon points="558.1 99.2 558.1 76.9 542.9 76.9 542.9 99.2 535.1 99.2 535.1 112.3 542.9 112.3 542.9 159.8 558.1 159.8 558.1 112.3 567.1 112.3 567.1 99.2 558.1 99.2"/><polygon points="212.1 172.9 209.5 172.9 209.5 199.3 222.3 199.3 222.3 196.8 212.1 196.8 212.1 172.9"/><path d="M243.1,183.1a9.68,9.68,0,0,0-8-3.8,9.17,9.17,0,0,0-7.7,3.7,10.39,10.39,0,0,0-2.3,6.6,10.69,10.69,0,0,0,2.7,7.1,9.32,9.32,0,0,0,7.5,3.1,12.26,12.26,0,0,0,3.9-.6,8.94,8.94,0,0,0,3.1-1.9,10.83,10.83,0,0,0,2.4-3.3l-2.1-1.1a15.42,15.42,0,0,1-2.1,2.8,8,8,0,0,1-2.4,1.4,7.1,7.1,0,0,1-2.9.5,6.73,6.73,0,0,1-5.2-2.2,8.3,8.3,0,0,1-2.2-5.6h17.6A12,12,0,0,0,243.1,183.1Zm-15.2,4.5a8.15,8.15,0,0,1,2.3-4,7.24,7.24,0,0,1,4.9-1.8,8.84,8.84,0,0,1,3.3.7,6.16,6.16,0,0,1,2.5,1.9,10.6,10.6,0,0,1,1.5,3.2Z"/><path d="M266.9,183.4a9.93,9.93,0,0,0-3.4-3.1,8.8,8.8,0,0,0-4.3-1,9.6,9.6,0,0,0-7.1,3,9.82,9.82,0,0,0-3,7.2,10.19,10.19,0,0,0,2.9,7.3,9.44,9.44,0,0,0,7.1,3,8.8,8.8,0,0,0,4.3-1,9.55,9.55,0,0,0,3.5-2.9v3.4h2.5V179.8h-2.5Zm-.8,10.2a7.56,7.56,0,0,1-6.7,3.8,7.21,7.21,0,0,1-3.8-1,7.79,7.79,0,0,1-2.8-2.9,7.94,7.94,0,0,1-1.1-3.9,7.65,7.65,0,0,1,1.1-3.9,7.79,7.79,0,0,1,2.8-2.9,7.56,7.56,0,0,1,3.9-1,7.47,7.47,0,0,1,5.5,2.3,7.69,7.69,0,0,1,2.2,5.7A9.83,9.83,0,0,1,266.1,193.6Z"/><path d="M279.1,180.1a9.61,9.61,0,0,0-2.4,2.5v-2.8h-2.6v19.5h2.6v-6.6a30,30,0,0,1,.5-6.7,6.58,6.58,0,0,1,1.8-3.2,3.59,3.59,0,0,1,2.4-1,3.45,3.45,0,0,1,1.3.3L284,180a5.11,5.11,0,0,0-2.2-.7A5,5,0,0,0,279.1,180.1Z"/><path d="M299.8,180.4a7.13,7.13,0,0,0-3.9-1.1,7.92,7.92,0,0,0-4,1,11.55,11.55,0,0,0-3.3,3v-3.5h-2.5v19.5h2.5v-7.2a21.43,21.43,0,0,1,.4-5.3,7.05,7.05,0,0,1,2.4-3.7,6.29,6.29,0,0,1,4.1-1.5,4.72,4.72,0,0,1,3.2,1,5.25,5.25,0,0,1,1.7,2.9,22,22,0,0,1,.3,4.5v9.3h2.5v-10a16.94,16.94,0,0,0-.8-5.9A7,7,0,0,0,299.8,180.4Z"/><path d="M309.4,171.7a1.82,1.82,0,0,0-1.4.6,2.12,2.12,0,0,0,3,3,2,2,0,0,0,.6-1.4,2,2,0,0,0-.6-1.5A2.47,2.47,0,0,0,309.4,171.7Z"/><rect x="308.1" y="179.8" width="2.5" height="19.5"/><path d="M329.6,180.4a7.13,7.13,0,0,0-3.9-1.1,7.92,7.92,0,0,0-4,1,11.55,11.55,0,0,0-3.3,3v-3.5h-2.5v19.5h2.5v-7.2a21.43,21.43,0,0,1,.4-5.3,7.05,7.05,0,0,1,2.4-3.7,6.29,6.29,0,0,1,4.1-1.5,4.72,4.72,0,0,1,3.2,1,5.25,5.25,0,0,1,1.7,2.9,22,22,0,0,1,.3,4.5v9.3H333v-10a16.94,16.94,0,0,0-.8-5.9A7.68,7.68,0,0,0,329.6,180.4Z"/><path d="M355.1,183.2a11.13,11.13,0,0,0-3.7-3,9.46,9.46,0,0,0-4.1-.9,9.93,9.93,0,0,0-5,1.4,9.4,9.4,0,0,0-3.7,3.7,10.19,10.19,0,0,0-1.3,5.1,9.58,9.58,0,0,0,1.3,5,9.85,9.85,0,0,0,3.7,3.6,10.19,10.19,0,0,0,5.1,1.3,9.76,9.76,0,0,0,4.4-1,11.71,11.71,0,0,0,3.5-2.7v1a11,11,0,0,1-.7,4.7,5.31,5.31,0,0,1-2.5,2.4,9.41,9.41,0,0,1-4.3,1,9.86,9.86,0,0,1-4.4-.9,7.34,7.34,0,0,1-2.9-2.9h-2.7a12.47,12.47,0,0,0,2.3,3.5,8.7,8.7,0,0,0,3.3,1.9,12.51,12.51,0,0,0,4.5.7,12.25,12.25,0,0,0,5.9-1.4,7.63,7.63,0,0,0,3.4-4.1,18.09,18.09,0,0,0,.7-6V180h-2.5v3.2Zm-2,11.7a7.62,7.62,0,0,1-5.6,2.1,7.78,7.78,0,0,1-5.6-2.1,7.24,7.24,0,0,1-2.1-5.3,8.68,8.68,0,0,1,1-3.9,7.1,7.1,0,0,1,2.9-2.8,7.67,7.67,0,0,1,4-1,7.21,7.21,0,0,1,3.8,1,8.06,8.06,0,0,1,2.8,2.7,7.56,7.56,0,0,1,1,3.9A8,8,0,0,1,353.1,194.9Z"/><path d="M380.8,176.4a12.33,12.33,0,0,1,11.2-.3,11.18,11.18,0,0,1,4.1,3.4l2.1-1.6a13,13,0,0,0-4.9-4.1,14.67,14.67,0,0,0-6.7-1.5,13.79,13.79,0,0,0-10.2,4,13.13,13.13,0,0,0-4.1,9.8,13.6,13.6,0,0,0,3.4,9.4c2.7,3.1,6.3,4.6,10.9,4.6a15.92,15.92,0,0,0,6.6-1.4,12.51,12.51,0,0,0,4.9-3.9l-2.1-1.6a11.75,11.75,0,0,1-9.3,4.3,11.47,11.47,0,0,1-8.3-3.2,10.7,10.7,0,0,1-3.3-8.1,11,11,0,0,1,1.5-5.7A10.36,10.36,0,0,1,380.8,176.4Z"/><path d="M420.1,183.1a9.68,9.68,0,0,0-8-3.8,9.17,9.17,0,0,0-7.7,3.7,10.39,10.39,0,0,0-2.3,6.6,10.69,10.69,0,0,0,2.7,7.1,9.32,9.32,0,0,0,7.5,3.1,12.26,12.26,0,0,0,3.9-.6,8.94,8.94,0,0,0,3.1-1.9,10.83,10.83,0,0,0,2.4-3.3l-2.1-1.1a15.42,15.42,0,0,1-2.1,2.8,9.46,9.46,0,0,1-2.4,1.4,7.1,7.1,0,0,1-2.9.5,6.73,6.73,0,0,1-5.2-2.2,8.3,8.3,0,0,1-2.2-5.6h17.6A12,12,0,0,0,420.1,183.1Zm-15.2,4.5a8.15,8.15,0,0,1,2.3-4,7.24,7.24,0,0,1,4.9-1.8,8.84,8.84,0,0,1,3.3.7,6.16,6.16,0,0,1,2.5,1.9,10.6,10.6,0,0,1,1.5,3.2Z"/><path d="M440.7,180.4a7.13,7.13,0,0,0-3.9-1.1,7.92,7.92,0,0,0-4,1,11.55,11.55,0,0,0-3.3,3v-3.5H427v19.5h2.5v-7.2a21.43,21.43,0,0,1,.4-5.3,7.05,7.05,0,0,1,2.4-3.7,6.29,6.29,0,0,1,4.1-1.5,4.72,4.72,0,0,1,3.2,1,5.25,5.25,0,0,1,1.7,2.9,22,22,0,0,1,.3,4.5v9.3h2.5v-10a16.94,16.94,0,0,0-.8-5.9A7.68,7.68,0,0,0,440.7,180.4Z"/><polygon points="454.1 172.5 451.5 172.5 451.5 179.8 448.1 179.8 448.1 182 451.5 182 451.5 199.3 454.1 199.3 454.1 182 458 182 458 179.8 454.1 179.8 454.1 172.5"/><path d="M465.8,180.1a9.61,9.61,0,0,0-2.4,2.5v-2.8h-2.6v19.5h2.6v-6.6a30,30,0,0,1,.5-6.7,6.58,6.58,0,0,1,1.8-3.2,3.59,3.59,0,0,1,2.4-1,3.45,3.45,0,0,1,1.3.3l1.3-2.1a5.11,5.11,0,0,0-2.2-.7A5.6,5.6,0,0,0,465.8,180.1Z"/><path d="M489.9,183.1a9.68,9.68,0,0,0-8-3.8,9.17,9.17,0,0,0-7.7,3.7,10.39,10.39,0,0,0-2.3,6.6,10.69,10.69,0,0,0,2.7,7.1,9.32,9.32,0,0,0,7.5,3.1,12.26,12.26,0,0,0,3.9-.6,8.94,8.94,0,0,0,3.1-1.9,10.83,10.83,0,0,0,2.4-3.3l-2.1-1.1a15.42,15.42,0,0,1-2.1,2.8,9.46,9.46,0,0,1-2.4,1.4,7.1,7.1,0,0,1-2.9.5,6.73,6.73,0,0,1-5.2-2.2,8.3,8.3,0,0,1-2.2-5.6h17.6A12,12,0,0,0,489.9,183.1Zm-15.2,4.5a8.15,8.15,0,0,1,2.3-4,7.24,7.24,0,0,1,4.9-1.8,8.84,8.84,0,0,1,3.3.7,6.16,6.16,0,0,1,2.5,1.9,10.6,10.6,0,0,1,1.5,3.2Z"/><rect x="507" y="172.9" width="2.6" height="26.4"/><path d="M528.9,180.4a7.13,7.13,0,0,0-3.9-1.1,7.92,7.92,0,0,0-4,1,11.55,11.55,0,0,0-3.3,3v-3.5h-2.5v19.5h2.5v-7.2a21.43,21.43,0,0,1,.4-5.3,7.05,7.05,0,0,1,2.4-3.7,6.29,6.29,0,0,1,4.1-1.5,4.72,4.72,0,0,1,3.2,1,5.25,5.25,0,0,1,1.7,2.9,22,22,0,0,1,.3,4.5v9.3h2.5v-10a16.94,16.94,0,0,0-.8-5.9A6.36,6.36,0,0,0,528.9,180.4Z"/><path d="M547.6,181.7a8.15,8.15,0,0,1,7,3.4l2-1.2a8.25,8.25,0,0,0-2.1-2.4,11.19,11.19,0,0,0-3.1-1.5,11.48,11.48,0,0,0-3.7-.6,11.62,11.62,0,0,0-5.6,1.4,9.52,9.52,0,0,0-3.9,3.8,10.76,10.76,0,0,0-1.4,5.3,9.54,9.54,0,0,0,3.1,7.2,10.56,10.56,0,0,0,7.7,2.9,11.91,11.91,0,0,0,5.4-1.2,10.13,10.13,0,0,0,3.8-3.3l-2-1.3a8.53,8.53,0,0,1-7,3.4,8.16,8.16,0,0,1-4.2-1,8.34,8.34,0,0,1-3-2.9,7.11,7.11,0,0,1-1.1-4,7.57,7.57,0,0,1,2.4-5.6A6.76,6.76,0,0,1,547.6,181.7Z"/><path d="M564.2,195.4a2.13,2.13,0,0,0-1.6.7,2,2,0,0,0-.6,1.6,2.4,2.4,0,0,0,2.3,2.3,2.45,2.45,0,0,0,1.6-.6,2,2,0,0,0,.7-1.6,2.45,2.45,0,0,0-.6-1.6A2.5,2.5,0,0,0,564.2,195.4Z"/><path d="M27.5,159.3H46.1v-21c-6.6-.7-12.9-2.4-18.6-6.4Z"/><path d="M79.8,129.1c10.8-4,18.1-12.5,18.1-26.2v-.2a30.76,30.76,0,0,0-2-11.3C91.7,80.9,81.2,74.9,66.1,74.9H55.2a15.86,15.86,0,0,0-8.8,2.8l-4.5-7.1A26.24,26.24,0,0,1,57,66.2h58A68.31,68.31,0,0,0,48.8,0V18.5a54,54,0,0,0-7.2,1.6L33.5,9.7l1.1,13c-1.3.6-2.6,1.2-3.8,1.9l-.9-.8-12-11.5,3.9,16.1.4,1.7-1.6,1.3L7.8,23.5l6.6,13.9c-1.1,1.2-2.1,2.5-3.1,3.8L1.9,36.1,7.7,46.7a57.82,57.82,0,0,0,19.7,78c12.8,7.9,18.9,7.4,33.2,7.4l.7,1.1,17.4,25.9h21.7L79.8,129ZM75.9,27.2A10.7,10.7,0,1,1,65.2,37.9,10.71,10.71,0,0,1,75.9,27.2Zm3.2,76.7c0,7.1-5.2,12-14.2,12-4.7,0-10.2.7-15.2.2a17.13,17.13,0,0,1-8.3-2.8,14.31,14.31,0,0,0-1.5-1.1A25.85,25.85,0,0,1,31,97.7a23.92,23.92,0,0,1,0-11,13.32,13.32,0,0,1,.5-1.9,1.85,1.85,0,0,0,.2-.7A25.23,25.23,0,0,1,36,76.2L40.9,84a13.9,13.9,0,0,0-1.2,2.8,22.77,22.77,0,0,0-.9,5.1H64.6c9.1,0,14.6,4.1,14.6,12.1v-.1Z"/><circle cx="78.8" cy="38.8" r="5.9"/></g></g></svg></div></div>
+        <div class="frame frame--arch settle"><div class="pic"><img src="img/apples.jpg" alt="" width="720" height="960" loading="lazy"></div></div>
       </div>
       <div>
         <h2 id="reg-title" class="rise">Ready to join the Rainforest family?</h2>
@@ -498,7 +492,7 @@ figure.frame { margin: var(--mould); }
   var painter = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-painted'); painter.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -6% 0px' });
-  document.querySelectorAll('.wall').forEach(function (w) {
+  document.querySelectorAll('.wall.centres').forEach(function (w) {
     if (w.getBoundingClientRect().top > window.innerHeight) { w.classList.add('will-paint'); painter.observe(w); }
   });
   document.querySelectorAll('.rise, .settle').forEach(function (el) {
