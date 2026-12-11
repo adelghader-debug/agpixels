@@ -219,7 +219,8 @@ h1 em, h2 em, .accent { font-style: italic; color: #fff; }
 .review-author span { display: block; font-weight: 400; font-size: 14px; color: var(--ink-3); }
 
 /* ---------- portfolio ---------- */
-.portfolio { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px 28px; }
+/* At most three per row (nine projects fill 3 x 3); still drops to two, then one, when 300px cards no longer fit. */
+.portfolio { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(300px, calc((100% - 56px) / 3)), 1fr)); gap: 40px 28px; }
 /* The Google Ads page's short row of three: one line on tablet and desktop, no empty column. */
 .reviews-grid + .portfolio { margin-top: clamp(36px, 5vw, 72px); grid-template-columns: repeat(3, 1fr); gap: 40px clamp(18px, 2vw, 28px); }
 .project { display: block; text-decoration: none; }
