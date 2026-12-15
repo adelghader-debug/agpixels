@@ -244,6 +244,7 @@ h2 em { color: #fff; }
 .tier h3 { font: 500 16px/1.2 var(--sans); color: var(--ink-2); }
 .tier-price { margin: 18px 0 14px; font: 400 clamp(52px, 5vw, 72px)/1 var(--serif); letter-spacing: -0.01em; }
 .tier-price small { margin: 0 6px 0 0; }
+.tier h3.tier-name { margin: 0 0 14px; font: 400 clamp(44px, 4.2vw, 60px)/1 var(--serif); letter-spacing: -0.01em; color: var(--ink); }
 .tier-what { color: var(--ink-2); margin: 0 0 24px; min-height: 3.2em; }
 .tier ul { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; gap: 12px; font-size: 15.5px; }
 .tier li { position: relative; padding-left: 26px; }

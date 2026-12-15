@@ -194,6 +194,7 @@ h1 em, h2 em, .accent { font-style: italic; color: #fff; }
 .price-card + .price-card { box-shadow: inset 1px 0 0 var(--line); }
 .price-card-feature { background: linear-gradient(180deg, rgba(164, 155, 255, .09), rgba(164, 155, 255, .02)); }
 .price-card h3 { font: 500 16px/1.2 var(--sans); color: var(--ink-2); }
+.price-card h3.price-name { margin: 0 0 14px; font: 400 clamp(36px, 3.4vw, 50px)/1.05 var(--serif); letter-spacing: -0.01em; color: var(--ink); }
 .price-range { margin: 18px 0 14px; font: 400 clamp(40px, 4vw, 58px)/1 var(--serif); letter-spacing: -0.01em; }
 .price-detail { margin-bottom: 24px; color: var(--ink-2); min-height: 3.2em; }
 .price-includes { padding-top: 22px; border-top: 1px solid var(--line); font-size: 15.5px; }
