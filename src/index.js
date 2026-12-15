@@ -497,6 +497,8 @@ function notificationEmail({ name, email, phone, projectType, message, source, a
     "web-design-ottawa":     "Ottawa landing page contact form",
     "web-design-canada":     "Canada landing page contact form",
     "google-ads-management": "Google Ads management page form",
+    "dog-trainers-mini":     "Dog trainers page quick quote",
+    "dog-trainers":          "Dog trainers page contact form",
   };
   const sourceLabel = SOURCE_LABELS[safeSource] || `Contact form (${safeSource})`;
   const safeAttribution = escapeHtml(attribution || "");
