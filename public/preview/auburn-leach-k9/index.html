@@ -281,6 +281,11 @@ footer.site b{color:var(--bone);font-family:var(--serif);font-weight:600;font-si
   .strip{animation:none}
   .rv{opacity:1;transform:none}
 }
+.wm{position:fixed;inset:0;z-index:9998;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22520%22%20height%3D%22300%22%3E%3Cg%20transform%3D%22rotate%28-24%20260%20150%29%22%20font-family%3D%22Instrument%20Sans%2CArial%2Csans-serif%22%20text-anchor%3D%22middle%22%3E%3Ctext%20x%3D%22260%22%20y%3D%22146%22%20font-size%3D%2230%22%20font-weight%3D%22700%22%20letter-spacing%3D%222%22%20fill%3D%22rgb%28140%2C140%2C140%29%22%20fill-opacity%3D%22.16%22%3EAGPixels%3C/text%3E%3Ctext%20x%3D%22260%22%20y%3D%22174%22%20font-size%3D%2213%22%20font-weight%3D%22600%22%20letter-spacing%3D%224%22%20fill%3D%22rgb%28140%2C140%2C140%29%22%20fill-opacity%3D%22.16%22%3EDESIGN%20CONCEPT%3C/text%3E%3C/g%3E%3C/svg%3E") repeat;background-size:520px 300px}
+.wm-badge{position:fixed;left:16px;bottom:16px;z-index:9999;pointer-events:none;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(12,18,19,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(243,238,229,.14);color:#F3EEE5;font:600 12px/1 'Instrument Sans',sans-serif;letter-spacing:.02em;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.wm-badge i{width:7px;height:7px;border-radius:50%;background:#F8A800;display:block}
+.wm-badge span{opacity:.6;font-weight:500}
+@media print{.wm{position:absolute;min-height:100%}}
 </style>
 </head>
 <body>
@@ -518,5 +523,6 @@ document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 // review strip: duplicate for seamless loop
 (function(){const s=document.getElementById('strip');s.innerHTML+=s.innerHTML})();
 </script>
+<div class="wm" aria-hidden="true"></div><div class="wm-badge" aria-hidden="true"><i></i>Design concept by AGPixels <span>&middot; not a live site</span></div>
 </body>
 </html>
