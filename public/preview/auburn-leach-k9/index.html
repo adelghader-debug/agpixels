@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Auburn Leach K9 Solutions | Dog Training in Virginia since 1983</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0C1213; --ridge:#152124; --ridge2:#1D2E32; --mist:#8EA2A6;
+  --bone:#F3EEE5; --stone:#E6DED1; --sand:#D8CCB8; --ink:#141819; --ink2:#454C4E;
+  --amber:#F8A800; --amber2:#E09400;
+  --serif:"Fraunces",Georgia,serif; --sans:"Instrument Sans",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--bone);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.serif{font-family:var(--serif);font-variation-settings:"SOFT" 0,"WONK" 0}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;line-height:1.04;font-variation-settings:"SOFT" 0,"WONK" 0}
+.wrap{width:min(1240px,100% - 48px);margin-inline:auto}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--amber2)}
+.eyebrow::before{content:"";width:28px;height:2px;background:currentColor}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 24px;border-radius:999px;font-weight:600;font-size:16px;transition:transform .25s var(--ease),background .25s,color .25s,box-shadow .25s;white-space:nowrap;cursor:pointer}
+.btn-amber{background:var(--amber);color:#121212;box-shadow:0 10px 30px -10px rgba(248,168,0,.55)}
+.btn-amber:hover{transform:translateY(-2px);background:#FFB81F}
+.btn-line{border:1.5px solid rgba(243,238,229,.35);color:var(--bone)}
+.btn-line:hover{border-color:var(--bone);transform:translateY(-2px)}
+.btn-dark{background:var(--ink);color:var(--bone)}
+.btn-dark:hover{transform:translateY(-2px);background:#000}
+.btn svg{width:18px;height:18px}
+
+/* ---------- header ---------- */
+header{position:absolute;inset:0 0 auto 0;z-index:20;padding:22px 0}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--bone)}
+.brand img{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.brand b{display:block;font-family:var(--serif);font-size:21px;font-weight:600;line-height:1}
+.brand small{display:block;font-size:11.5px;letter-spacing:.28em;opacity:.75;margin-top:5px}
+.links{display:flex;gap:30px;font-size:15px;font-weight:500;color:rgba(243,238,229,.82)}
+.links a:hover{color:#fff}
+.nav-cta{display:flex;align-items:center;gap:18px;color:var(--bone)}
+.nav-cta .tel{font-weight:600;font-size:15px}
+.nav .btn{padding:12px 20px;font-size:15px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:max(760px,100svh);background:var(--night);color:var(--bone);display:grid;grid-template-columns:1.08fr .92fr;overflow:hidden}
+.hero-copy{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:150px 64px 230px max(24px,calc((100vw - 1240px)/2))}
+.hero h1{font-size:clamp(46px,5.4vw,82px);font-weight:600;margin:22px 0 26px;max-width:12.5ch}
+.hero h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .l span{display:block;transform:translateY(105%);animation:rise 1.1s var(--ease) forwards}
+.hero h1 .l:nth-child(2) span{animation-delay:.12s}
+.hero h1 .l:nth-child(3) span{animation-delay:.24s}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero p.lead{font-size:19px;line-height:1.6;color:rgba(243,238,229,.78);max-width:34em;opacity:0;animation:fade 1s .5s var(--ease) forwards}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px;opacity:0;animation:fade 1s .65s var(--ease) forwards}
+.proof{display:flex;flex-wrap:wrap;gap:28px;margin-top:44px;font-size:14.5px;color:rgba(243,238,229,.7);opacity:0;animation:fade 1s .8s var(--ease) forwards}
+.proof div{display:flex;align-items:center;gap:10px}
+.proof strong{color:var(--bone);font-weight:600}
+.stars{color:var(--amber);letter-spacing:2px;font-size:15px}
+.hero .eyebrow{color:var(--amber);opacity:0;animation:fade .9s .1s var(--ease) forwards}
+.hero-photo{position:relative;z-index:1}
+.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.06);animation:settle 2.2s var(--ease) forwards}
+.hero-photo::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,var(--night) 0%,rgba(12,18,19,.55) 14%,rgba(12,18,19,0) 38%),linear-gradient(0deg,rgba(12,18,19,.85) 0%,rgba(12,18,19,0) 32%),linear-gradient(180deg,rgba(12,18,19,.7) 0%,rgba(12,18,19,0) 18%)}
+.ridges{position:absolute;left:0;right:0;bottom:-2px;z-index:3;height:240px;pointer-events:none}
+.ridges path{transform:translateY(60px);opacity:0;animation:ridge 1.6s var(--ease) forwards}
+.since{position:absolute;z-index:4;right:max(24px,calc((100vw - 1240px)/2));bottom:46px;display:flex;align-items:center;gap:16px;background:rgba(12,18,19,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(243,238,229,.14);border-radius:18px;padding:16px 22px 16px 16px;opacity:0;animation:fade 1s 1.1s var(--ease) forwards}
+.since .yr{font-family:var(--serif);font-size:40px;font-weight:600;line-height:1;color:var(--amber)}
+.since p{font-size:14px;line-height:1.4;color:rgba(243,238,229,.85)}
+@keyframes rise{to{transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes settle{to{transform:scale(1)}}
+@keyframes ridge{to{transform:none;opacity:1}}
+
+/* ---------- programs ---------- */
+section{position:relative}
+.programs{padding:130px 0 120px;background:var(--bone)}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;margin-bottom:70px}
+.sec-head h2{font-size:clamp(38px,4.2vw,60px);max-width:13ch}
+.sec-head p{color:var(--ink2);max-width:33em;font-size:18px}
+.prog-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:start}
+.prog-list{border-top:1px solid rgba(20,24,25,.14)}
+.prog{display:grid;grid-template-columns:64px 1fr;gap:6px 18px;padding:34px 0 36px;border-bottom:1px solid rgba(20,24,25,.14);cursor:pointer;transition:opacity .4s}
+.prog .n{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--amber2);padding-top:10px}
+.prog h3{font-size:clamp(30px,2.8vw,40px);transition:color .3s}
+.prog p{grid-column:2;color:var(--ink2);max-width:34em;margin-top:8px}
+.prog .tags{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.prog .tags span{font-size:13.5px;font-weight:500;padding:6px 12px;border-radius:999px;background:var(--stone);color:var(--ink2)}
+.prog .thumb{display:none}
+.prog-list.has-active .prog:not(.on){opacity:.42}
+.prog.on h3{color:var(--ink)}
+.prog-frame{position:sticky;top:90px;aspect-ratio:4/5;border-radius:26px;overflow:hidden;background:var(--stone);box-shadow:0 40px 80px -40px rgba(20,24,25,.45)}
+.prog-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .7s var(--ease),transform 1.2s var(--ease)}
+.prog-frame img.on{opacity:1;transform:none}
+.prog-frame .cap{position:absolute;left:18px;bottom:18px;z-index:2;background:rgba(243,238,229,.92);backdrop-filter:blur(8px);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600}
+
+/* ---------- skills ---------- */
+.skills{background:var(--night);color:var(--bone);padding:130px 0;overflow:hidden}
+.skills-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:80px;align-items:center}
+.skills-photo{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:3/4.4}
+.skills-photo img{width:100%;height:100%;object-fit:cover}
+.skills-photo .note{position:absolute;left:16px;right:16px;bottom:16px;background:rgba(12,18,19,.7);backdrop-filter:blur(12px);border:1px solid rgba(243,238,229,.12);border-radius:16px;padding:14px 18px;font-size:14.5px;line-height:1.45;color:rgba(243,238,229,.88)}
+.skills h2{font-size:clamp(36px,3.8vw,54px);max-width:15ch;margin:18px 0 18px}
+.skills .intro{color:rgba(243,238,229,.72);max-width:36em}
+.skill-list{display:grid;grid-template-columns:1fr 1fr;column-gap:44px;margin-top:44px}
+.skill{display:flex;gap:16px;padding:16px 0;border-top:1px solid rgba(243,238,229,.12)}
+.skill b{font-family:var(--serif);font-weight:600;font-size:22px;min-width:6.6em;line-height:1.25}
+.skill span{font-size:15px;color:rgba(243,238,229,.66);line-height:1.5;padding-top:3px}
+.method{margin-top:34px;display:flex;align-items:center;gap:14px;font-size:15.5px;color:rgba(243,238,229,.85)}
+.method i{width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 6px rgba(248,168,0,.16);flex:none}
+
+/* ---------- aggression ---------- */
+.aggr{background:var(--ridge);color:var(--bone);padding:0;overflow:hidden}
+.aggr-grid{display:grid;grid-template-columns:1fr 1fr;min-height:720px}
+.aggr-photo{position:relative}
+.aggr-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 88%}
+.aggr-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,33,36,0) 60%,var(--ridge) 100%)}
+.aggr-copy{padding:120px max(24px,calc((100vw - 1240px)/2)) 120px 72px;display:flex;flex-direction:column;justify-content:center}
+.aggr h2{font-size:clamp(36px,3.8vw,56px);margin:18px 0 22px;max-width:14ch}
+.aggr .eyebrow{color:var(--amber)}
+.aggr p{color:rgba(243,238,229,.75);max-width:34em}
+.kinds{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 40px}
+.kinds span{border:1px solid rgba(243,238,229,.22);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:500}
+blockquote{position:relative;padding:28px 30px 26px;border-radius:20px;background:rgba(243,238,229,.06);border:1px solid rgba(243,238,229,.12)}
+blockquote p{font-family:var(--serif);font-size:21px;line-height:1.45;color:var(--bone)!important;font-weight:500}
+blockquote footer{margin-top:16px;font-size:14.5px;color:rgba(243,238,229,.62)}
+blockquote footer b{color:var(--bone);font-weight:600}
+
+/* ---------- map ---------- */
+.reach{background:var(--bone);padding:130px 0 110px}
+.reach-grid{display:grid;grid-template-columns:.72fr 1.28fr;gap:48px;align-items:center}
+.reach h2{font-size:clamp(38px,4.2vw,60px);margin:18px 0 22px;max-width:11ch}
+.reach .copy p{color:var(--ink2);max-width:31em}
+.reach .quote{margin-top:30px;padding-left:20px;border-left:3px solid var(--amber)}
+.reach .quote p{font-family:var(--serif);font-size:19px;color:var(--ink);line-height:1.45}
+.reach .quote span{display:block;margin-top:8px;font-size:14.5px;color:var(--ink2)}
+.campus{margin-top:30px;display:flex;gap:16px;align-items:flex-start;background:var(--stone);border-radius:18px;padding:18px 20px;font-size:15px;color:var(--ink2)}
+.campus b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.map{position:relative;margin-right:-40px}
+.map svg{width:100%;height:auto;overflow:visible}
+.map .state{fill:#E8E0D3;stroke:#C2B39B;stroke-width:1.6;filter:drop-shadow(0 18px 24px rgba(20,24,25,.12))}
+.map .blueridge{fill:none;stroke:#9FB0B3;stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}
+.map .brl{font-family:var(--sans);font-size:15px;font-weight:600;fill:#7E9195;letter-spacing:.06em}
+.map .sub{font-family:var(--sans);font-size:17px;fill:var(--ink2)}
+.map .ridgeband{fill:none;stroke:#CDBFA9;stroke-width:1;opacity:.8}
+.map .route{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:.75}
+.map .dot{fill:var(--ink);transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.map .lbl{font-family:var(--sans);font-size:19px;font-weight:600;fill:var(--ink);opacity:0}
+.map .home{fill:var(--amber)}
+.map .pulse{fill:none;stroke:var(--amber);stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0}
+.map .homelbl{font-family:var(--serif);font-size:26px;font-weight:600;fill:var(--ink)}
+.map.go .route{animation:draw 1.2s var(--ease) forwards;animation-delay:var(--d)}
+.map.go .dot{animation:pop .5s var(--ease) forwards;animation-delay:calc(var(--d) + 1s)}
+.map.go .lbl{animation:lbl .6s var(--ease) forwards;animation-delay:calc(var(--d) + 1.05s)}
+.map.go .pulse{animation:pulse 2.4s ease-out infinite}
+.map-count{display:flex;align-items:baseline;gap:12px;justify-content:flex-end;margin:6px 40px 0 0}
+.map-count b{font-family:var(--serif);font-size:56px;font-weight:600;line-height:1}
+.map-count span{font-size:14px;color:var(--ink2)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes lbl{to{opacity:1}}
+@keyframes pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(5)}}
+
+/* ---------- steps ---------- */
+.steps{background:var(--stone);padding:120px 0}
+.steps-head{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:56px}
+.steps h2{font-size:clamp(36px,3.8vw,54px);max-width:14ch}
+.steps-head p{max-width:28em;color:var(--ink2)}
+.step-row{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.step{background:var(--bone);border-radius:22px;padding:30px 30px 34px;position:relative;box-shadow:0 1px 0 rgba(20,24,25,.04)}
+.step .num{font-family:var(--serif);font-size:64px;font-weight:600;line-height:1;color:var(--amber2)}
+.step h3{font-size:26px;margin:22px 0 10px}
+.step p{color:var(--ink2);font-size:16px}
+.step .when{display:inline-block;margin-top:18px;font-size:13.5px;font-weight:600;background:var(--stone);border-radius:999px;padding:6px 12px}
+
+/* ---------- reviews ---------- */
+.reviews{background:var(--bone);padding:120px 0 0;overflow:hidden}
+.rev-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:50px}
+.rev-head h2{font-size:clamp(36px,3.8vw,54px);max-width:12ch}
+.score{display:flex;align-items:center;gap:16px}
+.score b{font-family:var(--serif);font-size:52px;line-height:1;font-weight:600}
+.score small{display:block;font-size:14px;color:var(--ink2)}
+.rev-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:22px}
+.rev{background:#fff;border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 60px -45px rgba(20,24,25,.4)}
+.rev .stars{font-size:16px}
+.rev p{font-size:16.5px;line-height:1.6;color:var(--ink)}
+.rev .who{margin-top:auto;display:flex;align-items:center;gap:12px;font-size:14.5px;color:var(--ink2)}
+.rev .who i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--stone);font-style:normal;font-weight:700;color:var(--ink)}
+.rev .who b{color:var(--ink);display:block}
+.strip{display:flex;gap:16px;margin-top:90px;width:max-content;animation:drift 60s linear infinite}
+.strip figure{width:300px;aspect-ratio:3/4;border-radius:18px;overflow:hidden;flex:none}
+.strip img{width:100%;height:100%;object-fit:cover}
+.strip-wrap{padding-bottom:110px}
+@keyframes drift{to{transform:translateX(-50%)}}
+
+/* ---------- serve ---------- */
+.serve{background:var(--night);color:var(--bone);padding:0}
+.serve-in{display:grid;grid-template-columns:auto 1fr auto;gap:40px;align-items:center;padding:46px 0}
+.serve .shield{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(248,168,0,.14);color:var(--amber)}
+.serve .shield svg{width:30px;height:30px}
+.serve h3{font-size:28px}
+.serve p{color:rgba(243,238,229,.7);font-size:16px;margin-top:6px}
+
+/* ---------- final ---------- */
+.final{position:relative;color:var(--bone);padding:150px 0 140px;overflow:hidden;background:var(--night)}
+.final>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;opacity:.85}
+.final::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(12,18,19,.96) 0%,rgba(12,18,19,.78) 40%,rgba(12,18,19,.05) 75%)}
+.final .wrap{position:relative;z-index:2}
+.final h2{font-size:clamp(42px,5vw,74px);max-width:12ch;margin:18px 0 24px}
+.final .eyebrow{color:var(--amber)}
+.final p{max-width:33em;color:rgba(243,238,229,.78)}
+.final .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+.guarantee{margin-top:56px;display:flex;gap:16px;max-width:36em;padding:20px 22px;border-radius:18px;background:rgba(243,238,229,.07);border:1px solid rgba(243,238,229,.14);font-size:15px;color:rgba(243,238,229,.82)}
+.guarantee b{color:var(--bone)}
+footer.site{background:#080C0D;color:rgba(243,238,229,.6);font-size:14.5px;padding:44px 0}
+footer.site .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center}
+footer.site b{color:var(--bone);font-family:var(--serif);font-weight:600;font-size:18px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .links{display:none}
+  .hero{grid-template-columns:1fr;min-height:0}
+  .hero-photo{order:-1;position:relative;height:min(62vh,620px);min-height:400px}
+  .hero-photo img{object-position:50% 18%}
+  .hero-photo::before{background:linear-gradient(0deg,var(--night) 0%,rgba(12,18,19,0) 40%),linear-gradient(180deg,rgba(12,18,19,.75) 0%,rgba(12,18,19,0) 25%)}
+  .hero-copy{padding:8px 24px 210px;margin-top:-40px}
+  .sec-head,.prog-grid,.skills-grid,.aggr-grid,.reach-grid{grid-template-columns:1fr}
+  .prog-frame{display:none}
+  .prog-list.has-active .prog:not(.on){opacity:1}
+  .prog .thumb{display:block;grid-column:2;margin-top:20px;border-radius:18px;overflow:hidden;aspect-ratio:4/3}
+  .prog .thumb img{width:100%;height:100%;object-fit:cover}
+  .aggr-photo{min-height:420px}
+  .aggr-photo::after{background:linear-gradient(0deg,var(--ridge) 0%,rgba(21,33,36,0) 40%)}
+  .aggr-copy{padding:40px 24px 100px}
+  .rev-row,.step-row{grid-template-columns:1fr}
+  .steps-head,.rev-head{flex-direction:column;align-items:flex-start}
+  .serve-in{grid-template-columns:1fr;gap:18px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  header{padding:16px 0}
+  .brand img{width:40px;height:40px}
+  .brand b{font-size:18px}
+  .nav-cta .tel,.nav .btn{display:none}
+  .nav-cta .call{display:grid}
+  .hero h1{font-size:40px}
+  .hero p.lead{font-size:17px}
+  .hero .ctas .btn{width:100%;justify-content:center}
+  .proof{gap:14px;flex-direction:column}
+  .since{left:24px;right:24px;bottom:28px}
+  .ridges{height:150px}
+  .programs,.skills,.reach,.steps{padding:90px 0}
+  .reviews{padding-top:90px}
+  .prog{grid-template-columns:40px 1fr}
+  .prog h3{font-size:30px}
+  .skill-list{grid-template-columns:1fr}
+  .skill b{min-width:6.4em;font-size:21px}
+  .map{margin:0 -12px}
+  .map-count{justify-content:flex-start;margin:6px 0 0 12px}
+  .map .lbl{font-size:24px}
+  .map .homelbl{font-size:30px}
+  .map .sub{font-size:20px}
+  .map .brl{display:none}
+  .final{padding:110px 0}
+  .final .ctas .btn{width:100%;justify-content:center}
+  .strip figure{width:220px}
+}
+.call{display:none;width:44px;height:44px;border-radius:50%;place-items:center;background:var(--amber);color:#121212}
+.call svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
+  .strip{animation:none}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="brand"><img src="assets/badge.png" alt=""><span><b>Auburn Leach</b><small>K9 SOLUTIONS</small></span></a>
+    <nav class="links"><a href="#">Training</a><a href="#">Aggression</a><a href="#">Board &amp; Train</a><a href="#">Protection</a><a href="#">Reviews</a></nav>
+    <div class="nav-cta">
+      <a href="#" class="tel">(540) 448-6788</a>
+      <a href="#" class="btn btn-amber">Free evaluation</a>
+      <a href="#" class="call" aria-label="Call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Stuarts Draft, Virginia</span>
+    <h1><span class="l"><span>The dog trainer</span></span><span class="l"><span>Virginia calls when</span></span><span class="l"><span><em>nothing else worked.</em></span></span></h1>
+    <p class="lead">In-home training, board and train, and aggression rehabilitation by Auburn Leach, a United States K9 Academy graduate who takes on the dogs other trainers turn away.</p>
+    <div class="ctas">
+      <a href="#" class="btn btn-amber">Book a free in-home evaluation</a>
+      <a href="#" class="btn btn-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>(540) 448-6788</a>
+    </div>
+    <div class="proof">
+      <div><span class="stars">★★★★★</span><span><strong>75</strong> Google reviews</span></div>
+      <div><span>Call, text or email,</span><strong>24/7</strong></div>
+    </div>
+  </div>
+  <div class="hero-photo"><img src="assets/hero.jpg" alt="A handler standing in a field with a Doberman sitting at heel, the Blue Ridge behind"></div>
+  <svg class="ridges" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="since"><span class="yr">1983</span><p>Training Virginia's dogs<br>for over four decades</p></div>
+</section>
+
+<section class="programs">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>One trainer. Five ways to start.</h2>
+      <p>Every program begins with a hands-on assessment by Auburn himself. He recommends the right path for your dog, then teaches you how to keep it going at home.</p>
+    </div>
+    <div class="prog-grid">
+      <div class="prog-list">
+        <div class="prog" data-i="0"><span class="n">01</span><h3>Doggie Bootcamp</h3><p>Board and train at the K9 Academy. Your dog stays with us, works every day, and comes home with heel, recall, manners and focus around distractions.</p><div class="tags"><span>Board &amp; train</span><span>All ages</span><span>Pick-up and drop-off</span></div><div class="thumb"><img src="assets/bootcamp.jpg" alt=""></div></div>
+        <div class="prog" data-i="1"><span class="n">02</span><h3>In-Home Private Training</h3><p>One-on-one sessions at your house, on your schedule. We train where the problems actually happen: the front door, the walk, the kitchen.</p><div class="tags"><span>Your home</span><span>Flexible timetable</span><span>Starts the same week</span></div><div class="thumb"><img src="assets/inhome.jpg" alt=""></div></div>
+        <div class="prog" data-i="2"><span class="n">03</span><h3>Aggression Rehabilitation</h3><p>For dogs that have bitten, fought, or frightened you. Careful one-on-one work first, then step-by-step socialization under strict supervision.</p><div class="tags"><span>Dog to dog</span><span>Dog to people</span><span>Bully breeds welcome</span></div><div class="thumb"><img src="assets/handson.jpg" alt=""></div></div>
+        <div class="prog" data-i="3"><span class="n">04</span><h3>Puppy Bootcamp</h3><p>Biting, jumping, chewing and housebreaking, sorted early. The habits your puppy learns now are the dog you live with for the next ten years.</p><div class="tags"><span>Puppies</span><span>Housebreaking</span><span>Socialization</span></div><div class="thumb"><img src="assets/manners.jpg" alt=""></div></div>
+        <div class="prog" data-i="4"><span class="n">05</span><h3>Protection Training</h3><p>Personal guard, sentry and patrol work for your home, business and family, with attack and release on command. Built on solid obedience first.</p><div class="tags"><span>Personal protection</span><span>Property security</span><span>Working dogs</span></div><div class="thumb"><img src="assets/protection.jpg" alt=""></div></div>
+      </div>
+      <div class="prog-frame rv">
+        <img src="assets/bootcamp.jpg" alt="A row of dogs holding a down-stay at the K9 Academy" class="on">
+        <img src="assets/inhome.jpg" alt="A couple with their Australian Shepherd after an in-home session">
+        <img src="assets/handson.jpg" alt="Hands-on work with a black dog on the training yard">
+        <img src="assets/manners.jpg" alt="A young handler practising leash manners with a calm dog">
+        <img src="assets/protection.jpg" alt="A Doberman on watch on a front porch">
+        <span class="cap" id="cap">Doggie Bootcamp</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="skills">
+  <div class="wrap skills-grid">
+    <div class="skills-photo rv"><img src="assets/focus.jpg" alt="A German Shepherd holding a down-stay in a busy hardware store aisle"><div class="note">A down-stay in the middle of a hardware store. Focus around distractions is where we spend the most time.</div></div>
+    <div class="rv">
+      <span class="eyebrow" style="color:var(--amber)">The program</span>
+      <h2>What every dog leaves knowing.</h2>
+      <p class="intro">Voice, hand signal and leash: we train all three, so your dog listens in the kitchen, on the trail and at the vet.</p>
+      <div class="skill-list">
+        <div class="skill"><b>Heel</b><span>Walks at your left side, every time.</span></div>
+        <div class="skill"><b>Sit</b><span>Control in any situation, on one word.</span></div>
+        <div class="skill"><b>Stay</b><span>Held in sit, down and stand.</span></div>
+        <div class="skill"><b>Down</b><span>A simple hand signal is all it takes.</span></div>
+        <div class="skill"><b>Come</b><span>The one command that keeps dogs safe.</span></div>
+        <div class="skill"><b>Manners</b><span>No jumping, pulling, digging or barking fits.</span></div>
+        <div class="skill"><b>Attention span</b><span>A 15 to 20 minute sit-stay. First gear, not fifth.</span></div>
+        <div class="skill"><b>Focus</b><span>Listening when cars, people and animals are around.</span></div>
+        <div class="skill"><b>Socialization</b><span>Good behavior in a crowd of people and dogs.</span></div>
+        <div class="skill"><b>Problem solving</b><span>Aggression, anxiety, shyness, separation issues.</span></div>
+      </div>
+      <div class="method"><i></i>Trained with the praise method. No food and no fear.</div>
+    </div>
+  </div>
+</section>
+
+<section class="aggr">
+  <div class="aggr-grid">
+    <div class="aggr-photo"><img src="assets/graduate.jpg" alt="Owners holding a certificate of achievement beside their Rottweiler"></div>
+    <div class="aggr-copy rv">
+      <span class="eyebrow">Aggression &amp; bully breeds</span>
+      <h2>The dogs nobody else will touch.</h2>
+      <p>Pit bulls, Cane Corsos, Rottweilers, German Shepherds, Dobermans. Big, strong, smart dogs that need a trainer who isn't afraid of them. Auburn has helped countless struggling owners learn to trust their dog again.</p>
+      <div class="kinds"><span>Dog to dog</span><span>Dog to people</span><span>Dog to other animals</span><span>Fear &amp; anxiety</span></div>
+      <blockquote><p>"Being pulled around by a 120 lbs powerful puppy is potentially dangerous and no joke! &hellip; Rocky is now following our lead instead of constantly trying to take charge, he listens to commands even around distractions."</p><footer><b>April Miller</b>, on her Cane Corso, Rocky · Google review</footer></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="reach">
+  <div class="wrap reach-grid">
+    <div class="copy rv">
+      <span class="eyebrow">We come to you</span>
+      <h2>Anywhere in Virginia.</h2>
+      <p>Training works best where your dog lives. From our home in the Shenandoah Valley, Auburn travels to families across the state, and picks up and drops off board and train dogs.</p>
+      <div class="quote"><p>"Auburn always drives to Charlottesville to pick up and drop off the pups to us, which is so appreciated."</p><span>Kelli Speasmaker · Google review</span></div>
+      <div class="campus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141819" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg><div><b>The K9 Academy campus</b>Indoor and outdoor training facilities off I-81 and I-64 in Augusta County. Open year-round, in all weather.</div></div>
+    </div>
+    <div class="map rv" id="map">
+      <svg viewBox="0 -20 1000 470" aria-label="Map of Virginia showing the areas served from Stuarts Draft">
+        <path class="state" d="M631.6,0.0L693.3,50.2L706.3,21.4L724.5,23.9L737.5,36.2L737.5,58.5L762.2,65.9L777.8,79.9L786.9,101.3L776.5,125.2L762.2,131.8L753.1,153.2L758.3,168.8L790.1,163.9L796.0,187.7L837.6,197.6L849.3,216.6L882.4,237.2L867.4,279.2L881.1,312.1L864.8,327.7L862.9,346.7L877.8,358.2L861.6,376.3L836.9,352.4L831.1,360.7L852.5,378.0L911.0,382.1L925.9,438.1L493.8,439.7L400.9,438.9L319.7,436.4L236.5,432.3L0.0,430.7L63.7,409.3L71.5,392.8L94.2,387.0L95.5,373.8L113.1,364.0L113.1,352.4L156.6,330.2L202.1,289.9L200.1,302.2L216.4,327.7L236.5,340.1L251.5,339.3L274.2,319.5L290.4,335.1L321.0,326.9L374.9,298.1L379.5,307.1L400.3,294.0L400.9,266.8L413.9,242.9L436.0,220.7L445.1,193.5L468.5,165.5L477.6,130.9L497.7,151.5L517.2,158.1L529.6,145.8L554.9,92.2L569.9,105.4L625.1,44.5L631.6,0.0Z"/>
+        <g id="routes"></g>
+        <circle class="pulse" cx="550.9" cy="215.7" r="9"/>
+        <circle class="home" cx="550.9" cy="215.7" r="9"/>
+        <text class="homelbl" x="528.9" y="177.7" text-anchor="end">Stuarts Draft</text>
+        <text class="sub" x="528.9" y="199.7" text-anchor="end">Staunton · Waynesboro</text>
+      </svg>
+      <div class="map-count"><b id="cnt">3</b><span>areas served, at your home</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="steps">
+  <div class="wrap">
+    <div class="steps-head rv"><h2>No long wait times.</h2><p>Most families start training the same week they call, or the next. Here is how it works, and the first two steps are free.</p></div>
+    <div class="step-row">
+      <div class="step rv"><span class="num">1</span><h3>Tell us about your dog</h3><p>Fill in the short evaluation form so we have the details before we talk.</p><span class="when">A few minutes</span></div>
+      <div class="step rv"><span class="num">2</span><h3>Free discovery call</h3><p>We talk through your goals, how we can help, and give you a first estimate of the cost.</p><span class="when">20 to 30 minutes · free</span></div>
+      <div class="step rv"><span class="num">3</span><h3>Free in-home evaluation</h3><p>Auburn meets you and your dog at home, builds the plan and gives you an exact price. No obligation.</p><span class="when">At your home · free</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="reviews">
+  <div class="wrap">
+    <div class="rev-head rv">
+      <h2>Another happy family.</h2>
+      <div class="score"><b>75</b><div><span class="stars">★★★★★</span><small>reviews on Google</small></div></div>
+    </div>
+    <div class="rev-row">
+      <div class="rev rv"><span class="stars">★★★★★</span><p>"We absolutely love Auburn and his team. He helped us so much with our rowdy and stubborn lab a few years ago, who has grown to be a nearly perfect gentleman. &hellip; He's helped her build confidence and be more at ease in social situations."</p><div class="who"><i>K</i><span><b>Kelli Speasmaker</b>Google review</span></div></div>
+      <div class="rev rv"><span class="stars">★★★★★</span><p>"We have used Auburn for both of our dogs and could not recommend him more. They both returned with the ability to listen and no anxiety. It was a total game changer."</p><div class="who"><i>C</i><span><b>Chris Speasmaker</b>Google review</span></div></div>
+      <div class="rev rv"><span class="stars">★★★★★</span><p>"Auburn has done an incredible job getting to know Rocky individually and tailoring our training to Rocky's personality and needs. &hellip; Our walks have become so much more enjoyable."</p><div class="who"><i>A</i><span><b>April Miller</b>Google review</span></div></div>
+    </div>
+  </div>
+  <div class="strip-wrap"><div class="strip" id="strip">
+    <figure><img src="assets/pack.jpg" alt=""></figure><figure><img src="assets/collie.jpg" alt=""></figure><figure><img src="assets/porch.jpg" alt=""></figure><figure><img src="assets/graduate.jpg" alt=""></figure><figure><img src="assets/inhome.jpg" alt=""></figure><figure><img src="assets/bootcamp.jpg" alt=""></figure><figure><img src="assets/hero.jpg" alt=""></figure>
+  </div></div>
+</section>
+
+<section class="serve">
+  <div class="wrap serve-in">
+    <span class="shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+    <div><h3 class="serif">Thank you for your service.</h3><p>DC Police, Skyline Drive park rangers, US Marshals and State Troopers: ask about our law enforcement discount.</p></div>
+    <a href="#" class="btn btn-amber">Ask about the discount</a>
+  </div>
+</section>
+
+<section class="final">
+  <img src="assets/porch.jpg" alt="">
+  <div class="wrap rv">
+    <span class="eyebrow">Enrollment is limited</span>
+    <h2>Let's meet your dog.</h2>
+    <p>Book a free in-home evaluation. Auburn will assess your dog in person and tell you exactly what it will take, with no hidden fees and no obligation.</p>
+    <div class="ctas"><a href="#" class="btn btn-amber">Book a free evaluation</a><a href="#" class="btn btn-line">Call or text (540) 448-6788</a></div>
+    <div class="guarantee"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F8A800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><path d="M20 6 9 17l-5-5"/></svg><span><b>Our guarantee.</b> You will see immediate results after your dog's stay with us. If problems come back after training, we come back too, with follow-up visits and reconditioning.</span></div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <div><b>Auburn Leach K9 Solutions</b><br>292 Draft Ave, Stuarts Draft, VA 24477</div>
+    <div>(540) 448-6788 · auburnleach@icloud.com</div>
+    <div>Design concept by AGPixels</div>
+  </div>
+</footer>
+
+<script>
+// mockup: every link is inert
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a)e.preventDefault()});
+
+// hero ridges (Blue Ridge silhouettes)
+(function(){
+  const svg=document.querySelector('.ridges');let s=1983;
+  const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  const cols=['#1A2A2E','#142124','#0F1819','#0C1213'];
+  cols.forEach((c,k)=>{
+    const base=95+k*38, amp=46-k*8; let d='M0,240 L0,'+base;
+    const ph=rnd()*6, f1=.004+rnd()*.002, f2=.011+rnd()*.004;
+    for(let x=0;x<=1440;x+=24){
+      const y=base-amp*(.6*Math.sin(x*f1+ph)+.4*Math.sin(x*f2+ph*2))-(rnd()*6);
+      d+=' L'+x+','+y.toFixed(1);
+    }
+    d+=' L1440,240 Z';
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',d);p.setAttribute('fill',c);p.setAttribute('opacity',k==0?.9:1);
+    p.style.animationDelay=(.35+k*.16)+'s';svg.appendChild(p);
+  });
+})();
+
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+// programs: sticky photo follows the row in view or hovered
+(function(){
+  const rows=[...document.querySelectorAll('.prog')], imgs=[...document.querySelectorAll('.prog-frame img')], cap=document.getElementById('cap'), list=document.querySelector('.prog-list');
+  const set=i=>{rows.forEach((r,k)=>r.classList.toggle('on',k==i));imgs.forEach((m,k)=>m.classList.toggle('on',k==i));cap.textContent=rows[i].querySelector('h3').textContent;list.classList.add('has-active')};
+  rows.forEach((r,i)=>r.addEventListener('mouseenter',()=>set(i)));
+  const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(+e.target.dataset.i)}),{rootMargin:'-45% 0px -45% 0px'});
+  rows.forEach(r=>o.observe(r));
+})();
+
+// map: routes from Stuarts Draft draw out to each area
+(function(){
+  const C={"Stuarts Draft": [550.9, 215.7], "Staunton": [546.1, 197.7], "Waynesboro": [567.5, 209.7], "Harrisonburg": [569.9, 152.6], "Charlottesville": [616.1, 215.7], "Lexington": [502.2, 253.3], "Roanoke": [442.9, 330.0], "Winchester": [654.1, 41.3], "Richmond": [739.5, 289.4], "Northern Virginia": [754.9, 92.4], "Tidewater": [875.9, 393.1]};
+  const home=C['Stuarts Draft'];const g=document.getElementById('routes');const NS='http://www.w3.org/2000/svg';
+  const order=['Harrisonburg','Charlottesville','Lexington','Roanoke','Winchester','Richmond','Northern Virginia','Tidewater'];
+  const anchor={'Harrisonburg':['start',12,-4],'Lexington':['end',-12,10],'Charlottesville':['start',14,8],'Roanoke':['end',-12,8],'Winchester':['start',12,6],'Richmond':['start',12,8],'Northern Virginia':['start',12,6],'Tidewater':['end',-14,-14]};
+  order.forEach((n,i)=>{
+    const [x,y]=C[n];const mx=(home[0]+x)/2, my=(home[1]+y)/2 - Math.hypot(x-home[0],y-home[1])*.28;
+    const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${home[0]},${home[1]} Q${mx},${my} ${x},${y}`);p.setAttribute('class','route');
+    g.appendChild(p);const L=p.getTotalLength();p.style.setProperty('--len',L);
+    const d=(.2+i*.32)+'s';p.style.setProperty('--d',d);
+    const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',5.5);c.setAttribute('class','dot');c.style.setProperty('--d',d);g.appendChild(c);
+    const t=document.createElementNS(NS,'text');const a=anchor[n];t.setAttribute('x',x+a[1]);t.setAttribute('y',y+a[2]);t.setAttribute('text-anchor',a[0]);t.setAttribute('class','lbl');t.textContent=n;t.style.setProperty('--d',d);g.appendChild(t);
+  });
+  const map=document.getElementById('map'),cnt=document.getElementById('cnt');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fit=()=>map.querySelector('svg').setAttribute('viewBox',innerWidth<=640?'290 -10 710 450':'0 -20 1000 470');fit();addEventListener('resize',fit);
+  const go=()=>{map.classList.add('go');if(reduce){cnt.textContent=order.length+3;return}
+    order.forEach((n,i)=>setTimeout(()=>cnt.textContent=i+4,(200+i*320)+1050));cnt.textContent=3};
+  const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){go();o.disconnect()}},{threshold:.35});o.observe(map);
+})();
+
+// review strip: duplicate for seamless loop
+(function(){const s=document.getElementById('strip');s.innerHTML+=s.innerHTML})();
+</script>
+</body>
+</html>
