@@ -36,7 +36,7 @@ export class Dock {
   paint(open) {
     const short = { dash: t().nav.dash, tx: t().nav.tx, sav: t().nav.sav, me: t().nav.me }; E.dock.setAttribute('aria-label', t().nav.main);
     this.tabs.innerHTML = TABS.map(([k, ic]) => `<button data-tab="${k}" aria-expanded="${this.k === k}" aria-current="${this.cur === k ? 'page' : 'false'}">${icon(ic)}<span>${short[k]}</span></button>`).join(''); this.lit(open || this.cur, true);
-    if (open) { $$('.box', this.glass).forEach((b) => b.remove()); this.insert(open); this.h.set({ h: 70 + this.boxH, y: 0 }); }
+    if (open) { $$('.box', this.glass).forEach((b) => b.remove()); this.insert(open); this.h.set({ h: 70 + this.boxH, y: 0 }); this.tuck(70 + this.boxH); }
   }
   lit(k, now) { const w = (E.dock.clientWidth - 14) / 4, i = TABS.findIndex((x) => x[0] === k); $('#pill').style.width = w + 'px'; const x = 7 + (rtl() ? 3 - i : i) * w; now ? this.p.set({ x }) : this.p.to({ x }, { dur: 0.4, bounce: 0.16 }); $$('button', this.tabs).forEach((b) => { b.classList.toggle('on', b.dataset.tab === k); b.setAttribute('aria-expanded', this.k === b.dataset.tab); }); }
   mark(k) { this.cur = k; if (!this.k) this.lit(k); }
@@ -47,6 +47,8 @@ export class Dock {
     $$('[data-set]', b).forEach((x) => x.addEventListener('click', () => { const v = x.dataset.set; if (v === 'dark' || v === 'light') setTheme(v); else setLang(v); })); return b;
   }
   back(off) { ['stage', 'side'].forEach((id) => { const e = document.getElementById(id); if (e) e.inert = off; }); }   // while a box is open the keyboard stays with it
+  // the page behind the box never shows as a thin strip above it: when its sheet would end just there, it steps down behind the box
+  tuck(h) { const s = (G.W - 32) / G.W, o = G.H * 0.4, gap = E.dock.offsetTop + 70 - h - (o + (G.hero - E.scroll.scrollTop - o) * s); E.stage.style.setProperty('--down', gap > 0 && gap < 16 ? `${Math.ceil(gap) + 1}px` : '0px'); }
   open(k) { return soft(() => this.grow(k)); }
   grow(k) {
     const old = $('.box:not(.gone)', this.glass), was = this.k, A = document.getElementById('app'); this.k = k; const b = this.insert(k), i = TABS.findIndex((x) => x[0] === k), j = TABS.findIndex((x) => x[0] === was), dir = was ? Math.sign(i - j) * (rtl() ? -1 : 1) : 0; this.settle(); A.classList.add('boxed'); this.back(true); this.lit(k);
@@ -54,9 +56,9 @@ export class Dock {
     else arrive($$('.tile,.rows', b), { y: 18, gap: 30, delay: 50, dur: 420 });
     $$('.ob>*', b).forEach((x, n) => anim(x, [{ transform: 'translateY(52%)' }, { transform: 'none' }], { duration: 560, delay: 110 + n * 45, easing: EASE.drawer, fill: 'backwards' }));   // the things on the tiles rise into place
     $$('.tb i', b).forEach((x, n) => anim(x, [{ transform: 'scaleY(.12)' }, { transform: 'none' }], { duration: 620, delay: 210 + n * 60, easing: EASE.drawer, fill: 'backwards' }));
-    this.h.to({ h: 70 + this.boxH, y: 0 }, { dur: 0.42, bounce: old ? 0.08 : 0.14 });
+    this.tuck(70 + this.boxH); this.h.to({ h: 70 + this.boxH, y: 0 }, { dur: 0.42, bounce: old ? 0.08 : 0.14 });
   }
-  close() { return soft(() => this.shrink()); }
+  close() { return this.k || this.asking || $('.box:not(.gone)', this.glass) ? soft(() => this.shrink()) : Promise.resolve(); }
   // after the question the tabs wait until its buttons are gone
   settle() { clearTimeout(this.tid); this.tabs.style.cssText = ''; $('#pill').style.opacity = $('#pill').style.transition = ''; }
   shrink() {
@@ -67,7 +69,7 @@ export class Dock {
   ask({ h, p, ok, no }) {
     return new Promise((done) => soft(() => {
       this.settle(); document.getElementById('app').classList.add('boxed'); this.back(true); const b = this.insert('ask', `<h3 style="margin-top:6px">${h}</h3><p class="txt">${p}</p><div class="ask"><button class="btn btn-q" data-a="0">${no}</button><button class="btn btn-r" data-a="1" style="background:#c93434;color:#fff">${icon('trash-2')}${ok}</button></div>`); b.style.bottom = '0'; b.style.paddingBottom = '14px'; this.boxH = b.offsetHeight;
-      this.k = 'ask'; this.tabs.inert = true; this.tabs.style.cssText = 'opacity:0;pointer-events:none;transition:opacity .14s'; $('#pill').style.cssText += ';opacity:0;transition:opacity .14s'; arrive([...b.children], { y: 14, gap: 34, delay: 60 }); this.h.to({ h: this.boxH, y: 0 }, { dur: 0.42, bounce: 0.14 });
+      this.k = 'ask'; this.tabs.inert = true; this.tabs.style.cssText = 'opacity:0;pointer-events:none;transition:opacity .14s'; $('#pill').style.cssText += ';opacity:0;transition:opacity .14s'; arrive([...b.children], { y: 14, gap: 34, delay: 60 }); this.tuck(this.boxH); this.h.to({ h: this.boxH, y: 0 }, { dur: 0.42, bounce: 0.14 });
       const end = (v) => { this.asking = null; this.close(); done(v); }; this.asking = (v) => done(v); $$('[data-a]', b).forEach((x) => x.addEventListener('click', () => end(x.dataset.a === '1')));
     }));
   }

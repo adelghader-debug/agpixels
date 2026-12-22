@@ -57,9 +57,11 @@ export function anim(el, frames, o) {
   return a !== z && !flat ? el.animate([{ opacity: a ?? 1 }, { opacity: z ?? 1 }], { fill: o.fill || 'both', duration: 160, easing: 'ease' }) : el.animate(frames, { fill: 'both', ...o, duration: 0, delay: 0 });
 }
 // less motion: a change of place becomes one short cross-fade of the whole picture
+let next = null;                                                                 // a cross-fade that was asked for and has not started: later changes of the same moment join it
 export function soft(fn) {
   if (!reduced() || !document.startViewTransition || document.hidden) { fn(); return Promise.resolve(); }
-  const v = document.startViewTransition(() => { flat = true; try { fn(); } finally { flat = false; } }); v.finished.catch(() => {}); v.ready.catch(() => {}); return v.updateCallbackDone.catch(() => {});
+  if (next) { next.fns.push(fn); return next.done; } const q = (next = { fns: [fn] });
+  const v = document.startViewTransition(() => { next = null; flat = true; try { q.fns.forEach((f) => f()); } finally { flat = false; } }); v.finished.catch(() => {}); v.ready.catch(() => {}); return (q.done = v.updateCallbackDone.catch(() => {}));
 }
 // fade + small rise, one after another
 export function arrive(els, { y = 14, gap = 40, delay = 0, dur = 480 } = {}) {

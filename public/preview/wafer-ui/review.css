@@ -86,7 +86,7 @@ figcaption{text-align:center;font-weight:650;margin-bottom:13px;color:var(--mute
 .pick,.und{margin-inline:auto;width:min(100%,calc(1440px*var(--m) + 20px))}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:18px}
 .pick h2{margin-inline-end:auto}
-.und{max-width:none;display:grid;grid-template-columns:1fr 1fr auto;gap:8px clamp(28px,3vw,48px);align-items:start;margin-top:40px}
+.und{position:relative;z-index:1;max-width:none;display:grid;grid-template-columns:1fr 1fr auto;gap:8px clamp(28px,3vw,48px);align-items:start;margin-top:40px}
 .und .n+.n{margin-top:0}
 .und .full{min-height:28px;white-space:nowrap}
 .monw{display:flex;justify-content:center}

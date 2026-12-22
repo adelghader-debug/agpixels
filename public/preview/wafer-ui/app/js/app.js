@@ -15,7 +15,7 @@ export const post = (m) => { if (parent !== window) parent.postMessage({ from: '
 let run = new Run(), sheetNow = 0;
 export const fresh = () => { run.stop(); return (run = new Run()); };
 
-app.innerHTML = `<div class="side" id="side"></div><div class="stage" id="stage"><div class="scroll" id="scroll"><div class="hero" id="hero"><div class="field"></div><div class="bars" id="bars" dir="ltr">${[1, 2, 3, 4, 5].map((n) => `<button class="bar" tabindex="-1"><span class="sh"></span><img class="lg" src="img/bar${n}.webp" alt="" draggable="false"><img class="mk" src="img/mark${n}.webp" alt="" draggable="false"><span class="gl"><i></i></span><span class="amt"></span></button>`).join('')}</div><div class="hc" id="hc"></div><div class="stack" id="stack" dir="ltr"></div><div class="night" id="night"></div></div><section class="sheet" id="sheet"><div class="sc" id="sc"></div><div class="foot"></div></section><div class="tipl" id="tipl" aria-hidden="true"><div class="tip" id="tip"></div></div></div><div class="lid" id="lid"></div></div><div class="scrim" id="scrim"></div><nav class="dock" id="dock"></nav><div class="toast" id="toast" role="status"></div><div class="finger" id="finger"></div>`;
+app.innerHTML = `<div class="side" id="side"></div><div class="stage" id="stage"><div class="scroll" id="scroll"><div class="hero" id="hero"><div class="field"></div><div class="bars" id="bars" dir="ltr">${[1, 2, 3, 4, 5].map((n) => `<button class="bar" tabindex="-1"><span class="sh"></span><img class="lg" src="img/bar${n}.webp" alt="" draggable="false"><img class="mk" src="img/mark${n}.webp" alt="" draggable="false"><span class="gl"><i></i></span><span class="amt"></span></button>`).join('')}</div><div class="hc" id="hc"></div><div class="stack" id="stack" dir="ltr"></div><div class="night" id="night"></div></div><section class="sheet" id="sheet"><div class="sc" id="sc"></div><div class="foot"></div></section><div class="tipl" id="tipl" aria-hidden="true"><div class="tip" id="tip"><div class="tin"></div></div></div></div><div class="lid" id="lid"></div></div><div class="scrim" id="scrim"></div><nav class="dock" id="dock"></nav><div class="toast" id="toast" role="status"></div><div class="finger" id="finger"></div>`;
 export const E = Object.fromEntries(['side', 'stage', 'scroll', 'hero', 'bars', 'hc', 'stack', 'night', 'sheet', 'sc', 'tipl', 'tip', 'lid', 'scrim', 'dock', 'toast', 'finger'].map((k) => [k, $('#' + k)]));
 const barEls = $$('.bar', E.bars);
 
@@ -31,7 +31,7 @@ export function measure() {
   G.hero = G.desk ? { login: G.H, home: 312, cards: G.H }[S.screen]
     : { login: Math.max(G.safe + 172, G.H - 552), home: G.safe + 398, cards: G.safe + 100 + (G.n - 1) * G.peek + G.ch + 24 }[S.screen];
   if (G.desk) { G.dx = (rtl() ? side : 0) + (free - G.cw) / 2; G.dtop = (E.hero.clientHeight - (G.n - 1) * G.peek - G.ch) / 2 + 24; }
-  app.style.setProperty('--H', G.H + 'px'); app.style.setProperty('--hero', G.hero + 'px'); app.style.setProperty('--bw', G.bw * 1.0802 + 'px'); app.style.setProperty('--cw', G.cw + 'px');
+  app.style.setProperty('--H', G.H + 'px'); app.style.setProperty('--hero', G.hero + 'px'); app.style.setProperty('--bw', G.bw * 1.0802 + 'px'); app.style.setProperty('--cw', G.cw + 'px'); app.style.setProperty('--back', ((G.W - 32) / G.W).toFixed(4));   // behind an open box the page steps back until it is narrower than the box
 }
 
 // ── the five bars ──
@@ -53,7 +53,7 @@ export function lay(name) {
 export const barsTo = (name, o = {}) => lay(name).forEach((v, i) => bars[i].to(v, { dur: 0.62, bounce: 0.2, ...o, delay: (o.delay || 0) + i * (o.gap ?? 55) }));
 export const barsSet = (name) => lay(name).forEach((v, i) => bars[i].set(v));
 function sheen(gap = 90) { if (reduced()) return; barEls.forEach((el, i) => { const g = $('.gl', el); anim(g, [{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 760, delay: i * gap, easing: 'linear', fill: 'none' }); anim($('i', g), [{ transform: `translateY(${el.offsetHeight + 40}px) rotate(-24deg)` }, { transform: 'translateY(-170px) rotate(-24deg)' }], { duration: 760, delay: i * gap, easing: EASE.io, fill: 'none' }); }); }
-const amounts = (on, gap = 50) => $$('.amt', E.bars).forEach((a, i) => { a.getAnimations().forEach((x) => x.cancel()); a.style.opacity = on ? 1 : 0; if (on && gap && !reduced()) anim(a, [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'translateY(-23px)' }], { duration: 420, delay: 160 + i * gap, fill: 'backwards' }); });
+const amounts = (on, gap = 50) => $$('.amt', E.bars).forEach((a, i) => { a.getAnimations().forEach((x) => x.cancel()); const own = gap && i === 4; a.style.opacity = on && !own ? 1 : 0; if (on && gap && !own && !reduced()) anim(a, [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'translateY(-23px)' }], { duration: 420, delay: 160 + i * gap, fill: 'backwards' }); });
 
 // ── what each screen says ──
 const hcLogin = () => `<div class="word" id="word" aria-label="WAFER"><b>${[...'WAFER'].map((c) => `<span>${c}</span>`).join('')}</b><em>وافر</em></div><div class="top"><button class="round lang" data-act="lang">${icon('languages')}${S.lang === 'en' ? 'العربية' : 'English'}</button><button class="round" data-act="theme" aria-label="${t().nav.look}">${icon(S.theme === 'dark' ? 'moon' : 'sun')}</button></div>`;
@@ -151,7 +151,7 @@ export function enterCards() {
 }
 export async function go(to) {
   if (S.busy || to === S.screen) { E.scroll.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  const r = fresh(); tip(-2); if (reduced()) { await soft(() => { E.scroll.scrollTop = 0; to === 'cards' ? enterCards() : enterHome(); }); return; }
+  const r = fresh(); if (reduced()) { await soft(() => { tip(-2); E.scroll.scrollTop = 0; to === 'cards' ? enterCards() : enterHome(); }); return; } tip(-2);
   S.busy = true; sheetTo(sheetDown(), 340); anim(E.hc, [{ opacity: 1 }, { opacity: 0 }], { duration: 140 }); amounts(false);
   if (S.screen === 'home') barsTo('down', { dur: 0.38, gap: 6 }); if (S.screen === 'cards') wallet.leave();
   await quiet(r.wait(190)); E.hc.getAnimations().forEach((a) => a.cancel()); E.scroll.scrollTop = 0; S.busy = false; to === 'cards' ? enterCards() : enterHome();
@@ -161,16 +161,18 @@ export async function go(to) {
 let toastId = 0;
 export const hush = () => { clearTimeout(toastId); E.toast.classList.remove('on'); };
 export function toast(msg, ic = 'check') { E.toast.innerHTML = icon(ic) + `<span>${msg}</span>`; E.toast.classList.add('on'); clearTimeout(toastId); toastId = setTimeout(() => E.toast.classList.remove('on'), 2300); }
-const tipBody = new Body({ x: 0, y: 0 }, (p) => { E.tip.style.transform = `translate3d(${p.x}px,${p.y}px,0)`; }); let hint = 0;
+const tipBody = new Body({ x: 0, y: 0, w: 0, at: 0 }, (p) => { const s = E.tip.style; s.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0)`; s.width = p.w.toFixed(2) + 'px'; s.setProperty('--at', p.at.toFixed(2) + 'px'); }); let hint = 0;
 export function tip(i, now) {                                                        // i: the bar that was tapped. -1: none, the newest purchase keeps its label. -2: all away
   const el = E.tip; if (S.screen !== 'home') return; clearTimeout(hint); if (i >= 0 && i === S.pick) i = -1; S.pick = i; const on = i >= 0, k0 = on ? i : 4, L = lay('home'), qs = $('#q');
   bars.forEach((b, k) => b.to({ y: L[k].y - (k === i ? 7 : 0), o: !on || k === i ? 1 : 0.46 }, { dur: 0.36, bounce: k === i ? 0.25 : 0 })); $$('.amt', E.bars).forEach((a, k) => { a.style.transition = 'opacity .16s'; a.style.opacity = i > -2 && k !== k0 ? 1 : 0; });
   qs?.classList.toggle('pick', on); if (qs) $$('i', qs).forEach((x) => x.classList.toggle('on', +x.dataset.k === i));
   el.style.transition = i === -2 ? 'opacity .08s linear' : 'opacity .16s'; if (i === -2) { el.style.opacity = 0; return; }
-  const x = BARS[k0], fresh1 = !(+el.style.opacity > 0); el.innerHTML = `<span>${x[S.lang]}</span>${on ? `<em>${day(x.d, S.lang)}</em>` : ''}${money(x.s)}`; const w = el.offsetWidth, at = L[k0].x + G.bw / 2, tx = clamp(at - w / 2, 12, G.hw - 12 - w), ty = L[k0].y - (on ? 49 : 43); el.style.setProperty('--at', `${at - tx}px`);
-  if (now) { el.style.transition = 'none'; tipBody.set({ x: tx, y: ty }); } else if (fresh1) tipBody.set({ x: tx, y: ty + 10 });
+  const x = BARS[k0], fresh1 = now || !(+el.style.opacity > 0), old = [...el.firstElementChild.children], c = document.createElement('div'); c.className = 'tic'; c.innerHTML = `<span>${x[S.lang]}</span>${on ? `<em>${day(x.d, S.lang)}</em>` : ''}${money(x.s)}`; el.firstElementChild.append(c);
+  c.style.cssText = 'right:auto;width:max-content'; const w = c.offsetWidth, at = L[k0].x + G.bw / 2, tx = clamp(at - w / 2, 12, G.hw - 12 - w), ty = L[k0].y - (on ? 49 : 43), end = { x: tx, y: ty, w, at: at - tx }; c.style.cssText = '';
+  if (now) el.style.transition = 'none'; if (fresh1) { old.forEach((o) => o.remove()); tipBody.set({ ...end, y: now ? ty : ty + 10 }); }
+  else { old.forEach((o) => { if (o.off) return; o.off = true; anim(o, [{ opacity: 0 }], { duration: 90, easing: 'linear' }).finished.then(() => o.remove(), () => o.remove()); }); anim(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 60, fill: 'backwards' }); }   // the label glides to the next bar and changes width on the way, its words cross-fade inside
   $$('.amt', E.bars).forEach((a, k) => { const c = L[k].x + G.bw / 2, r = a.textContent.length * 3.6 + 2; if (k !== k0 && c + r > tx && c - r < tx + w && L[k].y - 24 < ty + 38 && L[k].y > ty) a.style.opacity = 0; });   // an amount the label would sit on
-  if (!now) tipBody.to({ x: tx, y: ty }, { dur: 0.36, bounce: 0.14 }); el.style.opacity = 1;
+  if (!now) tipBody.to(end, { dur: 0.36, bounce: 0.1 }); el.style.opacity = 1;
 }
 function ink() { const top = G.hero - E.scroll.scrollTop, under = S.screen !== 'login' && !G.desk && top < G.safe * 0.6; E.lid.style.opacity = G.desk ? 0 : clamp((20 - top) / 16, 0, 1); const v = under && S.theme === 'light' ? 'dark' : 'light'; if (v !== S.ink) { S.ink = v; post({ type: 'ink', ink: v }); } }
 E.app = app; E.scroll.addEventListener('scroll', () => { E.tipl.style.opacity = G.desk ? '' : clamp(1 - E.scroll.scrollTop / 26, 0, 1); const p = clamp(E.scroll.scrollTop / Math.max(1, G.hero - G.safe), 0, 1); if (!G.desk) { E.hc.style.opacity = 1 - p * 1.1; E.hc.style.transform = `translateY(${-p * 26}px)`; E.bars.style.transform = `translateY(${-p * 34}px)`; if (wallet && S.screen === 'cards') E.stack.style.transform = E.bars.style.transform; } ink(); }, { passive: true });

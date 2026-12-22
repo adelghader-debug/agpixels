@@ -60,14 +60,14 @@ export class Wallet {
   async remove() {
     const f = this.front; if (!f || this.busy) return; const l = t().cards; if (!(await dock.ask({ h: l.rmT, p: l.rmQ, ok: l.rm, no: l.cancel, card: f }))) return;
     const out = () => { this.order.shift(); this.items = this.items.filter((c) => c !== f); if (this.def === f.id) this.def = this.order[0] ?? 0; this.resize(); };
-    if (reduced()) { this.swap(() => { out(); f.el.remove(); }); toast(l.okRm); return; } this.busy = true;
+    if (reduced()) { this.swap(() => { out(); f.el.remove(); toast(l.okRm); }); return; } this.busy = true;
     f.b.to({ x: G.hw + 60, rz: 13, ry: -22, y: f.b.p.y - 30 }, { dur: 0.6 }); setTimeout(() => f.b.to({ o: 0 }, { dur: 0.3 }), 190); await wait(200);
     out(); this.z(); this.place(); this.sync(); toast(l.okRm); await wait(340); f.el.remove(); this.busy = false;
   }
   async add() {
     if (this.busy) return; if (this.n >= 4) { toast(t().soon, 'smartphone'); return; } this.busy = true; const used = this.items.map((c) => c.look), look = LOOKS.find((k) => !used.includes(k) && k === 'gold') || LOOKS.find((k) => !used.includes(k));
     let c; const put = () => { c = this.make({ id: ++this.seq, l4: NEW[this.add0++ % NEW.length], look }); this.items.push(c); this.order.unshift(c.id); if (this.n === 1) this.def = c.id; this.resize(); };
-    if (reduced()) { this.swap(put); toast(t().cards.okAdd); this.busy = false; return; } hush(); put(); c.el.style.zIndex = 30;
+    if (reduced()) { this.swap(() => { put(); toast(t().cards.okAdd); }); this.busy = false; return; } hush(); put(); c.el.style.zIndex = 30;
     const s = this.slot(0); c.b.set({ ...s, y: -G.ch - 60, ry: -22, rx: 20, rz: -5, s: 0.96 }); this.order.slice(1).forEach((id, k) => this.get(id).b.to(this.slot(k + 1), { dur: 0.5, bounce: 0.1 }));
     c.b.to(s, { dur: 0.74, bounce: 0.16 }); await wait(420); this.z(); this.sync(); toast(t().cards.okAdd); await wait(260); this.shine(c); this.busy = false;
   }
