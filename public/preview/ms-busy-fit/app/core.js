@@ -41,8 +41,8 @@ export function view(id, label, wall, floor, { cls = '', foot = '' } = {}) {
 }
 export const backBar = (title = '', end = '') => `<div class="top"><button class="ib" data-act="back" aria-label="Back">${icon('left')}</button><p class="tt">${title}</p>${end || '<i class="gap"></i>'}</div>`;
 export const isTab = (v) => TABS.includes(v);
-// behind the clock the phone shows the same wall and floor as the screen below it
-export const lid = () => { const v = views[S.view]; if (!v) return; $('.lid').classList.toggle('off', v.scrollTop < 1); $('.lid').style.setProperty('--l', `${isTab(S.view) || v.scrollTop ? Math.max(0, $('.hero', v).offsetHeight - v.scrollTop) : 999}px`); if (v) $('.lid svg').style.transform = S.view === 'progress' ? `translateY(${$('.curve', v).offsetTop - v.scrollTop}px)` : 'translateY(999px)'; };
+// behind the clock the phone shows the same wall and floor as the screen below it; Safari on the iPhone takes the colour above the page from the edge piece
+export const lid = () => { const v = views[S.view]; if (!v) return; $('.lid').classList.toggle('off', v.scrollTop < 1); $('.edge').classList.toggle('low', $('.hero', v).offsetHeight - v.scrollTop < 4); $('.lid').style.setProperty('--l', `${isTab(S.view) || v.scrollTop ? Math.max(0, $('.hero', v).offsetHeight - v.scrollTop) : 999}px`); if (v) $('.lid svg').style.transform = S.view === 'progress' ? `translateY(${$('.curve', v).offsetTop - v.scrollTop}px)` : 'translateY(999px)'; };
 const line = (v) => { const h = $('.hero', v); return clamp(h.offsetHeight - v.scrollTop, 0, S.H); };
 // the line between wall and floor slides from where it was to where it belongs
 export function horizon(v, from) { const w = $('.wall', v), h = w.offsetHeight; from += v.scrollTop; if (!h || Math.abs(from - h) < 2 || !S.live) return; move(w, [{ transform: `scaleY(${from / h})` }, { transform: 'none' }], 560); }

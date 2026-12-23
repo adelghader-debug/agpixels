@@ -93,5 +93,6 @@ const view = new IntersectionObserver((es) => es.forEach((e) => {
 }), { threshold: [0, 0.12, 0.3, 0.6, 0.8] });
 all.forEach((s) => { near.observe(s.el); view.observe(s.stage); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) all.find((x) => (x.part || 0) >= 0.6)?.enter(); });
-const line = $('.bar'), edge = () => line.classList.toggle('on', scrollY > 24); addEventListener('scroll', edge, { passive: true }); edge();
+// Safari on the iPhone fills the space above and below the page with its background: the wall at the top, the floor further down
+const line = $('.bar'), edge = () => { line.classList.toggle('on', scrollY > 24); document.documentElement.classList.toggle('low', scrollY > innerHeight / 2); }; addEventListener('scroll', edge, { passive: true }); edge();
 let id = 0; addEventListener('resize', () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { window.fit(); top.fit(); }); });
