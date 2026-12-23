@@ -1,5 +1,5 @@
 // The tab bar. Tapping a tab grows the bar itself into a box with everything that belongs to that tab.
-import { S, G, E, t, rtl, act, go, wallet, toast, setTheme, setLang, pic } from './app.js';
+import { S, G, E, t, rtl, act, go, wallet, toast, setTheme, setLang, pic, ink } from './app.js';
 import { GOALS } from './copy.js';
 import { $, $$, icon, money, Body, EASE, anim, arrive, reduced, soft } from './core.js';
 const TABS = [['dash', 'layout-dashboard'], ['tx', 'arrow-left-right'], ['sav', 'wallet'], ['me', 'circle-user-round']];
@@ -46,7 +46,7 @@ export class Dock {
     const b = document.createElement('div'); b.className = 'box'; b.dataset.k = k; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', t().nav[k] || ''); b.innerHTML = html ?? this.body(k); this.glass.append(b); this.boxH = b.offsetHeight;
     $$('[data-set]', b).forEach((x) => x.addEventListener('click', () => { const v = x.dataset.set; if (v === 'dark') this.leave('soon'); else if (v !== 'light') setLang(v); })); return b;
   }
-  back(off) { ['stage', 'side'].forEach((id) => { const e = document.getElementById(id); if (e) e.inert = off; }); }   // while a box is open the keyboard stays with it
+  back(off) { ink(); ['stage', 'side'].forEach((id) => { const e = document.getElementById(id); if (e) e.inert = off; }); }   // while a box is open the keyboard stays with it
   // the page behind the box: its top edge stays just under the clock, its foot stays behind the tab bar, and its sheet never shows as a thin strip above the box
   tuck(h) {
     const foot = E.dock.offsetTop + 70, wide = (G.W - 32) / G.W, o = G.H * 0.4, clock = G.safe > 40; let s, top, gap, x = -2;

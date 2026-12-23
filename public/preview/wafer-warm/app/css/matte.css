@@ -31,3 +31,4 @@
 [data-look=matte] .glass{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shade)}
 [data-look=matte] .toast{box-shadow:0 16px 30px -12px rgba(58,72,20,.46)}
 @media (hover:hover) and (pointer:fine){[data-look=matte] .btn-w:hover{background:#fff;box-shadow:0 12px 20px -10px rgba(22,66,20,.55)}[data-look=matte] .btn-g:hover{background:#dcf0c2}}
+[data-look=matte] .finger{background:rgba(255,254,249,.74);box-shadow:0 0 0 1px rgba(23,48,28,.1),0 4px 14px rgba(60,52,20,.32)}
