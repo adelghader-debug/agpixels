@@ -2,7 +2,7 @@
 import { $, $$, calm, Bar } from './app/stage.js';
 
 const small = matchMedia('(max-width: 719px)'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), wait(ms)]);
-const LEN = { today: 16.5, workout: 21.6, nutrition: 13, progress: 12.5, calendar: 10.5, community: 9.8 };   // how long each sample plays, in seconds
+const LEN = { today: 19.3, workout: 21, nutrition: 17.5, progress: 15.5, calendar: 12.6, community: 13.3 };   // how long each sample plays, in seconds
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
 // Clips are fetched whole and played from memory: Safari will not stream a file the server sends in one piece.
@@ -56,17 +56,18 @@ class Sample {
   away() { if (this.state === 'playing') { this.halt(); this.seen = false; this.mark('idle'); } }
 }
 
-// The first screen. The week hangs on a bar inside the phone; here the same bar runs on across the page,
+// The first screen. The page is the same room as the phone: the floor meets the wall at the same height,
+// and the bar inside the phone runs on across the page,
 // with the weeks before it on the left and the weeks after it on the right.
 class Top {
   constructor(el) {
-    this.el = el; this.stage = $('.work', el); this.at = $('.at', el); this.bar = new Bar(this.at); this.bar.rod.style.transform = 'none'; this.phones = [new Phone(this.stage, $('.go .btn', el), (m) => this.hear(m))]; this.seen = false;
+    this.el = el; this.stage = $('.work', el); this.at = $('.at', el); this.ground = $('.ground', el); this.m = { y: 430, s: 1, edge: 512 }; this.bar = new Bar(this.at); this.bar.rod.style.transform = 'none'; this.phones = [new Phone(this.stage, $('.go .btn', el), (m) => this.hear(m))]; this.seen = false;
     const size = [150, 112, 48, 164, 132, 112, 48], list = []; for (let i = -40; i < 32; i++) { if (i > -2 && i < 8) continue; const d = ((i % 7) + 7) % 7; list.push({ key: `p${i}`, img: `d${size[d]}-${i < 0 ? 'lit' : 'dim'}`, x: 45 + 50 * i, i }); }
     this.list = list; this.fit();
   }
   // which plates fit on this page, and where the bar goes
   fit() {
-    const s = $('.scr', this.el).getBoundingClientRect(), h = this.el.getBoundingClientRect(), k = s.width / 390; if (!this.m) return; this.at.style.transform = `translate3d(${s.left - h.left}px,${s.top - h.top + this.m.y * k}px,0) scale(${this.m.s * k})`;
+    const s = $('.scr', this.el).getBoundingClientRect(), h = this.el.getBoundingClientRect(), k = s.width / 390; this.ground.style.setProperty('--edge', `${s.top - h.top + this.m.edge * k}px`); this.at.style.transform = `translate3d(${s.left - h.left}px,${s.top - h.top + this.m.y * k}px,0) scale(${this.m.s * k})`;
     const a = -(s.left - h.left) / k - 60, b = (h.right - s.left) / k + 60; this.view = this.list.filter((p) => p.x > a && p.x < b);
     if (this.out) this.view.forEach((it) => { if (!this.bar.on.has(it.key)) this.put(it, 0); });
   }
@@ -76,7 +77,7 @@ class Top {
     this.bar.on.forEach((p) => { const far = p.i < 0 ? -2 - p.i : p.i - 8; this.bar.put(p, p.x + (p.i < 0 ? -1500 : 1500), 640, Math.max(0, 6 - far) * 16, 'cubic-bezier(.5,0,.8,.5)'); });
   }
   hear(m) { if (m.type === 'bar') { if (m.show) { this.m = m; this.fit(); } this.at.style.opacity = m.show ? 1 : 0; if (this.go) this.slide(m.show === 'week'); } }
-  mount() { const p = this.phones[0]; if (p.frame) return; p.mount(); p.up.then(async () => { if (!p.frame) return; await document.fonts?.ready; this.fit(); this.at.style.opacity = 1; this.go = true; this.slide(true); p.send({ type: 'enter' }); }); }
+  mount() { const p = this.phones[0]; if (p.frame) return; p.mount(); p.up.then(async () => { if (!p.frame) return; await document.fonts?.ready; this.fit(); this.at.style.opacity = 1; this.go = true; this.ground.classList.add('up'); this.slide(true); p.send({ type: 'enter' }); }); }
   unmount() { this.phones[0].unmount(); this.go = false; this.out = false; this.bar.on.forEach((p) => p.el.remove()); this.bar.on.clear(); this.at.style.opacity = 0; }
   enter() {} away() {}
 }

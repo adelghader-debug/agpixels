@@ -1,0 +1,45 @@
+// Habits and water. The bottle fills with the day, and a habit day is a plate that is lit as far as the habits are done.
+import { HABITS, HABITWEEK, WATER, DAYS } from './data.js';
+import { $, $$, calm } from './stage.js';
+import { S, ACT, SHOW, RESET, WATCH, changed, view, backBar, head, tick, press, seg, slide, icon, fmt, clamp, buzz, move, count, toast } from './core.js';
+export const H = { on: [], ml: 0, unit: 'ml', past: false }, OZ = 29.5735;
+const reset = () => Object.assign(H, { on: HABITS.map((h) => !!h.on), ml: WATER.ml, unit: 'ml', past: false }); reset();
+export const full = () => H.ml >= WATER.goal, habitsDone = () => H.on.filter(Boolean).length + full();
+export const inMl = (ml, u = H.unit) => (u === 'ml' ? fmt(ml) : fmt(ml / OZ));
+const streak = (i) => `${HABITS[i].n + (H.on[i] && !HABITS[i].on ? 1 : 0)}-day streak`;
+// the liquid stands this high in the picture of the bottle, in its own 220 x 400 points
+const level = (ml) => (1111 / 3 - (8 + 262 * clamp(ml / WATER.goal, 0, 1.02)));
+export const jug = (ml, cls = '') => `<span class="jug ${cls}" style="--y:${(level(ml) / 4).toFixed(2)}%"><img src="img/jug-empty.webp" alt=""><img class="fl" src="img/jug-full.webp" alt=""${ml > 0 ? '' : ' style="opacity:0"'}></span>`;
+export const waterRow = () => `<div class="row water"><button class="hit" data-go="water" aria-label="Water, open the tracker">${jug(H.ml, 'live')}<span class="tx"><b>Water</b><small data-mls></small></span></button><button class="rb" data-act="ml" data-x="-1" aria-label="Less water">${icon('minus')}</button><button class="rb w" data-act="ml" data-x="1" aria-label="More water">${icon('plus')}</button></div>`;
+export const habitRows = () => HABITS.map((h, i) => `<button class="row" data-act="habit" data-x="${i}" aria-pressed="${H.on[i]}"><span class="ic">${icon(h.i)}</span><span class="tx"><b>${h.t}</b><small data-streak="${i}">${streak(i)}</small></span>${tick(H.on[i])}</button>`).join('');
+
+/* the habits screen */
+const letters = DAYS.map((d) => d[0]);
+view('habits', 'Habits', `${backBar('Habits')}<div class="say"><p class="huge"><span data-hs>8</span><small>day streak</small></p><p class="sub">A day counts when every habit is done.</p></div><div class="shares"></div>`,
+  `<div class="dl" aria-hidden="true">${letters.map((l, i) => `<span class="${i === 3 ? 'sel' : ''}">${l}</span>`).join('')}</div>${head('Today', '<p class="mut" data-hab></p>')}<div class="panel" data-rows></div>`);
+const shares = () => letters.map((_, i) => { const n = i < 3 ? HABITWEEK[i] : i === 3 ? habitsDone() : 0; return `<span role="img" aria-label="${DAYS[i]}, ${i > 3 ? 'still to come' : `${n} of 4 habits done`}" class="${i > 3 ? 'off' : ''}" style="--p:${n / 4}"><img class="r" src="img/mini-dim.webp" alt=""><img src="img/mini-dim.webp" alt=""><img class="lit" src="img/mini-${i === 3 ? 'now' : 'lit'}.webp" alt=""></span>`; }).join('');
+
+/* the water screen */
+view('water', 'Water', `${backBar('Water', `<button class="ib" data-act="past" aria-label="Last 7 days" aria-pressed="false">${icon('clock')}</button>`)}<div class="say"><p class="huge"><span data-w></span><small data-wu></small></p><p class="sub" data-wg></p></div><div class="unitseg">${seg([['ml', 'ml'], ['oz', 'oz']], 'ml', 'wunit', 'Unit')}</div><div class="bottle"><img class="rf" src="img/r-jug-full.webp" alt=""><i class="cs"></i>${jug(1750, 'live')}<i class="top-line"></i></div>`,
+  `<div class="pour"><button class="rb" data-act="ml" data-x="-1" aria-label="Less water">${icon('minus')}</button><button class="btn w" data-act="ml" data-x="1"></button><button class="btn g" data-act="ml" data-x="2"></button><button class="btn g" data-act="ml" data-x="3"></button></div><form class="own"><input type="text" inputmode="numeric" maxlength="4" placeholder="Custom amount" aria-label="Custom amount"><span data-wu></span><button class="btn g s">Add</button></form><div class="week7" hidden></div>`);
+const w = $('#water');
+export function water() {
+  const u = H.unit, y = level(H.ml), s = $$('.jug.live'); s.forEach((j) => { j.style.setProperty('--y', `${(y / 4).toFixed(2)}%`); $('.fl', j).style.opacity = H.ml > 0 ? 1 : 0; }); const b = $('.bottle', w); b.style.setProperty('--y', `${(y / 4).toFixed(2)}%`); b.classList.toggle('dry', H.ml <= 0);
+  $$('[data-mls]').forEach((e) => { e.textContent = full() ? `Goal reached, ${WATER.streak + 1}-day streak` : `${inMl(H.ml)} of ${inMl(WATER.goal)} ${u}`; });
+  count($('[data-w]', w), u === 'ml' ? H.ml : Math.round(H.ml / OZ), 500); $$('[data-wu]', w).forEach((e) => { e.textContent = u; }); $('[data-wg]', w).textContent = full() ? `Goal reached. ${WATER.streak + 1}-day streak` : `of ${inMl(WATER.goal)} ${u}, ${Math.round(H.ml / WATER.goal * 100)}% of the daily goal`;
+  $$('.pour .btn', w).forEach((e, i) => { e.textContent = `+${u === 'ml' ? 250 * (i + 1) : 8 * (i + 1)} ${u}`; });
+  if (H.past) $('.week7', w).innerHTML = `${head('Last 7 days', `<p class="mut">Goal ${inMl(WATER.goal)} ${u}</p>`)}<div class="jugs">${[...WATER.week, ['Today', H.ml]].map(([d, m]) => `<p>${jug(m)}<b>${inMl(m)}</b>${d}</p>`).join('')}</div>`;
+}
+export function habits() {
+  const n = habitsDone(); $$('[data-hab]').forEach((e) => { e.textContent = `${n} of 4 done`; }); $$('[data-act="habit"]').forEach((b) => { const i = +b.dataset.x; press(b, H.on[i]); const t = $('[data-streak]', b); if (t) t.textContent = streak(i); }); $('[data-hs]').textContent = n === 4 ? 9 : 8; $('.shares').innerHTML = shares();
+}
+const pourBy = (ml) => { const was = full(); H.ml = clamp(H.ml + ml, 0, 6000); buzz(); changed(); if (!was && full()) { toast('Water goal reached'); buzz([20, 60, 40]); const j = $('.bottle .jug', w); move(j, [{ transform: 'none' }, { transform: 'translateY(-9px)' }, { transform: 'none' }, { transform: 'translateY(-3px)' }, { transform: 'none' }], 620); } };
+ACT.ml = (x) => pourBy((H.unit === 'ml' ? 250 : 8 * OZ) * +x);
+ACT.wunit = (x, b) => { H.unit = x; slide(b); $('[data-w]', w).removeAttribute('data-v'); water(); };
+ACT.past = (x, b) => { H.past = !H.past; press(b, H.past); $('.week7', w).hidden = !H.past; water(); if (H.past) $('.week7', w).scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); };
+ACT.habit = (x, b) => { H.on[+x] = !H.on[+x]; buzz(); changed(); if (habitsDone() === 4) toast('Every habit done. 9 days in a row'); };
+$('.own', w).addEventListener('submit', (e) => { e.preventDefault(); const i = $('input', e.target), n = parseInt(i.value.replace(/\D/g, ''), 10); if (!n) { i.focus(); return; } i.value = ''; i.blur(); pourBy(H.unit === 'ml' ? n : n * OZ); });
+WATCH.push(water, habits); RESET.push(() => { reset(); $('.week7', w).hidden = true; press($('[data-act=past]', w), false); slide($('.unitseg button', w)); });
+SHOW.habits = () => { if (!$('#habits [data-rows]').children.length) $('#habits [data-rows]').innerHTML = waterRow() + habitRows(); water(); habits(); };
+SHOW.water = () => { size(); water(); };
+export function size() { const h = $('.hero', w), top = $('.say', w).offsetTop + $('.say', w).offsetHeight, edge = clamp(S.H - 262, 330, 580), s = Math.min(1, (edge - top - 6) / 356); h.style.height = `${edge}px`; $('.bottle', w).style.transform = `translate3d(-50%,0,0) scale(${s.toFixed(3)})`; }
