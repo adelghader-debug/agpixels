@@ -138,7 +138,7 @@
 
 /* talking to the person */
 .talk{position:absolute;inset:0;z-index:1;pointer-events:none;color:var(--ink)}
-.t-log{position:absolute;inset-inline:0;top:0;bottom:0;display:flex;flex-direction:column;gap:9px;padding:14px 14px 9px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:auto;-webkit-mask:linear-gradient(180deg,transparent,#000 18px);mask:linear-gradient(180deg,transparent,#000 18px)}
+.t-log{position:absolute;inset-inline:0;top:0;bottom:0;display:flex;flex-direction:column;gap:9px;padding:14px 14px 9px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:auto;will-change:transform;-webkit-mask:linear-gradient(180deg,transparent,#000 18px);mask:linear-gradient(180deg,transparent,#000 18px)}
 .t-log::-webkit-scrollbar{display:none}
 .t-log>:first-child{margin-top:auto}
 .t-b{position:relative;flex:none;max-width:min(306px,88%);padding:11px 14px;border-radius:20px;background:#fffdf6;font-size:15px;line-height:1.42;font-weight:600;align-self:flex-start;transform-origin:var(--at) 100%;text-wrap:pretty}
@@ -148,6 +148,7 @@
 [dir=rtl] .t-b.own{transform-origin:0 100%}
 .t-b{transition:opacity .16s}.t-b.past{opacity:0}                      /* a line that has all but left at the top goes altogether, no thin edge stays */
 .t-b.wide{width:min(306px,88%)}
+.t-b:not(.own){min-width:calc(var(--at) + 28px)}                       /* never so narrow that the tip would stand beside it */
 .t-b .money{font-weight:750}
 .t-log>.last::after{content:"";position:absolute;bottom:-5px;inset-inline-start:calc(var(--at) - 8px);width:16px;height:16px;border-radius:0 0 4px;background:inherit;transform:rotate(45deg);z-index:-1}
 .talk.alone .last::after{display:none}                                  /* the person is behind the keyboard: the line points at nobody */
@@ -165,13 +166,13 @@
 .t-card .money,.t-card bdi{display:inline-flex;font-weight:700;color:var(--ink)}
 .t-bar{position:absolute;left:0;right:0;bottom:0;padding:12px 0 max(14px,env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:var(--sheet);box-shadow:0 -4px 14px rgba(31,90,42,.10);pointer-events:auto;will-change:transform}
 [data-embed="1"] .t-bar{padding-bottom:22px}
-.t-bar::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:100vh;background:var(--sheet)}
+.t-bar::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:calc(100% - 1px);height:100vh;background:var(--sheet)}
 .t-chips{display:flex;gap:8px;overflow:auto hidden;padding:2px 16px 10px;scrollbar-width:none}
 .t-chips:empty{display:none}
 .t-chips::-webkit-scrollbar{display:none}
 .t-chips .btn{flex:none;height:42px;border-radius:14px;padding:0 14px;font-size:14px}
 .t-chips .btn-q{background:var(--raise);box-shadow:var(--lift),inset 0 0 0 1px var(--line)}
-.t-form{display:flex;align-items:center;gap:9px;margin:0 16px}
+.t-form{display:flex;align-items:center;gap:9px;margin:0 16px;will-change:transform}
 .t-form input{flex:1;min-width:0;height:50px;border-radius:17px;padding:0 16px;background:var(--raise);box-shadow:inset 0 0 0 1px rgba(92,70,20,.17);font-size:16px;font-weight:550;outline:0;color:var(--text);caret-color:var(--accent);unicode-bidi:plaintext;transition:box-shadow .2s}
 [dir=rtl] .t-form input{text-align:right}
 .t-form input::placeholder{color:#6d765f;opacity:1}

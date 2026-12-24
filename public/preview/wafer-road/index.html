@@ -57,11 +57,10 @@ iframe.on{opacity:1}
 @media (max-width:759px){
   html,body{height:100%;overflow:hidden}
   html{background:#fbf7ed}
-  .edge{display:block;position:fixed;z-index:5;inset:0 0 auto;height:11px;opacity:.12;pointer-events:none;background:#75c03f;transition:background-color .25s}
-  .edge.low{background:#fcf8ee}
+  html.talk{background:#75c03f}
+  .edge{display:block;position:fixed;z-index:5;inset:0 0 auto;height:11px;opacity:.12;pointer-events:none;background:var(--top,#75c03f);transition:background-color .25s}
   .edge.under{inset:auto 0 0;background:#fbf7ed}
-  .boxed .edge{background:#f5eed9!important}
-  .boxed .edge.under{background:#efe9d3!important}
+  .boxed .edge.under{background:#f3edd7!important}
   main{position:fixed;inset:0;min-height:0;display:block;padding:0}
   .txt,.stat,figcaption,.dev::before,.dev::after,figure+figure{display:none}
   .two,figure{display:block}
@@ -99,15 +98,18 @@ window.fit=function(){var r=document.documentElement,w=r.clientWidth,h=innerHeig
   const parts = [['login', 'Opening'], ['walk', 'Home'], ['goals', 'Goals'], ['talk', 'Assistant'], ['cards', 'Cards']].map(([k, n]) => { const b = $('#part').content.firstElementChild.cloneNode(true); b.dataset.part = k; $('span', b).textContent = n; b.addEventListener('click', () => all(now === k ? { type: 'stop' } : { type: 'play', scene: k })); $('.parts').append(b); return b; });
   const mark = () => { if (!on.size) now = ''; parts.forEach((b) => { const v = b.dataset.part === now; b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); }); };
   const say = (g, l) => { const c = $('figcaption', g); c.textContent = name[l]; c.lang = l; };
-  // the phone's own bars take the colour of the screen beside them: green on top, light further down
-  const edge = (v) => { bar.content = !small.matches ? '#f6f0df' : ({ cream: '#fcf8ee', back: '#f5eed9' })[v] || '#75c03f'; $('.edge').classList.toggle('low', v === 'cream'); document.body.classList.toggle('boxed', v === 'back'); };
+  // the phone's own bars take the colour of the screen beside them: green on top, light further down.
+  const edge = (v) => { const c = { cream: '#fcf8ee', back: '#f5eed9' }[v] || '#75c03f'; bar.content = small.matches ? c : '#f6f0df'; document.body.style.setProperty('--top', c); document.body.classList.toggle('boxed', v === 'back'); };
   // English and Arabic on a wide window, both begin with the opening at the same moment; on a phone one full screen in the phone's own language
   const foot = (v) => { $('.edge.under').style.backgroundColor = { green: '#75c03f', meadow: '#5dae31' }[v] || ''; };
+  // the first time the keyboard comes while one talks to the person, Safari pulls the page down a little and what lies behind it shows under the clock: green like the screen until then, light like the writing bar when the page slides up
+  const root = document.documentElement, view = window.visualViewport, tell = ['resize', 'scroll'], first = () => { if (innerHeight - view.height < 120 && view.offsetTop < 2) return; fresh = false; tell.forEach((k) => view.removeEventListener(k, first)); setTimeout(() => root.classList.remove('talk'), 30); };
+  let fresh = !!view; if (view) tell.forEach((k) => view.addEventListener(k, first));
   const mount = () => { on.clear(); ready.clear(); mark(); edge(); foot(calm.matches ? '' : 'green'); figs.forEach((g, i) => { const box = $('.in', g); box.replaceChildren(); if (small.matches && i) return; const f = document.createElement('iframe'), l = small.matches ? own : g.dataset.lang; say(g, l); f.title = l === 'ar' ? 'Wafer in Arabic' : 'Wafer in English'; f.src = `app/?${small.matches ? '' : 'embed=1&' + (calm.matches ? '' : 'wait=1&')}screen=login&lang=${l}`; box.append(f, $('#stat').content.cloneNode(true)); }); };
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.data?.from !== 'wafer') return; const m = e.data, g = figs.find((x) => $('iframe', x)?.contentWindow === e.source); if (!g) return;
     if (m.type === 'ready') { ready.add(g); if (small.matches || calm.matches) $('iframe', g).classList.add('on'); else if (ready.size === figs.length) all({ type: 'play', scene: 'login' }); }
-    if (m.type === 'foot') foot(m.v); if (m.type === 'lang') say(g, m.v); if (m.type === 'edge') { edge(m.v); $('.stat', g)?.classList.toggle('ink', m.v !== 'green'); }
+    if (m.type === 'foot') foot(m.v); if (m.type === 'talk') root.classList.toggle('talk', fresh && m.v); if (m.type === 'lang') say(g, m.v); if (m.type === 'edge') { edge(m.v); $('.stat', g)?.classList.toggle('ink', m.v !== 'green'); }
     if (m.type === 'playing') { $('iframe', g).classList.add('on'); on.add(g); now = m.scene; mark(); } if (m.type === 'done') { on.delete(g); mark(); }
   });
   small.addEventListener('change', mount); let id = 0; addEventListener('resize', () => { cancelAnimationFrame(id); id = requestAnimationFrame(fit); }); mount();

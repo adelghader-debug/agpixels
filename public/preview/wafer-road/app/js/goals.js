@@ -69,7 +69,7 @@ function draw() {
   if (!el.view || !cam || !me || !near) return; const { k, K, sd } = R, c = cam.p.c, L = mid(0) + c * STEP - R.aim, d = spot(c) + me.p.o, tx = -sd * L * K, lo = -(sd > 0 ? 0.6 : 1.6) * G.W, wrap = (v, m) => ((((v - lo) % m) + m) % m) - m + lo;
   el.land.style.transform = T(wrap(tx, PER * K)); el.far.style.transform = T(wrap(tx * 0.4 + R.fo * K, FAR * R.fs * K)); el.low.style.transform = el.top.style.transform = el.tags.style.transform = T(tx);
   const X = sd * d, y = roadY(X), px = sd * (d - L) * k, py = y * k, n = near.p.n, s = 1 + (ZOOM - 1) * n, ax = px + (near.p.x - px) * n, ay = R.gl + py + (near.p.y - R.gl - py) * n; R.d = d; R.px = R.O + ax; R.py = ay; R.s = s;
-  el.view.style.transform = T(R.O + ax - s * px, ay - s * py, (s * k) / K); el.me.style.transform = el.shade.style.transform = T((px * K) / k, y * K); gild(d);
+  el.view.style.transform = T(R.O + ax - s * px, ay - s * py, (s * k) / K); el.me.style.transform = el.shade.style.transform = T((px * K) / k, y * K); gild(d); R.follow?.(near.p);
 }
 // the gold: up to the person, never further than what is saved; both ends are round. Completed goals are gold all the way.
 function gild(d) {
@@ -158,7 +158,7 @@ export function paintGoals() {                                                  
     <header class="g-head"><button class="round" data-w="out" aria-label="${t().nav.back}">${icon('chevron-left', 'flip')}</button><h1>${t().nav.goals}</h1><button class="round" data-w="new" aria-label="${t().create}">${icon('plus')}</button></header>
     <section class="g-sheet"><div class="g-in"><div class="g-minis">${R.L.map(chip).join('')}</div><div class="g-page"></div></div></section><section class="talk" hidden></section>`;
   const q = (s) => $(s, E.trail); el = { rise: q('.r-rise'), view: q('.r-view'), far: q('.r-far'), land: q('.r-land'), low: q('.r-low'), shade: q('.r-ps'), top: q('.r-top'), me: q('.r-me'), tags: q('.r-tags'), gold: $$('.r-g', E.trail), head: q('.g-head'), sheet: q('.g-sheet'), minis: q('.g-minis'), page: q('.g-page'), talk: q('.talk') }; R.el = el;
-  const nx = R.sd * 104 * R.k; cam = new Body({ c: at }, () => draw()); cam.fine = { c: 0.0002 }; me = new Body({ o: 0 }, () => draw()); near = new Body({ n: 0, x: nx, y: R.gl + 60 }, () => { draw(); }); near.fine = { n: 0.0004 }; draw(); P.key = P.face = '?'; P.seen = R.d; P.walking = false; P.still = performance.now(); show('', 0); face(-1); fill(''); lit(true);
+  const nx = R.sd * 104 * R.k; cam = new Body({ c: at }, () => draw()); cam.fine = { c: 0.0002 }; me = new Body({ o: 0 }, () => draw()); near = new Body({ n: 0, x: nx, y: R.gl + 60, b: 0, f: 0 }, () => { draw(); }); near.fine = { n: 0.0004 }; draw(); P.key = P.face = '?'; P.seen = R.d; P.walking = false; P.still = performance.now(); show('', 0); face(-1); fill(''); lit(true);
 }
 // close to the person and back: while it moves the picture is only enlarged, once it stands everything is laid out larger, so it is sharp
 export function closer(on, y, now) {
@@ -166,7 +166,8 @@ export function closer(on, y, now) {
   near.to({ n: Z, ...(on ? { y } : {}) }, { dur: 0.72 }); return new Promise((ok) => { R.sharp = setTimeout(() => { if (on && R.talk) size(R.k * ZOOM); ok(); }, 760); });
 }
 export function dress(g, p) { const i = R.L.findIndex((s) => s.g === g); if (i < 0 || g.pic === p) return; g.pic = p; put(i, p); refresh(); }                       // the assistant changes the picture of a goal
-export const stoop = (y, now) => (now ? near.set({ y }) : near.to({ y }, { dur: 0.42 }));                       // the person makes room when the writing bar grows
+// the person makes room when the writing bar grows. b, f: how far the bar and the field in it still are from their new places, so all of it moves as one
+export function stoop(y, now, b = 0, f = 0, dur = 0.42) { if (now) return near.set({ y, b: 0, f: 0 }); near.p.b += b; near.p.f += f; draw(); return near.to({ y, b: 0, f: 0 }, { dur }); }
 // a new goal: the person goes to where its stretch begins, and there it lands
 export function bring(g) {
   const at = R.at, stood = R.d; stops(); const i = R.L.findIndex((s) => s.g === g); R.wait = i; paintGoals(); const here = at === i, o = here ? stood - foot(i) : 0; if (o && !reduced()) me.set({ o });
