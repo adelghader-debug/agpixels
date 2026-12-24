@@ -1,5 +1,6 @@
 // Small helpers: springs, waiting, icons, money.
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const keyed = (e) => { try { return !!e?.matches?.(':focus-visible'); } catch { return false; } };                                    // was it pressed with the keyboard? (iPhones before 15.4 do not know the question)
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const icon = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;

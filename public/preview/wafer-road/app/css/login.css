@@ -1,0 +1,44 @@
+/* The opening and the sign-in: plain green, the trees of the logo on the meadow, the form on paper. */
+.l-scene{position:absolute;inset:0;transform-origin:0 0;will-change:transform;pointer-events:none}
+.l-scene>.r-view.l-land>i{left:calc(-60*var(--k)*1px);top:calc(290*var(--k)*1px);width:calc(520*var(--k)*1px);height:900px;background:linear-gradient(180deg,rgba(93,174,49,0),#5dae31 calc(38*var(--k)*1px))}      /* below the picture the meadow goes on in one colour */
+.l-t{transform-origin:50% 100%;will-change:transform}
+.door.logo :is(.l-land,.l-shade,.l-fig,.l-sheet,.top){visibility:hidden}
+.door .word em{color:#fff}
+.door .top{top:calc(var(--safe) + 6px);left:18px;right:18px}
+.door .lang{height:40px;border-radius:20px;padding:0 14px 0 12px;background:var(--see);box-shadow:inset 0 0 0 1px var(--rim);color:#fff}
+.door .lang .i{width:18px;height:18px}
+.door :is(.word,.top,.hey) :focus-visible{outline-color:#fff}
+@media (hover:hover) and (pointer:fine){.door .lang:hover{background:rgba(255,255,255,.22)}}
+.hey{left:24px;right:24px;top:calc(var(--safe) + 13%)}
+.hey h1{font-size:30px}
+.hey p{color:#fff;font-size:16.5px;font-weight:600}
+.l-sheet::after{display:none}
+.l-sheet .g-in{padding:21px 22px max(12px,env(safe-area-inset-bottom))}
+.l-form h1{font-size:26px;line-height:1.2;font-weight:750}
+.l-form .sub{color:var(--muted);margin-top:3px;font-size:14.5px;line-height:1.45}
+.l-form .seg{margin:14px 0 12px}
+.l-form .seg button{height:40px}
+.l-form .seg button.on{background:var(--raise);box-shadow:0 1px 4px rgba(92,70,20,.16)}
+.l-form .fld{height:58px;margin-top:10px;border-radius:17px;background:var(--raise);box-shadow:inset 0 0 0 1px rgba(92,70,20,.17);transition:box-shadow .2s}
+.l-form .fld:focus-within{box-shadow:inset 0 0 0 2px var(--green)}
+.l-form .fld>span{position:absolute;inset-inline-start:46px;top:9px;margin:0;font-size:12px;line-height:16px;pointer-events:none}
+.l-form .fld>.i{bottom:19px;pointer-events:none}
+.l-form .fld input{height:58px;padding:21px 0 4px;padding-inline:46px 16px;border-radius:inherit;background:none;box-shadow:none;line-height:24px}
+.l-form .fld .has-eye{padding-inline-end:54px}
+.l-form .fld .eye{bottom:7px;inset-inline-end:5px}
+.fgt{display:flex;justify-content:flex-end}
+.fgt .link{min-height:40px}
+.l-form .go{margin-top:0;border-radius:17px}
+.l-form .go .pr{background:rgba(18,48,26,.13)}
+.l-form .minis{margin-top:4px}
+.l-form .minis .link{min-height:34px;position:relative}
+.l-form .minis .link::before{content:"";position:absolute;inset:-3px -14px}
+.tight .l-form .seg{margin:11px 0 8px}
+.tight .l-form .fld{margin-top:8px}
+.tight .l-form .minis{margin-top:14px}
+.short .l-form .sub{display:none}
+.short .l-form .minis{margin-top:4px}
+[lang=ar] .l-form h1{line-height:1.3;font-size:25px}
+[lang=ar] .l-form .sub{line-height:1.5;margin-top:1px}
+[lang=ar] .hey h1{line-height:1.35}
+@media (max-width:365px){.l-sheet .g-in{padding-inline:16px}.l-form .sub{font-size:13.5px}.hey h1{font-size:26px}}

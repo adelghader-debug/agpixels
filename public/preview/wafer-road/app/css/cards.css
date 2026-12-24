@@ -1,0 +1,29 @@
+/* Saved cards: solid colours, the five trees of the logo at the lower edge. */
+.wal,.door{position:absolute;inset:0;z-index:5;overflow:hidden;background:var(--green);color:#fff}
+.wal .stack{z-index:1;perspective:1100px}
+.wal .g-sheet{z-index:2}
+.card{width:var(--cw);height:calc(var(--cw)*.6316);border-radius:22px;box-shadow:0 16px 28px -14px rgba(30,70,10,.55),0 2px 7px rgba(30,70,10,.14);outline-offset:-5px!important}
+.card:focus-visible{outline:2px solid currentColor;border-radius:22px}
+.gold{--c:#f5ae2e;--i:#4a2407}.green{--c:#1f5a2c;--i:#fff}.cream{--c:#fcf6e6;--i:#12301a}.coral{--c:#cc4c25;--i:#fff}.plum{--c:#5b2352;--i:#fff}
+.card:is(.gold,.green,.cream,.coral,.plum),.cd:is(.gold,.green,.cream,.coral,.plum){background:var(--c);color:var(--i)}
+.c-tr{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.c-tr img{position:absolute;bottom:-7%;width:20.96%;height:auto;display:block;will-change:transform;-webkit-user-drag:none}
+.card .hd{height:calc(var(--peek) + 4px)}                             /* number and mark always stand in the strip that looks out above the next card */
+.card .mada{box-shadow:0 2px 6px rgba(30,40,6,.16)}
+.card .dflt{background:#fffdf6;color:#12301a}
+.card.cream .dflt{background:#12301a;color:#fffdf6}
+.dflt .i{fill:#f5ae2e;stroke:#f5ae2e}
+.c-page{padding:22px 22px 0}
+.c-page .btn-q{box-shadow:var(--lift),inset 0 0 0 1px var(--line)}
+.c-page .btn{height:52px}
+.how p{line-height:1.5;text-wrap:pretty}
+.low .c-page{padding-top:16px}
+[lang=en] .short .card .who{font-size:12.5px;letter-spacing:.02em}
+.low .c-page .btn{height:48px}
+.low .c-page .wide{margin-top:8px}
+.low .c-page .how{margin-top:10px}
+.low .c-page .how>button{min-height:48px}
+.c-slot{position:absolute;z-index:1;left:calc(50% - var(--cw)/2);top:var(--ctop);width:var(--cw);height:calc(var(--cw)*.6316);border-radius:22px;background:var(--see);box-shadow:inset 0 0 0 1px var(--rim);display:grid;place-items:center;transition:background-color .2s}
+.c-slot .i{width:30px;height:30px;stroke-width:2.2}
+@media (hover:hover) and (pointer:fine){.c-slot:hover{background:rgba(255,255,255,.22)}}
+@media (max-width:365px){.c-page{padding-inline:16px}}

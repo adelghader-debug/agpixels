@@ -1,6 +1,6 @@
 // The tab bar. Tapping a tab grows the bar itself into a box with everything that belongs to that tab.
-import { S, G, E, t, rtl, act, go, wallet, toast, setLang, setWho, me, ink } from './app.js';
-import { GOALS, SAVED } from './copy.js';
+import { S, G, E, t, rtl, act, go, visit, wallet, toast, hush, setLang, setWho, me, ink } from './app.js';
+import { GOALS, saved } from './copy.js';
 import { $, $$, icon, money, Body, EASE, anim, arrive, reduced, soft } from './core.js';
 const TABS = [['dash', 'layout-dashboard'], ['tx', 'arrow-left-right'], ['sav', 'wallet'], ['me', 'circle-user-round']];
 
@@ -12,7 +12,7 @@ export class Dock {
     E.scrim.addEventListener('click', () => this.close()); addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !(this.k || this.asking)) return; const k = this.k, inside = this.glass.contains(document.activeElement); this.close().then(() => inside && $(k === 'ask' ? '[data-act=rm]' : `[data-tab=${k}]`)?.focus()); }); this.drag();
   }
   tap(k) { if (this.k === k) this.leave(k === 'dash' ? 'home' : 'soon'); else this.open(k); }
-  leave(where) { const at = where === 'home'; if (at) this.cur = 'dash'; this.close(); if (!at) { toast(t().soon, 'smartphone'); return; } if (where === S.screen) { E.scroll.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); return; } go(where); }
+  leave(where) { const tab = { home: 'dash', goals: 'sav', cards: 'sav', login: 'dash' }[where]; if (tab) this.cur = tab; this.close(); if (!tab) { toast(t().soon, 'smartphone'); return; } if (where !== S.screen) visit(where); else if (where === 'home') go(); }
 
   // ── what is inside each box: only pages the app already has. A page with something to show puts it on its tile. ──
   body(k) {
@@ -26,15 +26,16 @@ export class Dock {
       obj(n.ach, 'soon', `<span class="rg"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5"/><circle cx="20" cy="20" r="16.5" pathLength="100" stroke-dasharray="85.7 100"/></svg>${icon('flame')}</span>`, t().streak) + obj(n.ref, 'soon', `<span class="tk" dir="ltr">${me().code}</span>`),
       row('bell', n.bell, 'soon', '<span class="dot">2</span>'));
     if (k === 'tx') return box(main('arrow-left-right', n.tx, 'soon'), obj(n.st, 'soon', '<span class="pp"></span>') + obj(n.inv, 'soon', '<span class="pp rc"></span>'), row('shopping-bag', n.buy, 'soon'), row('building-2', n.bank, 'soon'));
-    if (k === 'sav') return box(main('wallet', n.sav, 'soon', money(SAVED)),
-      obj(n.goals, 'soon', GOALS.slice(0, 3).map((g) => `<span class="gp ${g.pic}"><img src="img/land/isle-${g.pic}.webp" alt=""></span>`).join('')) + obj(n.cards, 'cards', f ? `<span class="cd ${f.look}"><span class="pan" dir="ltr"><i></i>${f.l4}</span></span>` : ''),
+    if (k === 'sav') return box(main('wallet', n.sav, 'soon', money(saved())),
+      obj(n.goals, 'goals', GOALS.slice(0, 3).map((g) => `<span class="gp ${g.pic}"><img src="img/land/isle-${g.pic}.webp" alt=""></span>`).join('')) + obj(n.cards, 'cards', f ? `<span class="cd ${f.look}"><span class="pan" dir="ltr"><i></i>${f.l4}</span></span>` : ''),
       row('zap', n.set, 'soon'), row('circle-arrow-up', n.withdraw, 'soon'));
     return box(main('circle-user-round', n.me, 'soon', `<span class="x">${me()[S.lang]}</span>`),
       flat(n.look, opt('dark', S.theme === 'dark', icon('moon'), `aria-label="${n.dark}"`) + opt('light', S.theme === 'light', icon('sun'), `aria-label="${n.light}"`)) + flat(n.lang, opt('ar', S.lang === 'ar', 'العربية', 'lang="ar"') + opt('en', S.lang === 'en', 'English', 'lang="en"')),
       `<div class="rw who">${icon('users-round')}<b>${t().gender}</b><span class="faces">${['woman', 'man'].map((w) => `<button data-who="${w}" class="${w}${S.who === w ? ' on' : ''}" aria-pressed="${S.who === w}" aria-label="${t()[w]}"></button>`).join('')}</span></div>`,
-      row('headphones', n.contact, 'soon'), row('log-out', n.out, 'out', '', 'out'));
+      row('headphones', n.contact, 'soon'), row('log-out', n.out, 'login', '', 'out'));
   }
   paint(open) {
+    if (open === 'ask') { this.close(); open = null; }
     const short = { dash: t().nav.dash, tx: t().nav.tx, sav: t().nav.sav, me: t().nav.me }; E.dock.setAttribute('aria-label', t().nav.main);
     this.tabs.innerHTML = TABS.map(([k, ic]) => `<button data-tab="${k}" aria-expanded="${this.k === k}" aria-current="${this.cur === k ? 'page' : 'false'}">${icon(ic)}<span>${short[k]}</span></button>`).join(''); this.lit(open || this.cur, true);
     if (open) { $$('.box', this.glass).forEach((b) => b.remove()); this.insert(open); this.h.set({ h: 70 + this.boxH, y: 0 }); this.tuck(70 + this.boxH); }
@@ -42,6 +43,7 @@ export class Dock {
   lit(k, now) { const w = (E.dock.clientWidth - 14) / 4, i = TABS.findIndex((x) => x[0] === k); $('#pill').style.width = w + 'px'; const x = 7 + (rtl() ? 3 - i : i) * w; now ? this.p.set({ x }) : this.p.to({ x }, { dur: 0.4, bounce: 0.16 }); $$('button', this.tabs).forEach((b) => { b.classList.toggle('on', b.dataset.tab === k); b.setAttribute('aria-expanded', this.k === b.dataset.tab); }); }
   mark(k) { this.cur = k; if (!this.k) this.lit(k); }
   show() { if (!this.tabs.children.length) this.paint(); if (this.shown) return; this.shown = true; E.dock.style.visibility = ''; this.h.set({ h: 70, y: 130 }); this.h.to({ y: 0 }, { dur: 0.62, bounce: 0.16, delay: 260 }); }
+  away(off) { if (!!this.off === off) return; this.off = off; E.dock.inert = off; this.h.to({ y: off ? 130 : 0 }, { dur: off ? 0.4 : 0.6, bounce: off ? 0 : 0.14, delay: off ? 0 : 160 }); }                       // while you talk to the person the bar is out of the way
   hide() { this.shown = false; this.k = null; E.dock.style.visibility = 'hidden'; document.getElementById('app').classList.remove('boxed'); this.back(false); this.paint(); $$('.box', this.glass).forEach((b) => b.remove()); this.h.set({ h: 70, y: 0 }); }
   insert(k, html) {
     const b = document.createElement('div'); b.className = 'box'; b.dataset.k = k; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', t().nav[k] || ''); b.innerHTML = html ?? this.body(k); this.glass.append(b); this.boxH = b.offsetHeight;
@@ -56,7 +58,7 @@ export class Dock {
   }
   open(k) { return soft(() => this.grow(k)); }
   grow(k) {
-    const old = $('.box:not(.gone)', this.glass), was = this.k, A = document.getElementById('app'); this.k = k; const b = this.insert(k), i = TABS.findIndex((x) => x[0] === k), j = TABS.findIndex((x) => x[0] === was), dir = was ? Math.sign(i - j) * (rtl() ? -1 : 1) : 0; this.settle(); A.classList.add('boxed'); this.back(true); this.lit(k);
+    hush(); const old = $('.box:not(.gone)', this.glass), was = this.k, A = document.getElementById('app'); this.k = k; const b = this.insert(k), i = TABS.findIndex((x) => x[0] === k), j = TABS.findIndex((x) => x[0] === was), dir = was ? Math.sign(i - j) * (rtl() ? -1 : 1) : 0; this.settle(); A.classList.add('boxed'); this.back(true); this.lit(k);
     if (old) { old.classList.add('gone'); anim(old, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-22 * dir}px)` }], { duration: 110, easing: 'cubic-bezier(.4,0,.6,1)' }).finished.then(() => old.remove(), () => old.remove()); anim(b, [{ opacity: 0, transform: `translateX(${34 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, delay: 90, fill: 'backwards' }); }
     else arrive($$('.tile,.rows', b), { y: 18, gap: 30, delay: 50, dur: 420 });
     $$('.ob>*', b).forEach((x, n) => anim(x, [{ transform: 'translateY(52%)' }, { transform: 'none' }], { duration: 560, delay: 110 + n * 45, easing: EASE.drawer, fill: 'backwards' }));   // the things on the tiles rise into place
@@ -73,7 +75,7 @@ export class Dock {
   // the same box asks before a card is removed
   ask({ h, p, ok, no }) {
     return new Promise((done) => soft(() => {
-      this.settle(); document.getElementById('app').classList.add('boxed'); this.back(true); const b = this.insert('ask', `<h3 style="margin-top:6px">${h}</h3><p class="txt">${p}</p><div class="ask"><button class="btn btn-q" data-a="0">${no}</button><button class="btn btn-r" data-a="1" style="background:#c93434;color:#fff">${icon('trash-2')}${ok}</button></div>`); b.style.bottom = '0'; b.style.paddingBottom = '14px'; this.boxH = b.offsetHeight;
+      hush(); this.settle(); document.getElementById('app').classList.add('boxed'); this.back(true); const b = this.insert('ask', `<h3 style="margin-top:6px">${h}</h3><p class="txt">${p}</p><div class="ask"><button class="btn btn-q" data-a="0">${no}</button><button class="btn btn-r" data-a="1" style="background:#c93434;color:#fff">${icon('trash-2')}${ok}</button></div>`); b.style.bottom = '0'; b.style.paddingBottom = '14px'; this.boxH = b.offsetHeight;
       this.k = 'ask'; this.tabs.inert = true; this.tabs.style.cssText = 'opacity:0;pointer-events:none;transition:opacity .14s'; $('#pill').style.cssText += ';opacity:0;transition:opacity .14s'; arrive([...b.children], { y: 14, gap: 34, delay: 60 }); this.tuck(this.boxH); this.h.to({ h: this.boxH, y: 0 }, { dur: 0.42, bounce: 0.14 });
       const end = (v) => { this.asking = null; this.close(); done(v); }; this.asking = (v) => done(v); $$('[data-a]', b).forEach((x) => x.addEventListener('click', () => end(x.dataset.a === '1')));
     }));

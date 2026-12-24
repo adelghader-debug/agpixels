@@ -3,15 +3,18 @@
 import { S, G, E, t, rtl, say } from './app.js';
 import { GOALS, DONE } from './copy.js';
 import { ROAD, BOX, VIEW, WAY, END } from './road.js';
+import { BOX as SIDE } from './way.js';
 import { $, $$, icon, money, clamp, Body, EASE, anim, reduced, soft } from './core.js';
-const PER = 3, ALL = [...GOALS, ...DONE], LAST = Math.ceil(GOALS.length / PER) - 1, BEFORE = -Math.ceil(DONE.length / PER), STEP = 4, FIRST = -60, [VX, VY, VW, VH] = VIEW, pc = (v, all) => ((v / all) * 100).toFixed(3) + '%';
+const PER = 3, STEP = 4, FIRST = -60, [VX, VY, VW, VH] = VIEW, pc = (v, all) => ((v / all) * 100).toFixed(3) + '%';
 const place = ([x, y, w, h], b = VIEW) => `left:${pc(x - b[0], b[2])};top:${pc(y - b[1], b[3])};width:${pc(w, b[2])};height:${pc(h, b[3])}`;
-const src = (n, wait) => `${wait && !E.all ? 'data-' : ''}src="img/land/${n}.webp"`;                 // the pictures of the later stretches come after the first screen stands
+let ALL, LAST, BEFORE, ORDER;                                                      // the goals as they are now: they change on the goals page
+function tally() { ALL = [...GOALS, ...DONE]; LAST = Math.max(0, Math.ceil(GOALS.length / PER) - 1); BEFORE = -Math.ceil(DONE.length / PER); ORDER = [...Array.from({ length: LAST + 1 }, (_, i) => i), ...Array.from({ length: -BEFORE }, (_, i) => -1 - i)]; } tally();
+const src = (n, wait, dir = 'land') => `${wait && !E.all ? 'data-' : ''}src="img/${dir}/${n}.webp"`;                 // the pictures of the later stretches come after the first screen stands
 const img = (n, c = '', wait = 0, from = VIEW) => `<img class="${c}" ${src(n, wait)} alt="" draggable="false" decoding="sync" style="${place(BOX[n], from)}">`;
 const around = (...n) => { const b = n.map((k) => BOX[k]), x = Math.min(...b.map((q) => q[0])), y = Math.min(...b.map((q) => q[1])), r = Math.max(...b.map((q) => q[0] + q[2])), d = Math.max(...b.map((q) => q[1] + q[3])); return [x - 4, y - 4, r - x + 8, d - y + 8]; };
-export const share = (g) => Math.round((g.now / g.of) * 100);
+export const share = (g) => (g.now >= g.of ? 100 : Math.min(99, Math.round((g.now / g.of) * 100)));
 // the stretches: 0 is where you are, then come the next goals; what is completed counts backwards from -1. Neighbours show the same land, mirrored.
-const ORDER = [...Array.from({ length: LAST + 1 }, (_, i) => i), ...Array.from({ length: -BEFORE }, (_, i) => -1 - i)], flip = (i) => Math.abs(i) % 2;
+const flip = (i) => Math.abs(i) % 2;
 const side = () => (rtl() ? -1 : 1), of = (i) => { const n = i < 0 ? GOALS.length + (-1 - i) * PER : i * PER; return ALL.slice(n, i < 0 ? n + PER : Math.min(n + PER, GOALS.length)).map((g, k) => [g, n + k]); };
 // where the road of a stretch is after so many steps: x, y, half its width, and its direction
 export function road(s, i = 0) { const f = clamp((s - FIRST) / STEP, 0, ROAD.length - 1.001), n = Math.floor(f), k = f - n, a = ROAD[n], b = ROAD[n + 1], m = (j) => a[j] + (b[j] - a[j]) * k, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, z = flip(i); return { x: z ? 2 * VX + VW - m(0) : m(0), y: m(1), w: m(2), dx: ((z ? -1 : 1) * (b[0] - a[0])) / l, dy: (b[1] - a[1]) / l }; }
@@ -24,16 +27,39 @@ const top = (n, x = BOX[n][0] + BOX[n][2] / 2) => [x, BOX[n][1]], THINGS = {
   bike: { parts: ['bike'], sh: 'sh-bike', tag: top('bike'), name: 1 }, sofa: { parts: ['sofa'], sh: 'sh-sofa', tag: top('sofa'), name: 1 },
 };
 const PLUS = [197, 356];                                                           // the free place at the end of the last stretch
-const pages = (f, over = 0) => ORDER.concat(over ? [BEFORE - 1, LAST + 1] : []).map((i) => `<div class="pg" data-p="${i}" style="left:${side() * i * 100}%">${f(i, flip(i))}</div>`).join('');
-const thing = ([g, k], i) => { const o = THINGS[g.pic], b = around(...o.parts); return `<button class="thing ${g.pic}" data-g="${k}" style="${place(b)}">${o.parts.map((n) => (n === 'plane' ? `<span class="fly">${img(n, n, i, b)}</span>` : img(n, n, i, b))).join('')}</button>`; };
-const figure = () => `${img('sh-' + S.who, 'mes')}<span class="fig" style="${place(BOX[S.who + '-walk'])}"><img class="go" ${src(S.who + '-go')} alt="" draggable="false" decoding="sync"><img class="wk" ${src(S.who + '-side', 1)} alt="" draggable="false" decoding="sync"></span>${img(S.who, 'mep')}`;
-const landHtml = () => `<div class="ground" id="ground"><div class="strip" id="strip"><div>${pages((i, z) => img(z ? 'landb' : 'land', '', i) + (i >= BEFORE && i <= LAST ? img(z ? 'goldb' : 'gold', 'gold', i) : ''), 1)}</div><div>${pages((i) => of(i).map(([g, k]) => img(THINGS[g.pic].sh, 'gs gs' + k, i)).join('') + `<svg class="dots" viewBox="${VIEW.join(' ')}" aria-hidden="true">${of(i).map(([, k]) => `<g data-d="${k}">${dots(k, i)}</g>`).join('')}</svg>${i ? '' : [1, 2, 3, 4, 5].map((n) => img('tree' + n, 'tree')).join('')}`)}</div><div class="things">${pages((i) => of(i).map((x) => thing(x, i)).join(''))}</div></div><div class="me" id="me">${figure()}</div></div><div class="tags" aria-hidden="true"><div class="strip" id="names">${pages((i) => of(i).map(([g, k]) => `<div class="tag${THINGS[g.pic].side ? ' sd' : ''}" data-g="${k}"><div class="clip"><div class="in"></div></div></div>`).join('') + (i === LAST ? `<button class="tag add" id="plus" data-act="soon" tabindex="-1">${icon('plus')}</button>` : ''))}</div></div>`;
+// Eight goals and the two completed ones were drawn for their own place. A goal that has changed since then, or is new, takes the picture of the goals page, as large as its distance asks for.
+const OWN = { trip: [0, 0.95], car: [0, 0.4], home: [0, 0.08], gift: [1, 0.9], cap: [1, 0.41], umrah: [1, 0.1], fund: [0, 0.78], camp: [0, 0.42], bike: [1], sofa: [1] }, PAIR = { trip: [['case'], ['plane', 16, -74]] };
+const over = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1])); let ART = [];
+const drawn = (p) => { const o = THINGS[p]; return { ...o, parts: o.parts.map((n) => [n, BOX[n]]), sh: [o.sh, BOX[o.sh]], box: around(...o.parts) }; };
+function stood(p, far, i, taken) {                                                   // far: 0 right beside the person, 1 at the end of the road. It stands on the side that is free.
+  const s = WAY + clamp(far, 0.05, 1) * (END - WAY), r = road(s, i), end = s > 470, k = r.w * (0.0262 + 0.0085 * clamp((s - 135) / 365, 0, 1)), all = PAIR[p] || [[p]], f = SIDE[p in SIDE ? p : all[0][0]], out = Math.sign(r.x - VX - VW / 2) * (end ? -1 : 1);
+  return [1, -1].map((h) => {
+    const want = h > 0 ? r.x + r.w * 1.08 + 3 - f[0] * k : r.x - r.w * 1.08 - 3 - (f[0] + f[2]) * k, x = clamp(want, 7 - f[0] * k, VW - 7 - (f[0] + f[2]) * k), y = r.y + r.w * (end ? -0.5 : 0.3), at = ([a, b, w, z], dx = 0, dy = 0) => [x + (a + dx) * k, y + (b + dy) * k, w * k, z * k], parts = all.map(([n, dx, dy]) => [n, at(SIDE[n], dx, dy), 'way']), b = parts.map((q) => q[1]);
+    const l = Math.min(...b.map((q) => q[0])), o = Math.min(...b.map((q) => q[1])), box = [l - 4, o - 4, Math.max(...b.map((q) => q[0] + q[2])) - l + 8, Math.max(...b.map((q) => q[1] + q[3])) - o + 8], sh = at(SIDE[all[0][0] + '-s']);
+    return { parts, sh: [all[0][0] + '-s', sh, 'way', end ? clamp((y - 3 - sh[1]) / sh[3], 0, 1) : 0], box, tag: end ? [b[0][0] + b[0][2] - 1, b[0][1] + b[0][3] * 0.36] : [b[0][0] + b[0][2] / 2, b[0][1]], side: end ? 1 : 0, bad: taken.reduce((a, q) => a + over(box, q), 0) + Math.abs(x - want) * 14 + (h === out ? 0 : 40) };
+  }).sort((a, b) => a.bad - b.bad)[0];
+}
+function places() {
+  ART = []; for (const i of ORDER) {
+    const z = flip(i), m = BOX[S.who], things = [], late = [], all = () => [[z ? 2 * VX + VW - m[0] - m[2] : m[0], m[1], m[2], m[3]], ...(i ? [] : [[112, 313, 73, 46]]), ...things], put = (k, a) => { ART[k] = a; things.push(a.box); };
+    for (const [g, k] of of(i)) { const [on, p] = OWN[g.pic], a = on === z && (i < 0) === (p === undefined) && (i < 0 || Math.abs(g.now / g.of - p) < 0.035) && drawn(g.pic); if (a && !things.some((b) => over(a.box, b) > 60)) put(k, a); else late.push([g, k]); }
+    for (const [g, k] of late) put(k, { ...(i < 0 ? [0.06, 0.59, 1].map((f) => stood(g.pic, f, i, all())).sort((a, b) => a.bad - b.bad)[0] : stood(g.pic, 1 - g.now / g.of, i, all())), name: i < 0 });
+  }
+}
+const piece = ([n, b, dir, cut], c, wait, from = VIEW) => `<img class="${c}" ${src(n, wait, dir)} alt="" draggable="false" decoding="sync" style="${place(b, from)}${cut ? `;clip-path:inset(${(cut * 100).toFixed(1)}% 0 0)` : ''}">`;
+const pages = (f, more = 0) => ORDER.concat(more ? [BEFORE - 1, LAST + 1] : []).map((i) => `<div class="pg" data-p="${i}" style="left:${side() * i * 100}%">${f(i, flip(i))}</div>`).join('');
+const thing = ([g, k], i) => { const a = ART[k]; return `<button class="thing ${g.pic}" data-g="${k}" style="${place(a.box)}">${a.parts.map((p) => (p[0] === 'plane' ? `<span class="fly">${piece(p, 'plane', i, a.box)}</span>` : piece(p, p[0], i, a.box))).join('')}</button>`; };
+const figure = () => `${img('sh-' + S.who, 'mes')}<span class="fig" style="${place(BOX[S.who + '-walk'])}"><img class="go" ${src(S.who + '-go')} alt="" draggable="false" decoding="sync"><img class="wk" ${src(S.who + '-side', 1)} alt="" draggable="false" decoding="sync"></span>${img(S.who, 'mep')}<button class="tome" data-act="talk" aria-label="${t().way.talk}" style="${place(BOX[S.who])}"></button>`;
+const landHtml = () => `<div class="ground" id="ground"><div class="strip" id="strip"><div>${pages((i, z) => img(z ? 'landb' : 'land', '', i) + (i >= BEFORE && i <= LAST ? img(z ? 'goldb' : 'gold', 'gold', i) : ''), 1)}</div><div>${pages((i) => of(i).map(([, k]) => piece(ART[k].sh, 'gs gs' + k, i)).join('') + `<svg class="dots" viewBox="${VIEW.join(' ')}" aria-hidden="true">${of(i).map(([, k]) => `<g data-d="${k}">${dots(k, i)}</g>`).join('')}</svg>${i ? '' : [1, 2, 3, 4, 5].map((n) => img('tree' + n, 'tree')).join('')}`)}</div><div class="things">${pages((i) => of(i).map((x) => thing(x, i)).join(''))}</div></div><div class="me" id="me">${figure()}</div></div><div class="tags" aria-hidden="true"><div class="strip" id="names">${pages((i) => of(i).map(([, k]) => `<div class="tag${ART[k].side ? ' sd' : ''}" data-g="${k}"><div class="clip"><div class="in"></div></div></div>`).join('') + (i === LAST && room() ? `<button class="tag add" id="plus" data-act="newgoal" tabindex="-1">${icon('plus')}</button>` : ''))}</div></div>`;
+const room = () => GOALS.length % PER > 0 && !of(LAST).some(([, k]) => over(ART[k].box, [PLUS[0] - 17, PLUS[1] - 40, 34, 40]) > 0);   // the free place is only there while nothing stands on it
 // the place on the road beside the foot of a thing
 const beside = (b, i) => { let z = WAY, far = 1e9; for (let s = WAY; s <= END; s += 2) { const p = road(s, i), d = Math.hypot(b[0] + b[2] / 2 - p.x, b[1] + b[3] - 3 - p.y); if (d < far) { far = d; z = s; } } return z; };
 // what is left, as dots along the road; the last ones turn aside to the goal
-function dots(k, i) { const g = ALL[k]; if (g.on) return ''; const b = BOX[THINGS[g.pic].parts[0]], z = beside(b, i), hand = Math.sign(b[0] + b[2] / 2 - road(z, i).x); let s = WAY + 15, o = ''; for (; s < z - 1; ) { const p = road(s, i), r = p.w * 0.15, a = clamp(1 - (z - s) / 40, 0, 1), x = p.x + hand * p.w * 0.6 * a * a * (3 - 2 * a); o += `<ellipse cx="${x.toFixed(1)}" cy="${p.y.toFixed(1)}" rx="${r.toFixed(2)}" ry="${(r * 0.56).toFixed(2)}"/>`; s += p.w * 0.60 + 1.6; } return o; }
+function dots(k, i) { const g = ALL[k]; if (g.on) return ''; const b = ART[k].parts[0][1], z = beside(b, i), hand = Math.sign(b[0] + b[2] / 2 - road(z, i).x); let s = WAY + 15, o = ''; for (; s < z - 1; ) { const p = road(s, i), r = p.w * 0.15, a = clamp(1 - (z - s) / 40, 0, 1), x = p.x + hand * p.w * 0.6 * a * a * (3 - 2 * a); o += `<ellipse cx="${x.toFixed(1)}" cy="${p.y.toFixed(1)}" rx="${r.toFixed(2)}" ry="${(r * 0.56).toFixed(2)}"/>`; s += p.w * 0.60 + 1.6; } return o; }
 
 // ── the person ──
+export const goalOf = (k) => ALL[k];
+export const nearby = () => (S.page < 0 ? undefined : of(S.page)[0]?.[0]);              // the goal it stands closest to, in the stretch that is in view
 const HOME = road(WAY), CLIMB = 1900, TURN = 72; let pan, ride = 0, climbing = false, posed = '', last = 0, ahead = true;
 function pose(kind, n = 0) { if (posed === kind + n) return; posed = kind + n; const m = $('#me'); m.dataset.pose = kind; if (kind) $(kind === 'go' ? '.go' : '.wk', m).style.transform = `translate3d(${((-n * 100) / (kind === 'go' ? 12 : 18)).toFixed(4)}%,0,0)`; }
 function stand(x, y, w) { const u = G.W / VW; $('#me').style.transform = `translate3d(${((x - HOME.x) * u).toFixed(2)}px,${((y - HOME.y) * u).toFixed(2)}px,0) scale(${(w / HOME.w).toFixed(4)})`; }
@@ -65,8 +91,8 @@ function halt() { if (walk === 'wait') mark('done'); if (walk !== 'on') return; 
 // then it goes round by itself: after a quiet while the person walks on to the next goals, and from the last ones back to the start. Every touch begins the wait again.
 // It waits as long as a goal is open, a box is open, the page is scrolled down or the keyboard is on the road.
 const QUIET = 15000; let idle = 0;
-const free = (demo) => LAST > 0 && walk === 'done' && S.pick < 0 && (demo || !S.demo) && !reduced() && !document.hidden && E.scroll.scrollTop < 8 && !E.app.classList.contains('boxed') && !$('.land :focus-visible,.turn :focus-visible', E.app);
-const rest = () => clearTimeout(idle);
+const free = (demo) => S.screen === 'home' && LAST > 0 && walk === 'done' && S.pick < 0 && (demo || !S.demo) && !reduced() && !document.hidden && E.scroll.scrollTop < 8 && !E.app.classList.contains('boxed') && !$('.land :focus-visible,.turn :focus-visible', E.app);
+const rest = () => clearTimeout(idle); export const landStop = () => { settle(); rest(); };                    // another page opens
 export function linger(ms = QUIET, demo = false) { rest(); if (free(demo)) idle = setTimeout(onward, ms); }
 export function onward() { const to = S.page < LAST ? S.page + 1 : 0; turn(to, { tap: true, ms: 1000 + 600 * Math.abs(to - S.page) }); }
 // between two stretches the person walks from one standing place to the next, exactly as far as the land has moved
@@ -79,20 +105,20 @@ function stroll(x) {
 
 // ── labels ──
 let tags = [], spot = [];
-const words = (g, on) => `<b>${g.on ? `<i class="tick">${icon('check')}</i>` : share(g) + '%'}</b>${on ? `<span class="nm">${g[S.lang]}</span>` : ''}${on > 1 ? `<span class="am2">${g.on ? t().reached(g.on[S.lang]) : `${money(g.now, 0)} ${t().of} <bdi>${g.of.toLocaleString('en-US')}</bdi>`}</span>` : ''}`;
+const words = (g, on) => `<b>${g.on ? `<i class="tick">${icon('check')}</i>` : share(g) + '%'}</b>${on ? `<span class="nm">${g[S.lang]}</span>` : ''}${on > 1 ? `<span class="am2">${g.on ? t().reached(g.on[S.lang]) : `${money(g.now, 0)} ${t().of} <bdi>${g.of.toLocaleString('en-US')}</bdi>`}</span><span class="to">${icon('chevron-right', 'flip')}</span>` : ''}`;
 const label = (k) => $(`.tag[data-g="${k}"]`, E.land), hit = (a, b, m = 0) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
 // one label: 0 the percentage alone, 1 with the name, 2 with the name and the amounts
 function write(k, on, now) {
-  const el = label(k), g = ALL[k], o = THINGS[g.pic], inn = $('.in', el), was = el.dataset.on, u = G.W / VW; if (was === String(on) && !now) return; el.dataset.on = on; el.classList.toggle('two', on > 1); const b0 = now ? null : $('b', inn)?.getBoundingClientRect(); inn.innerHTML = words(g, on); inn.style.width = inn.style.height = ''; const w = inn.offsetWidth, h = on > 1 ? 48 : on ? 30 : 26; inn.style.width = w + 'px'; inn.style.height = h + 'px';
+  const el = label(k), g = ALL[k], o = ART[k], inn = $('.in', el), was = el.dataset.on, u = G.W / VW; if (was === String(on) && !now) return; el.dataset.on = on; el.classList.toggle('two', on > 1); const b0 = now ? null : $('b', inn)?.getBoundingClientRect(); inn.innerHTML = words(g, on); inn.style.width = inn.style.height = ''; const w = inn.offsetWidth, h = on > 1 ? 48 : on ? 30 : 26; inn.style.width = w + 'px'; inn.style.height = h + 'px';
   const ax = (o.tag[0] - VX) * u, ay = (o.tag[1] - VY) * u, x = o.side ? Math.min(ax + 7, G.W - 8 - w) : clamp(ax - w / 2, 12, G.W - 8 - w), y = Math.max(G.clear, o.side ? ay - h / 2 : ay - 9 - h), v = { x, y, w, h, at: ax - x }; spot[k] = v;
-  el.glide = null; if (now) tags[k].set(v); else { const b = $('b', inn), r = b.getBoundingClientRect(); if (b0) el.glide = { b, dx: b0.left - r.left, dy: b0.top - r.top, w0: tags[k].p.w, w1: w }; tags[k].to(v, { dur: 0.38, bounce: 0.14 }); $$('.nm,.am2', inn).forEach((x) => anim(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 190, delay: 140, fill: 'backwards' })); }   // the percentage never disappears, it glides to its new place as the label grows
+  el.glide = null; if (now) tags[k].set(v); else { const b = $('b', inn), r = b.getBoundingClientRect(); if (b0) el.glide = { b, dx: b0.left - r.left, dy: b0.top - r.top, w0: tags[k].p.w, w1: w }; tags[k].to(v, { dur: 0.38, bounce: 0.14 }); $$('.nm,.am2,.to', inn).forEach((x) => anim(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 190, delay: 140, fill: 'backwards' })); }   // the percentage never disappears, it glides to its new place as the label grows
 }
 export function pick(i, now) {                                                       // a goal was tapped: its label opens, the way that is left shows as dots, the thing itself gives a little hop
   if (!now) halt(); if (i >= 0 && i === S.pick) i = -1; S.pick = i;
   ORDER.forEach((p) => {                                                             // the open label has the right of way: one that would touch it gets shorter or steps aside
-    const all = of(p).map(([g, k]) => [k, THINGS[g.pic]]), open = all.some(([k]) => k === i), first = open ? i : of(p)[0][1], done = []; if (open) all.sort((a, b) => (b[0] === i) - (a[0] === i));
+    const all = of(p).map(([, k]) => [k, ART[k]]), open = all.some(([k]) => k === i), first = open ? i : of(p)[0][1], done = []; if (open) all.sort((a, b) => (b[0] === i) - (a[0] === i));
     for (const [k, o] of all) { write(k, open ? (k === i ? 2 : 0) : o.name || (k === first && G.W >= 350) ? 1 : 0, now); const m = open ? 5 : 3, bad = () => done.some((q) => hit(q, spot[k], m)); if (bad() && +label(k).dataset.on === 1) write(k, 0, now); label(k).classList.toggle('off', bad()); if (!bad()) done.push(spot[k]); }
-    if (p === LAST) $('#plus').classList.toggle('off', done.some((q) => hit(q, spot.plus, 3)));
+    if (p === LAST) $('#plus')?.classList.toggle('off', done.some((q) => hit(q, spot.plus, 3)));
   });
   $$('.thing', E.land).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.g === i));
   $$('.dots g', E.land).forEach((g) => { const on = +g.dataset.d === i, el = [...g.children]; g.getAnimations({ subtree: true }).forEach((a) => a.cancel()); g.style.opacity = on ? 1 : 0; if (on && !now) { const gap = Math.min(34, 560 / el.length); el.forEach((e, n) => anim(e, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 60 + n * gap, fill: 'backwards' })); } });
@@ -115,36 +141,37 @@ export function turn(to, { v = 0, tap = false, ms = 1250 } = {}) {
 }
 export function landTouch() {
   const soon = () => setTimeout(() => linger(), 40); ['pointerdown', 'keydown'].forEach((k) => addEventListener(k, () => { halt(); soon(); }, true)); ['pointerup', 'click', 'wheel'].forEach((k) => addEventListener(k, soon, { capture: true, passive: true })); document.addEventListener('visibilitychange', () => linger());
-  let d = null, moved = false, sum = 0, pause = 0, held = false; const way = () => -side(), on = (type, f, o) => [E.land, E.turn].forEach((el) => el.addEventListener(type, f, o));   // a finger to the left moves on, in Arabic to the right; it may also start on a button
+  let d = null, moved = false, hold = 0, sum = 0, pause = 0, held = false; const way = () => -side(), on = (type, f, o) => [E.land, E.turn].forEach((el) => el.addEventListener(type, f, o));   // a finger to the left moves on, in Arabic to the right; it may also start on a button
   on('pointerdown', (e) => { if (e.button || !e.isPrimary) return; moved = false; d = { id: e.pointerId, el: e.currentTarget, x: e.clientX, y: e.clientY, on: false }; });
   addEventListener('pointermove', (e) => {
     if (!d || e.pointerId !== d.id) return; const now = performance.now();
-    if (!d.on) { const dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y); if (dx < 7 && dy < 7) return; if (dy > dx) { d = null; return; } settle(); pan.set({ x: pan.p.x }); Object.assign(d, { on: true, x: e.clientX, from: pan.p.x, lx: pan.p.x, lt: now, v: 0 }); moved = true; try { d.el.setPointerCapture(e.pointerId); } catch {} }
+    if (!d.on) { const dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y); if (dx < 7 && dy < 7) return; if (dy > dx) { d = null; return; } settle(); pan.set({ x: pan.p.x }); Object.assign(d, { on: true, x: e.clientX, from: pan.p.x, lx: pan.p.x, lt: now, v: 0 }); try { d.el.setPointerCapture(e.pointerId); } catch {} }
     const X = d.from + (way() * (e.clientX - d.x)) / G.W, x = clamp(X, BEFORE, LAST) + (X - clamp(X, BEFORE, LAST)) * 0.24; pan.set({ x }); if (now > d.lt + 8) { d.v = d.v * 0.4 + (((x - d.lx) / (now - d.lt)) * 1000) * 0.6; d.lx = x; d.lt = now; }
   });
-  const up = (e) => { if (!d || e.pointerId !== d.id) return; const q = d; d = null; if (!q.on) return; const v = performance.now() - q.lt > 90 ? 0 : q.v, goal = Math.round(pan.p.x + v * 0.35); turn(clamp(goal, S.page - 1, S.page + 1), { v }); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  const up = (e) => { if (!d || e.pointerId !== d.id) return; const q = d; d = null; if (!q.on) return; moved = true; clearTimeout(hold); hold = setTimeout(() => { moved = false; }, 60); const v = performance.now() - q.lt > 90 ? 0 : q.v, goal = Math.round(pan.p.x + v * 0.35); turn(clamp(goal, S.page - 1, S.page + 1), { v }); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   on('click', (e) => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);                 // the end of a swipe is not a tap
   on('wheel', (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); clearTimeout(pause); pause = setTimeout(() => { sum = 0; held = false; }, 160); if (held) return; sum += e.deltaX; if (Math.abs(sum) > 36) { held = true; turn(S.page + side() * Math.sign(sum), { tap: true }); } }, { passive: false });
 }
 
 export function landPaint() {                                                        // everything in its place, no motion
   { const a = $('.tot', E.hc); G.clear = a.offsetTop + a.offsetHeight + 5 - G.land; }       // no label reaches the boxes above
-  settle(); if (pan) pan.render = () => {}; posed = null; last = S.page; E.land.innerHTML = landHtml(); ORDER.forEach((i) => fill(i, WAY)); $('#me').style.transformOrigin = `${pc(HOME.x - VX, VW)} ${pc(HOME.y - VY, VH)}`;
+  settle(); tally(); places(); S.page = clamp(S.page, BEFORE, LAST); if (pan) pan.render = () => {}; posed = null; last = S.page; E.land.innerHTML = landHtml(); ORDER.forEach((i) => fill(i, WAY)); $('#me').style.transformOrigin = `${pc(HOME.x - VX, VW)} ${pc(HOME.y - VY, VH)}`;
   tags = ALL.map((_, k) => { const el = label(k); return new Body({ x: 0, y: 0, w: 40, h: 26, at: 0 }, (p) => { el.style.translate = `${p.x.toFixed(2)}px ${p.y.toFixed(2)}px`; el.style.width = p.w.toFixed(2) + 'px'; el.style.height = p.h.toFixed(2) + 'px'; el.style.setProperty('--at', p.at.toFixed(1) + 'px'); const g = el.glide; if (g) { const q = g.w1 === g.w0 ? 1 : (p.w - g.w0) / (g.w1 - g.w0); g.b.style.transform = q === 1 ? '' : `translate(${(g.dx * (1 - q)).toFixed(2)}px,${(g.dy * (1 - q)).toFixed(2)}px)`; } }); });
-  const u = G.W / VW, x = (PLUS[0] - VX) * u - 17, y = (PLUS[1] - VY) * u - 9 - 34; spot.plus = { x, y, w: 34, h: 34 }; $('#plus').style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+  const u = G.W / VW, x = (PLUS[0] - VX) * u - 17, y = (PLUS[1] - VY) * u - 9 - 34; spot.plus = { x, y, w: 34, h: 34 }; if ($('#plus')) $('#plus').style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
   $$('.thing', E.land).forEach((b) => { const g = ALL[+b.dataset.g]; b.setAttribute('aria-label', g.on ? `${g[S.lang]}, ${t().reached(g.on[S.lang])}` : `${g[S.lang]}, ${share(g)}%, ${g.now.toLocaleString('en-US')} ${t().of} ${g.of.toLocaleString('en-US')}`); });
   pan = new Body({ x: S.page }, (p) => { $('#strip').style.transform = $('#names').style.transform = `translate3d(${(-side() * p.x * G.W).toFixed(2)}px,0,0)`; stroll(p.x); }); pan.fine = { x: 0.0001 }; S.pick = -1; pick(-1, true); pager();
 }
 // the day begins: the land rises, the trees of the logo grow, the goals arrive, and the person walks to where you are
 export function landEnter(down, dur) {                                               // it rises together with the sheet, so its lower edge never shows
-  S.page = 0; landPaint(); late = 0; if (reduced()) return mark('done'); mark('wait'); const up = (el, frames, o) => anim(el, frames, { fill: 'backwards', ...o }), on = (k) => $(`.thing.${k}`, E.land), sh = (k) => $('.gs' + GOALS.findIndex((g) => g.pic === k), E.land);
-  up($('#ground'), [{ transform: `translateY(${down.toFixed(1)}px)` }, { transform: 'none' }], { duration: dur, easing: EASE.drawer }); up(sh('home'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 620 });
+  S.page = 0; landPaint(); late = 0; if (reduced()) return mark('done'); mark('wait'); const up = (el, frames, o) => anim(el, frames, { fill: 'backwards', ...o }), first = of(0), sh = (k) => $('.gs' + k, E.land);
+  up($('#ground'), [{ transform: `translateY(${down.toFixed(1)}px)` }, { transform: 'none' }], { duration: dur, easing: EASE.drawer });
   $$('.tree', E.land).forEach((el, i) => { const b = new Body({ y: 0.02, x: 0.7 }, (p) => { el.style.transform = `scale(${p.x.toFixed(4)},${p.y.toFixed(4)})`; }); b.fine = { x: 0.001, y: 0.001 }; b.to({ y: 1, x: 1 }, { dur: 0.52, bounce: 0.34, delay: 330 + i * 75 }); });
   const pop = (el, from, o) => { const b = new Body({ ...from }, (p) => { el.style.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) scale(${p.s.toFixed(4)})`; el.style.opacity = clamp(p.o, 0, 1).toFixed(3); }); b.fine = { s: 0.0008, o: 0.004 }; b.to({ x: 0, y: 0, s: 1, o: 1 }, o); }, w = G.W;
-  pop(on('home').firstElementChild, { x: 0, y: 6, s: 0.55, o: 0 }, { dur: 0.5, bounce: 0.3, delay: 700 });
-  [on('car').firstElementChild, sh('car')].forEach((el) => up(el, [{ transform: `translateX(${-w * 0.24}px)` }, { transform: 'none' }], { duration: 1050, delay: 420, easing: 'cubic-bezier(.16,.84,.3,1)' }));
-  pop($('.case', on('trip')), { x: 0, y: -w * 0.07, s: 0.8, o: 0 }, { dur: 0.46, bounce: 0.34, delay: 820 }); up(sh('trip'), [{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 900 });
-  up($('.fly', on('trip')), [{ transform: `translate(${w * 0.42}px,${w * 0.15}px) rotate(-10deg) scale(.86)` }, { transform: 'none' }], { duration: 1500, delay: 620, easing: 'cubic-bezier(.16,.72,.24,1)' });
-  climb(); of(0).forEach(([, k]) => up(label(k), [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], { duration: 380, delay: [1950, 1400, 1250][k], easing: 'cubic-bezier(.3,1.5,.5,1)' })); up(E.turn, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 2350 });
+  first.forEach(([g, k], n) => {                                                    // a car drives in, a plane flies in, everything else lands in its place
+    const el = $(`.thing[data-g="${k}"]`, E.land), x = [...el.children].filter((c) => !c.classList.contains('fly')), far = ART[k].side; if (g.pic === 'car') { [x[0], sh(k)].forEach((c) => up(c, [{ transform: `translateX(${-w * 0.24}px)` }, { transform: 'none' }], { duration: 1050, delay: 420, easing: 'cubic-bezier(.16,.84,.3,1)' })); return; }
+    pop(x[0], far ? { x: 0, y: 6, s: 0.55, o: 0 } : { x: 0, y: -w * 0.07, s: 0.8, o: 0 }, far ? { dur: 0.5, bounce: 0.3, delay: 700 } : { dur: 0.46, bounce: 0.34, delay: 820 - n * 60 }); up(sh(k), [{ opacity: 0 }, { opacity: 1 }], far ? { duration: 600, delay: 620 } : { duration: 320, delay: 900 - n * 60 });
+    const fly = $('.fly', el); if (fly) up(fly, [{ transform: `translate(${w * 0.42}px,${w * 0.15}px) rotate(-10deg) scale(.86)` }, { transform: 'none' }], { duration: 1500, delay: 620, easing: 'cubic-bezier(.16,.72,.24,1)' });
+  });
+  climb(); of(0).forEach(([, k]) => up(label(k), [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], { duration: 380, delay: [1950, 1400, 1250][k] || 1250, easing: 'cubic-bezier(.3,1.5,.5,1)' })); up(E.turn, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 2350 });
 }
 export function landScroll(p) { if (p > 0.03) halt(); linger(); const g = $('#ground'), l = $('.tags', E.land); if (g) { g.style.translate = l.style.translate = `0 ${(-p * 22).toFixed(2)}px`; l.style.opacity = clamp(1 - (p - 0.12) * 3.2, 0, 1); } }
