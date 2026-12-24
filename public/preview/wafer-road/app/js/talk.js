@@ -12,9 +12,12 @@ const T = () => t().talk, wait = (ms) => new Promise((ok) => setTimeout(ok, redu
 
 // ── where everything is: the writing bar stands on the phone's keyboard, the lines above the head of the person ──
 const screen = () => { try { return (!S.embed && parent !== window ? parent : window).visualViewport; } catch { return window.visualViewport; } };
+// how far Safari has slid the page up, how much of it the keyboard still covers, and whether the keyboard is open at all
+const room = () => { const v = screen(), on = v && !S.embed && v.scale < 1.05, up = on ? Math.max(0, Math.round(v.offsetTop)) : 0, keys = on ? Math.max(0, Math.round(G.H - v.height - up)) : 0; return [up, keys, up + keys > 120]; };
 export function layTalk(now) {
-  if (!R.talk || !bar) return; const vv = screen(), keys = vv && !S.embed && vv.scale < 1.05 ? Math.max(0, Math.round(G.H - vv.height - vv.offsetTop)) : 0, tall = 150 * ZOOM * R.k, from = R.head, end = G.H - keys - bar.offsetHeight, all = end - from;
-  const lines = Math.round(Math.max(all - tall - 46 * R.k - 12, Math.min(200, all * 0.6))), y = from + lines + 12 + tall; bar.style.bottom = keys + 'px'; log.style.top = from + 'px'; log.style.bottom = G.H - from - lines + 'px'; R.el.talk.style.setProperty('--at', (104 * R.k - 14).toFixed(1) + 'px'); low();
+  if (!R.talk || !bar) return; const [up, keys, typing] = room(), tall = 150 * ZOOM * R.k, from = Math.max(R.head, up), all = G.H - keys - bar.offsetHeight - from, head = Math.min(230, all - 12 - tall * 0.52), alone = typing && head < 120;
+  // while one types, the person shows down to the shoulders; where there is no room for that, the lines have it all
+  const lines = Math.round(alone ? all : typing ? head : Math.max(all - tall - 46 * R.k - 12, Math.min(200, all * 0.6))), y = from + lines + 12 + tall; R.el.talk.classList.toggle('alone', alone); bar.style.bottom = keys + 'px'; log.style.top = from + 'px'; log.style.bottom = G.H - from - lines + 'px'; R.el.talk.style.setProperty('--at', (104 * R.k - 14).toFixed(1) + 'px'); low();
   if (now === 'open') closer(true, y); else if (now) closer(true, y, true); else stoop(y, reduced());
 }
 const slip = () => { const a = log?.scrollTop; for (const b of log?.children || []) b.classList.toggle('past', b.offsetTop + b.offsetHeight - a < 34); }, low = () => { log.scrollTop = log.scrollHeight; slip(); };
@@ -122,8 +125,9 @@ function answer(text) {                                                         
   }
   if (!D && !(q.no && !q.make && !q.of && !q.pic && text.trim().split(/\s+/).length < 4) && (q.fresh || q.of || (q.pic && q.name))) { D = {}; merge(q); return next(); } return help();
 }
+const shut = () => { if (room()[2]) field.blur(); };                               // sent: the phone's keyboard makes way, the person and the whole answer are in view
 async function tell(text, to) {                                                  // your own line, then the answer
-  text = text.trim(); if (!text || busy || !R.talk) return; field.value = ''; offer([]); bubble(esc(text), ' own'); busy = true; await wait(260); if (!R.talk) return; busy = false; if (to) steps[to](); else answer(text);
+  text = text.trim(); if (!text || busy || !R.talk) return; shut(); field.value = ''; offer([]); bubble(esc(text), ' own'); busy = true; await wait(260); if (!R.talk) return; busy = false; if (to) steps[to](); else answer(text);
 }
 
 // ── open and close ──
@@ -149,7 +153,7 @@ export function again(q) {                                                      
 export function touchTalk() {
   E.trail.addEventListener('click', (e) => {
     if (!R.talk) return; const c = e.target.closest('[data-say]'); if (c) { tell(c.dataset.say, c.dataset.to); return; } if (e.target.closest('[data-w=end]')) { e.stopPropagation(); closeTalk(); return; } if (e.target.closest('.r-me')) { wave(); return; }
-    const p = e.target.closest('.t-b.last .g-gr [data-p]'); if (p && !busy && (D || (mode === 'pic' && about))) { $$('.g-gr button', p.parentNode).forEach((x) => x.setAttribute('aria-pressed', x === p)); if (D) { D.pic = p.dataset.p; next(); } else worn(p.dataset.p); }
+    const p = e.target.closest('.t-b.last .g-gr [data-p]'); if (p && !busy && (D || (mode === 'pic' && about))) { shut(); $$('.g-gr button', p.parentNode).forEach((x) => x.setAttribute('aria-pressed', x === p)); if (D) { D.pic = p.dataset.p; next(); } else worn(p.dataset.p); }
   }, true);
   E.trail.addEventListener('submit', (e) => { e.preventDefault(); if (R.talk) tell(field.value); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && R.talk && !dock.k) closeTalk(); }); const v = screen(); ['resize', 'scroll'].forEach((k) => v?.addEventListener(k, () => layTalk()));

@@ -150,6 +150,7 @@
 .t-b.wide{width:min(306px,88%)}
 .t-b .money{font-weight:750}
 .t-log>.last::after{content:"";position:absolute;bottom:-5px;inset-inline-start:calc(var(--at) - 8px);width:16px;height:16px;border-radius:0 0 4px;background:inherit;transform:rotate(45deg);z-index:-1}
+.talk.alone .last::after{display:none}                                  /* the person is behind the keyboard: the line points at nobody */
 .t-b .w{display:inline-block}
 .t-b .g-gr{margin-top:9px}
 .t-w{display:flex;align-items:center;gap:5px;height:21px}

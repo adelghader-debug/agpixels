@@ -86,7 +86,7 @@ export const go = () => E.scroll.scrollTo({ top: 0, behavior: reduced() ? 'auto'
 let toastId = 0;
 export const hush = () => { clearTimeout(toastId); E.toast.classList.remove('on'); };
 export function toast(msg, ic = 'check') { E.toast.innerHTML = icon(ic) + `<span>${msg}</span>`; E.toast.classList.add('on'); clearTimeout(toastId); toastId = setTimeout(() => E.toast.classList.remove('on'), 2300); }
-export function ink() { const top = G.hero - E.scroll.scrollTop, under = top < G.safe * 0.6; E.lid.style.opacity = clamp((20 - top) / 16, 0, 1); const v = under || app.classList.contains('boxed') ? 'cream' : 'green'; if (v !== S.edge) { S.edge = v; post({ type: 'edge', v }); } }   // the colour at the very top, for the phone's own bar
+export function ink() { const top = G.hero - E.scroll.scrollTop, under = top < G.safe * 0.6; E.lid.style.opacity = clamp((20 - top) / 16, 0, 1); const v = app.classList.contains('boxed') ? 'back' : under ? 'cream' : 'green'; if (v !== S.edge) { S.edge = v; post({ type: 'edge', v }); } }   // the colour at the very top, for the phone's own bar
 E.app = app; E.scroll.addEventListener('scroll', () => { const p = clamp(E.scroll.scrollTop / Math.max(1, G.hero - G.safe), 0, 1); E.hc.style.opacity = 1 - p * 1.1; E.hc.style.transform = `translateY(${-p * 26}px)`; landScroll(p); ink(); }, { passive: true });
 function repaint(fn) {                                                          // theme or language: cross-fade the whole screen
   const go2 = () => { const y = E.scroll.scrollTop; fn(); const open = dock.k; anew(); dock.paint(open); E.scroll.scrollTop = y; };
