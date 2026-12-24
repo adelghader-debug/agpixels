@@ -1,20 +1,16 @@
 /* One flat green, cream paper, solid buttons. Every surface is a single colour. */
 :root,[data-theme=light],[data-theme=dark]{
-  --green:#74c947;--ink:#12301a;--text:#12301a;--muted:#59634f;--accent:#2b7110;--accent-soft:#e2f3d6;--brand:#74c947;--on-brand:#12301a;
+  --green:#75c03f;--ink:#12301a;--text:#12301a;--muted:#59634f;--accent:#2b7110;--accent-soft:#e2f3d6;--brand:#75c03f;--on-brand:#12301a;
   --glass:#fffdf6;--glass-line:rgba(92,70,20,0);--raise:#fffefa;--line:rgba(92,70,20,.10);--red-soft:#f9e7de;
   --shade:0 14px 28px -12px rgba(92,74,20,.30),0 2px 8px rgba(92,74,20,.07);--lift:0 1px 2px rgba(92,70,20,.07),0 12px 24px -18px rgba(92,70,20,.32)}
-.hero{background:var(--green);color:var(--ink)}
-.hero :focus-visible{outline-color:var(--ink)}
-.tot .k{color:#17401d}
-.big .sar{opacity:1}
+.hero{background:var(--green);color:#fff}
+.hero :focus-visible{outline-color:#fff}
 
 /* solid buttons */
-.hc .round{background:#5fb434;color:var(--ink);box-shadow:none}
 .badge{background:#c93a22;box-shadow:0 0 0 2.5px var(--green)}
 .btn-w{background:#fffdf6;color:var(--ink);box-shadow:none}
-.btn-g{background:#a8de88;color:var(--ink);box-shadow:none}
-.btn-p{background:var(--green);color:var(--ink);box-shadow:none}
-@media (hover:hover) and (pointer:fine){.btn-w:hover{background:#fff;box-shadow:none}.btn-g:hover{background:#b6e59a}.btn-p:hover{background:#80d154}}
+.btn-p{background:var(--green);color:#fff;font-weight:750;font-size:15.5px;box-shadow:none}
+@media (hover:hover) and (pointer:fine){.btn-w:hover{background:#fff;box-shadow:none}.btn-p:hover{background:#82ca4f}}
 
 /* paper sheet, cards, tiles */
 .sheet,[data-theme=light] .sheet{box-shadow:0 -4px 14px rgba(31,90,42,.10)}
@@ -24,8 +20,9 @@
 .mini::before,[data-theme=light] .mini::before{box-shadow:none}
 .mini i{background:var(--c)}
 .ic.g{background:#fbe8c2}
-.tile.main{background:var(--green);color:var(--ink);box-shadow:none}
-.tile.main :is(.i,.money,.x){color:var(--ink)}
+.tile.main{background:var(--green);color:#fff;box-shadow:none}
+.tile.main b{font-weight:700}
+.tile.main :is(.i,.money,.x){color:#fff}
 .glass{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--shade)}
 .pill{box-shadow:none}
 .toast{background:#fffdf5;color:var(--ink);box-shadow:0 14px 28px -12px rgba(58,72,20,.44)}.toast .i{color:#3f8a1c}

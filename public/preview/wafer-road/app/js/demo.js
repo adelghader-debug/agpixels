@@ -22,9 +22,9 @@ function swipe(run, ms = 430) {
 }
 
 const goal = (i) => $$('.thing', E.land)[i], scenes = {
-  // the whole Home screen in one go: up the road, one goal, the other person, on to the next goals, a goal of one's own, a swipe to the last ones, then down the page and back
+  // the whole Home screen in one go: up the road, quickly past all the goals, one goal, the other person, on to the next goals, a goal of one's own, a swipe to the last ones, then down the page and back
   async walk(run) {
-    enterHome(); await run.wait(3000); await tap(run, goal(1)); away(); await run.wait(1550);
+    enterHome(); await run.wait(1500); while (E.land.dataset.walk !== 'done') await run.wait(60); await run.wait(350); await tap(run, goal(1)); away(); await run.wait(1550);
     await tap(run, '[data-tab=me]'); await run.wait(900); await tap(run, `.box:not(.gone) .faces .${S.who === 'man' ? 'woman' : 'man'}`, { travel: 620 }); away(); await run.wait(1000); await shut(run); await run.wait(200);
     await tap(run, '#next'); away(); await run.wait(1650); await tap(run, goal(5), { dx: 0.4, dy: 0.3 }); away(); await run.wait(1500); await swipe(run); await run.wait(1700);
     const max = E.scroll.scrollHeight - G.H, g = $('.goals'), way = S.lang === 'ar' ? -1 : 1; await glide(run, Math.min(max, G.hero - G.safe - 30), 1300); await run.wait(350); g.scrollTo({ left: way * 939, behavior: 'smooth' }); await run.wait(1350); g.scrollTo({ left: 0, behavior: 'smooth' }); await run.wait(620); await glide(run, max, 1600); await run.wait(600); await glide(run, 0, 1150); await run.wait(500);

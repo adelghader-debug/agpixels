@@ -30,27 +30,26 @@
 .me[data-pose=""] .mep,.me[data-pose=go] .go,.me[data-pose=wk] .wk{opacity:1}
 
 /* labels */
-.tag{position:absolute;left:0;top:0;border-radius:13px;background:#fffdf5;color:#12301a;box-shadow:0 7px 16px -8px rgba(26,58,16,.50),0 1px 3px rgba(26,58,16,.14);pointer-events:auto;cursor:pointer;will-change:transform;transform-origin:var(--at) 100%;transition:opacity .16s;z-index:1}
+.tag{position:absolute;left:0;top:0;border-radius:15px;background:var(--dim);color:#fff;box-shadow:inset 0 0 0 1px var(--rim);pointer-events:auto;cursor:pointer;will-change:transform;transform-origin:var(--at) 100%;transition:opacity .16s,background-color .3s;z-index:1}
+.tag.two{background:rgba(30,80,14,.64)}                         /* small amounts stay readable over trees and flowers */
 .tag.sd{transform-origin:0 50%}
-.tag[data-on="1"],.tag[data-on="2"]{z-index:2;border-radius:14px}
-.tag::after{content:"";position:absolute;left:var(--at);bottom:-3.5px;width:9px;height:9px;margin-left:-4.5px;border-radius:0 0 2.5px;background:inherit;transform:rotate(45deg);z-index:-1}
-.tag.sd::after{left:-3.5px;bottom:auto;top:calc(50% - 4.5px);margin:0;border-radius:0 0 0 2.5px}
+.tag[data-on="1"],.tag[data-on="2"]{z-index:2}
 .tag.off{opacity:0;pointer-events:none}
 .clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
 .in{position:absolute;left:0;top:0;width:max-content;height:100%;display:grid;grid-auto-flow:column;align-content:center;align-items:center;justify-content:center;column-gap:8px;padding:0 10px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:650;font-variant-numeric:tabular-nums}
 [dir=rtl] .in{direction:rtl}
-.in b{display:inline-block;font-weight:750;font-size:13.5px;letter-spacing:-.01em;color:#2b7110;unicode-bidi:isolate;direction:ltr}
+.in b{display:inline-block;font-weight:750;font-size:13.5px;letter-spacing:-.01em;unicode-bidi:isolate;direction:ltr}
 .in .nm{order:-1}
 .two .in{grid-auto-flow:row;grid-template-columns:auto auto;justify-content:space-between;padding:0 11px;row-gap:1px;column-gap:10px}
-.two .in .am2{grid-column:1/-1;font-size:12px;font-weight:550;color:#4d5c45;line-height:16px}
+.two .in .am2{grid-column:1/-1;font-size:12px;font-weight:600;line-height:16px}
 .two .in .am2 .money{font-weight:650}
 .tag.add{--at:17px;width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center}
 .tag.add::before{content:"";position:absolute;inset:-6px}
-.tag.add .i{width:18px;height:18px;stroke-width:2.4;color:#2b7110}
+.tag.add .i{width:18px;height:18px;stroke-width:2.6}
 
 /* on to the next goals, and back */
 .turn{position:absolute;z-index:1;inset-inline:12px;top:var(--turn);height:36px;display:flex;justify-content:space-between;pointer-events:none}
-.pill2{position:relative;pointer-events:auto;height:36px;min-width:36px;padding-inline:15px 9px;border-radius:18px;background:#fffdf5;color:#12301a;font-weight:650;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;touch-action:pan-y;-webkit-user-select:none;user-select:none;box-shadow:0 7px 16px -8px rgba(26,58,16,.50),0 1px 3px rgba(26,58,16,.14);transition:transform .16s var(--out),opacity .2s,visibility .2s}
+.pill2{position:relative;pointer-events:auto;height:36px;min-width:36px;padding-inline:15px 9px;border-radius:18px;background:rgba(30,80,14,.56);color:#fff;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;touch-action:pan-y;-webkit-user-select:none;user-select:none;box-shadow:inset 0 0 0 1px var(--rim);transition:transform .16s var(--out),opacity .2s,visibility .2s,background-color .2s}
 .pill2::before{content:"";position:absolute;inset:-6px}
 .pill2:active{transform:scale(.96)}
 .pill2 .i{width:18px;height:18px;stroke-width:2.4}
@@ -58,16 +57,10 @@
 .tight #next{padding:0}
 .tight #next span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}      /* no room for the words: the arrow alone, the words stay for screen readers */
 
-/* a very short phone, like a small iPhone with the browser bars showing */
-.short .greet{top:calc(var(--safe) + 2px)}
-.short .tot{top:calc(var(--safe) + 50px)}
-.short .big{font-size:42px}
-.short .acts{margin-top:12px}
-.short .acts .btn{height:44px}
 #prev{padding:0}
 #prev .i{transform:scaleX(-1)}
 [dir=rtl] #prev .i{transform:none}
-@media (hover:hover) and (pointer:fine){.land{cursor:grab}.land:active{cursor:grabbing}.pill2:hover{background:#fff}}
+@media (hover:hover) and (pointer:fine){.land{cursor:grab}.land:active{cursor:grabbing}.pill2:hover{background:rgba(30,80,14,.68)}}
 
 /* goal cards: the goal itself and its own piece of road */
 .goal{grid-template-columns:1fr 92px;gap:6px;padding:18px 14px 18px 18px}

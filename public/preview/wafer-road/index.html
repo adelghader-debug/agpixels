@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f6f0df">
 <title>Wafer Home screen</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 3 32 34'%3E%3Crect x='6' y='17' width='4' height='8' rx='2' fill='%23b5e394'/%3E%3Crect x='12' y='21' width='4' height='12' rx='2' fill='%2393d66d'/%3E%3Crect x='18' y='11' width='4' height='16' rx='2' fill='%2374c947'/%3E%3Crect x='24' y='15' width='4' height='20' rx='2' fill='%23519f28'/%3E%3Cpath d='M32 5l2 3v19a2 2 0 0 1-4 0V8Z' fill='%232f7410'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 3 32 34'%3E%3Crect x='6' y='17' width='4' height='8' rx='2' fill='%23badf9f'/%3E%3Crect x='12' y='21' width='4' height='12' rx='2' fill='%2398d06f'/%3E%3Crect x='18' y='11' width='4' height='16' rx='2' fill='%2375c03f'/%3E%3Crect x='24' y='15' width='4' height='20' rx='2' fill='%23529a26'/%3E%3Cpath d='M32 5l2 3v19a2 2 0 0 1-4 0V8Z' fill='%232f7410'/%3E%3C/svg%3E">
 <link rel="preload" href="app/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Jakarta;src:url(app/fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
@@ -24,7 +24,7 @@ main{min-height:100vh;display:grid;grid-template-columns:minmax(250px,320px) aut
 .logo em{font:700 14px/1 Cairo,sans-serif;color:#2b7110}
 h1{font-size:clamp(34px,3.1vw,46px);line-height:1.12;font-weight:750;letter-spacing:-.024em;text-wrap:balance;margin-top:30px}
 p{color:var(--muted);margin-top:16px;max-width:34ch;text-wrap:pretty}
-.play{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;min-width:150px;padding:0 24px 0 20px;margin-top:28px;border-radius:17px;background:#74c947;color:#12301a;font-weight:700;transition:transform .16s var(--out),background-color .2s}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;min-width:150px;padding:0 24px 0 20px;margin-top:28px;border-radius:17px;background:#75c03f;color:#fff;font-weight:750;transition:transform .16s var(--out),background-color .2s}
 .play:active{transform:scale(.97)}
 .play svg{width:17px;height:17px;fill:currentColor}
 .play .st,.play[data-on] .pl{display:none}.play[data-on] .st{display:block}
@@ -36,23 +36,24 @@ figcaption{text-align:center;font-weight:700;font-size:16px;line-height:1.3;marg
 .dev{position:relative;padding:calc(12px*var(--k));border-radius:calc(67px*var(--k));background:#d8cdb6;box-shadow:0 calc(30px*var(--k)) calc(58px*var(--k)) calc(-14px*var(--k)) rgba(96,84,30,.42)}
 .dev::before{content:"";position:absolute;inset:calc(3.5px*var(--k));border-radius:calc(63.5px*var(--k));background:#0d0f0c}
 .dev::after{content:"";position:absolute;z-index:-1;right:calc(-3px*var(--k));top:calc(214px*var(--k));width:calc(5px*var(--k));height:calc(92px*var(--k));border-radius:0 3px 3px 0;background:#b9ad95}
-.scr{position:relative;width:calc(390px*var(--k));height:calc(844px*var(--k));border-radius:calc(55px*var(--k));overflow:hidden;isolation:isolate;background:#74c947;transform:translateZ(0)}
+.scr{position:relative;width:calc(390px*var(--k));height:calc(844px*var(--k));border-radius:calc(55px*var(--k));overflow:hidden;isolation:isolate;background:#75c03f;transform:translateZ(0)}
 .in{position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(var(--k));transform-origin:0 0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .3s}
 iframe.on{opacity:1}
-.stat{position:absolute;z-index:3;left:0;right:0;top:0;height:50px;pointer-events:none;color:var(--text)}
+.stat{position:absolute;z-index:3;left:0;right:0;top:0;height:50px;pointer-events:none;color:#fff;transition:color .25s}
+.stat.ink{color:var(--text)}
 .stat b{position:absolute;left:42px;top:15px;font-size:16.5px;line-height:22px;font-weight:700;letter-spacing:-.01em}
 .stat::before{content:"";position:absolute;left:50%;top:10px;width:116px;height:33px;margin-left:-58px;border-radius:17px;background:#0a0c09}
 .edge{display:none}
 .stat svg{position:absolute;right:32px;top:18px;width:74px;height:15px;fill:currentColor}
-@media (hover:hover) and (pointer:fine){.play:hover{background:#80d154}}
+@media (hover:hover) and (pointer:fine){.play:hover{background:#82ca4f}}
 @media (min-width:760px) and (max-width:1119px){main{grid-template-columns:auto;justify-items:center;padding-block:36px 48px}.txt{text-align:center}.logo{justify-content:center}p{max-width:none}h1{margin-top:18px}.play{margin-top:20px}}
 
 /* on a phone: the screen itself, nothing around it */
 @media (max-width:759px){
   html,body{height:100%;overflow:hidden}
   html{background:#fbf7ed}
-  .edge{display:block;position:fixed;z-index:5;inset:0 0 auto;height:11px;opacity:.12;pointer-events:none;background:#74c947;transition:background-color .25s}
+  .edge{display:block;position:fixed;z-index:5;inset:0 0 auto;height:11px;opacity:.12;pointer-events:none;background:#75c03f;transition:background-color .25s}
   .edge.low{background:#fcf8ee}
   .edge.under{inset:auto 0 0;background:#fbf7ed}
   main{position:fixed;inset:0;min-height:0;display:block;padding:0}
@@ -62,7 +63,7 @@ iframe.on{opacity:1}
   .scr{width:100%;height:100%;border-radius:0}
   .in{width:100%;height:100%;transform:none}
 }
-@media (prefers-reduced-motion:reduce){iframe,.play{transition-duration:.01ms}}
+@media (prefers-reduced-motion:reduce){iframe,.play,.stat{transition-duration:.01ms}}
 </style>
 <script>
 window.fit=function(){var r=document.documentElement,w=r.clientWidth,h=innerHeight,g=Math.max(28,Math.min(56,w*.032)),k=w>=1120?Math.min((h-88)/868,(w-2*Math.max(24,Math.min(64,w*.04))-Math.max(40,Math.min(96,w*.05))-320-g)/828):Math.min((w-48-g)/828,.86);r.style.setProperty('--k',Math.max(.5,Math.min(1,k)).toFixed(4))};fit();
@@ -71,7 +72,7 @@ window.fit=function(){var r=document.documentElement,w=r.clientWidth,h=innerHeig
 <body>
 <main>
 <section class="txt">
-<div class="logo"><svg viewBox="4 3 32 34" aria-hidden="true"><rect x="6" y="17" width="4" height="8" rx="2" fill="#b5e394"/><rect x="12" y="21" width="4" height="12" rx="2" fill="#93d66d"/><rect x="18" y="11" width="4" height="16" rx="2" fill="#74c947"/><rect x="24" y="15" width="4" height="20" rx="2" fill="#519f28"/><path d="M32 5l2 3v19a2 2 0 0 1-4 0V8Z" fill="#2f7410"/></svg><b>WAFER</b><em lang="ar">وافر</em></div>
+<div class="logo"><svg viewBox="4 3 32 34" aria-hidden="true"><rect x="6" y="17" width="4" height="8" rx="2" fill="#badf9f"/><rect x="12" y="21" width="4" height="12" rx="2" fill="#98d06f"/><rect x="18" y="11" width="4" height="16" rx="2" fill="#75c03f"/><rect x="24" y="15" width="4" height="20" rx="2" fill="#529a26"/><path d="M32 5l2 3v19a2 2 0 0 1-4 0V8Z" fill="#2f7410"/></svg><b>WAFER</b><em lang="ar">وافر</em></div>
 <h1>Your goals on one road</h1>
 <p>The gold road is what you have saved. Tap a goal to see what is left, swipe to see the next ones.</p>
 <button class="play" type="button"><svg class="pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 2.300v11.400a.9.9 0 0 0 1.400.750l8.800-5.700a.9.9 0 0 0 0-1.500l-8.800-5.700a.9.9 0 0 0-1.400.750Z"/></svg><svg class="st" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2"/></svg><span>Play both</span></button>
@@ -90,13 +91,13 @@ window.fit=function(){var r=document.documentElement,w=r.clientWidth,h=innerHeig
   const mark = () => { const v = on.size > 0; v ? play.setAttribute('data-on', '') : play.removeAttribute('data-on'); $('span', play).textContent = v ? 'Stop' : 'Play both'; };
   const say = (g, l) => { const c = $('figcaption', g); c.textContent = name[l]; c.lang = l; };
   // the phone's own bars take the colour of the screen beside them: green on top, light further down
-  const edge = (v) => { bar.content = !small.matches ? '#f6f0df' : v === 'cream' ? '#fcf8ee' : '#74c947'; $('.edge').classList.toggle('low', v === 'cream'); };
+  const edge = (v) => { bar.content = !small.matches ? '#f6f0df' : v === 'cream' ? '#fcf8ee' : '#75c03f'; $('.edge').classList.toggle('low', v === 'cream'); };
   // English and Arabic on a wide window; on a phone one full screen in the phone's own language
   const mount = () => { on.clear(); mark(); edge(); figs.forEach((g, i) => { const box = $('.in', g); box.replaceChildren(); if (small.matches && i) return; const f = document.createElement('iframe'), l = small.matches ? own : g.dataset.lang; say(g, l); f.title = l === 'ar' ? 'Home screen in Arabic' : 'Home screen in English'; f.src = `app/?${small.matches ? '' : 'embed=1&'}lang=${l}`; box.append(f, $('#stat').content.cloneNode(true)); }); };
   play.addEventListener('click', () => { const stop = on.size > 0; figs.forEach((g) => send(g, stop ? { type: 'stop' } : { type: 'play', scene: 'walk' })); });
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.data?.from !== 'wafer') return; const m = e.data, g = figs.find((x) => $('iframe', x)?.contentWindow === e.source); if (!g) return;
-    if (m.type === 'ready') $('iframe', g).classList.add('on'); if (m.type === 'lang') say(g, m.v); if (m.type === 'edge') edge(m.v);
+    if (m.type === 'ready') $('iframe', g).classList.add('on'); if (m.type === 'lang') say(g, m.v); if (m.type === 'edge') { edge(m.v); $('.stat', g)?.classList.toggle('ink', m.v === 'cream'); }
     if (m.type === 'playing') { on.add(g); mark(); } if (m.type === 'done') { on.delete(g); mark(); }
   });
   small.addEventListener('change', mount); let id = 0; addEventListener('resize', () => { cancelAnimationFrame(id); id = requestAnimationFrame(fit); }); mount();

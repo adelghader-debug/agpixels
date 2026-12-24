@@ -1,6 +1,6 @@
 // The road. One person shows how far you are. Every goal stands where the stretch that is left matches what it still needs.
 // Three goals to a stretch. With more goals the road goes on: a swipe moves the land and the person walks along to the next stretch.
-import { S, G, E, t, rtl } from './app.js';
+import { S, G, E, t, rtl, say } from './app.js';
 import { GOALS } from './copy.js';
 import { ROAD, BOX, VIEW, PAGES } from './road.js';
 import { $, $$, icon, money, clamp, Body, EASE, anim, reduced, soft } from './core.js';
@@ -17,8 +17,8 @@ export function road(s, i = 0) { const f = clamp((s - FIRST) / STEP, 0, ROAD.len
 // what stands for a goal, and where its label points; side: the label stands beside it, name: it always says what it is
 const top = (n, x = BOX[n][0] + BOX[n][2] / 2) => [x, BOX[n][1]], THINGS = {
   trip: { parts: ['case', 'plane'], sh: 'sh-trip', tag: top('plane', 326) }, car: { parts: ['car'], sh: 'sh-car', tag: top('car') }, home: { parts: ['home'], sh: 'sh-home', tag: [BOX.home[0] + BOX.home[2] - 2, 323], side: 1 },
-  gift: { parts: ['gift'], sh: 'sh-gift', tag: top('gift') }, cap: { parts: ['cap'], sh: 'sh-cap', tag: top('cap') }, flag1: { parts: ['flag1'], sh: 'sh-flag1', tag: [BOX.flag1[0] + BOX.flag1[2], BOX.flag1[1] + 15], side: 1, name: 1 },
-  flag2: { parts: ['flag2'], sh: 'sh-flag2', tag: top('flag2'), name: 1 }, flag3: { parts: ['flag3'], sh: 'sh-flag3', tag: top('flag3'), name: 1 },
+  gift: { parts: ['gift'], sh: 'sh-gift', tag: top('gift') }, cap: { parts: ['cap'], sh: 'sh-cap', tag: top('cap') }, umrah: { parts: ['umrah'], sh: 'sh-umrah', tag: [BOX.umrah[0] + BOX.umrah[2] - 1, 324], side: 1 },
+  fund: { parts: ['fund'], sh: 'sh-fund', tag: top('fund') }, camp: { parts: ['camp'], sh: 'sh-camp', tag: top('camp', BOX.camp[0] + 40) },
 };
 const PLUS = [231, 354];                                                           // the free place at the end of the last stretch
 const pages = (f, over = 0) => PAGES.map((p, i) => i).concat(over ? [-1, LAST + 1] : []).map((i) => `<div class="pg" data-p="${i}" style="left:${side() * i * 100}%">${f(i, (PAGES[i] || PAGES[1]).flip)}</div>`).join('');
@@ -41,15 +41,25 @@ const FAR = ROAD.reduce((a, p, i) => { a.push(i ? a[i - 1] + (2 * STEP) / (p[2] 
 function climb() {
   const id = ++ride, t0 = performance.now(), way = PAGES[0].way, f0 = (way - FIRST) / STEP, i = Math.floor(f0), end = FAR[i] + (FAR[i + 1] - FAR[i]) * (f0 - i); climbing = true; pose('go', 0);
   const go = (s) => { const p = road(s); stand(p.x, p.y, p.w); fill(0, s); };
-  const f = (n) => { if (id !== ride) return; const k = (n - t0) / CLIMB; if (k < 1) { const e = (k < 0.8 ? Math.max(0, k) : k - (k - 0.8) ** 2 / 0.4) / 0.9; go(stepAt(end * e)); pose('go', Math.floor(e * 4 * 8) % 8); } else { const j = Math.floor((n - t0 - CLIMB) / TURN); go(way); if (j > 3) { climbing = false; pose(''); return; } pose('go', 8 + j); } requestAnimationFrame(f); };
+  const f = (n) => { if (id !== ride) return; const k = (n - t0) / CLIMB; if (k < 1) { const e = (k < 0.8 ? Math.max(0, k) : k - (k - 0.8) ** 2 / 0.4) / 0.9; go(stepAt(end * e)); pose('go', Math.floor(e * 4 * 8) % 8); } else { const j = Math.floor((n - t0 - CLIMB) / TURN); go(way); if (j > 3) { climbing = false; pose(''); setTimeout(() => tour(id), 480); return; } pose('go', 8 + j); } requestAnimationFrame(f); };
   go(FIRST); requestAnimationFrame(f);
 }
-const settle = () => { ride++; if (!climbing) return; climbing = false; fill(0, PAGES[0].way); stand(HOME.x, HOME.y, HOME.w); pose(''); };
+const settle = () => { ride++; if (walk) mark('done'); if (!climbing) return; climbing = false; fill(0, PAGES[0].way); stand(HOME.x, HOME.y, HOME.w); pose(''); };
+// once after the opening the person hurries along the whole road and back, so you see at once that there are more goals. Any touch ends it.
+const OUT = 850, REST = 300, BACK = 1250; let walk = '', late = 0; const mark = (v) => { walk = v; E.land.dataset.walk = v; };
+function tour(id) {
+  if (walk !== 'wait' || id !== ride) return; if (S.page || S.pick >= 0 || document.hidden) return mark('done'); if (!E.all) { late = late || performance.now() + 4000; if (performance.now() > late) mark('done'); else setTimeout(() => tour(id), 120); return; }
+  mark('on'); const t0 = performance.now(), there = OUT * LAST, all = there + REST + BACK, soft = (k) => (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2);
+  const R = 0.16, V = 1 / (1 - R), run = (k) => (k < R ? (V * k * k) / (2 * R) : k > 1 - R ? 1 - (V * (1 - k) ** 2) / (2 * R) : V * (k - R / 2));          // sets off and stops softly, one even pace in between
+  const go = (k) => { const x = run(k) * LAST, n = Math.min(LAST - 1, Math.floor(x)), f = x - n; return n + 0.5 * f + 0.5 * f * f * (3 - 2 * f); };        // a little slower where a stretch stands in full view
+  const f = (n) => { if (id !== ride) return; const m = n - t0; if (m >= all) { mark('done'); pan.set({ x: 0 }); return; } pan.set({ x: m < there ? go(Math.max(0, m / there)) : m < there + REST ? LAST : LAST * (1 - soft((m - there - REST) / BACK)) }); requestAnimationFrame(f); }; requestAnimationFrame(f);
+}
+function halt() { if (walk === 'wait') mark('done'); if (walk !== 'on') return; const to = Math.round(pan.p.x); settle(); S.page = to; pager(); pan.to({ x: to }, { dur: 0.45 }); }       // the land comes to rest on the stretch that is in view
 // between two stretches the person walks from one standing place to the next, exactly as far as the land has moved
 const spotOf = (i) => { const p = road(PAGES[i].way, i); return { ...p, x: p.x + side() * i * VW }; };
 function stroll(x) {
   const n = clamp(Math.floor(x), 0, LAST - 1), f = clamp(x - n, 0, 1), a = spotOf(n), b = spotOf(n + 1), m = (k) => a[k] + (b[k] - a[k]) * f; if (Math.abs(x - last) > 0.0012) { ahead = x > last; last = x; }
-  stand(m('x') - side() * x * VW, m('y'), m('w')); const e = Math.min(f, 1 - f), right = side() > 0 === ahead, steps = Math.abs(b.x - a.x) > 400 ? 4 : 3;
+  stand(m('x') - side() * x * VW, m('y'), m('w')); const e = walk === 'on' ? Math.min(x, LAST - x) : Math.min(f, 1 - f), right = side() > 0 === ahead, steps = Math.abs(b.x - a.x) > 400 && (ahead || walk !== 'on') ? 4 : 3;
   if (e < 0.012) pose(''); else pose('wk', (right ? 0 : 9) + (e < 0.05 ? 8 : Math.floor((ahead ? f : 1 - f) * steps * 8) % 8));
 }
 
@@ -60,11 +70,11 @@ const label = (k) => $(`.tag[data-g="${k}"]`, E.land), hit = (a, b, m = 0) => a.
 // one label: 0 the percentage alone, 1 with the name, 2 with the name and the amounts
 function write(k, on, now) {
   const el = label(k), g = GOALS[k], o = THINGS[g.pic], inn = $('.in', el), was = el.dataset.on, u = G.W / VW; if (was === String(on) && !now) return; el.dataset.on = on; el.classList.toggle('two', on > 1); const b0 = now ? null : $('b', inn)?.getBoundingClientRect(); inn.innerHTML = words(g, on); inn.style.width = inn.style.height = ''; const w = inn.offsetWidth, h = on > 1 ? 48 : on ? 30 : 26; inn.style.width = w + 'px'; inn.style.height = h + 'px';
-  const ax = (o.tag[0] - VX) * u, ay = (o.tag[1] - VY) * u, x = o.side ? Math.min(ax + 7, G.W - 8 - w) : clamp(ax - w / 2, 12, G.W - 12 - w), y = Math.max(G.clear, o.side ? ay - h / 2 : ay - 9 - h), v = { x, y, w, h, at: ax - x }; spot[k] = v;
+  const ax = (o.tag[0] - VX) * u, ay = (o.tag[1] - VY) * u, x = o.side ? Math.min(ax + 7, G.W - 8 - w) : clamp(ax - w / 2, 12, G.W - 8 - w), y = Math.max(G.clear, o.side ? ay - h / 2 : ay - 9 - h), v = { x, y, w, h, at: ax - x }; spot[k] = v;
   el.glide = null; if (now) tags[k].set(v); else { const b = $('b', inn), r = b.getBoundingClientRect(); if (b0) el.glide = { b, dx: b0.left - r.left, dy: b0.top - r.top, w0: tags[k].p.w, w1: w }; tags[k].to(v, { dur: 0.38, bounce: 0.14 }); $$('.nm,.am2', inn).forEach((x) => anim(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 190, delay: 140, fill: 'backwards' })); }   // the percentage never disappears, it glides to its new place as the label grows
 }
 export function pick(i, now) {                                                       // a goal was tapped: its label opens, the way that is left shows as dots, the thing itself gives a little hop
-  if (i >= 0 && i === S.pick) i = -1; S.pick = i;
+  if (!now) halt(); if (i >= 0 && i === S.pick) i = -1; S.pick = i;
   PAGES.forEach((_, p) => {                                                          // the open label has the right of way: one that would touch it gets shorter or steps aside
     const all = of(p).map(([g, k]) => [k, THINGS[g.pic]]), open = all.some(([k]) => k === i), first = open ? i : p * PER, done = []; if (open) all.sort((a, b) => (b[0] === i) - (a[0] === i));
     for (const [k, o] of all) { write(k, open ? (k === i ? 2 : 0) : o.name || (k === first && G.W >= 350) ? 1 : 0, now); const m = open ? 5 : 3, bad = () => done.some((q) => hit(q, spot[k], m)); if (bad() && +label(k).dataset.on === 1) write(k, 0, now); label(k).classList.toggle('off', bad()); if (!bad()) done.push(spot[k]); }
@@ -78,6 +88,7 @@ function hop(i) { if (reduced()) return; const b = $(`.thing[data-g="${i}"]`, E.
 
 // ── from one stretch to the next ──
 function pager() {
+  say(S.page);
   $$('.things .pg', E.land).forEach((el) => { el.inert = +el.dataset.p !== S.page; }); const left = GOALS.length - (S.page + 1) * PER, n = $('#next'), b = $('#prev'), had = document.activeElement;
   if (left > 0) n.innerHTML = `<span>${t().rest(left)}</span>${icon('chevron-right', 'flip')}`; b.innerHTML = icon('chevron-right', 'flip'); b.setAttribute('aria-label', t().nav.back); [[n, left > 0], [b, S.page > 0]].forEach(([el, on]) => { el.classList.toggle('off', !on); el.disabled = !on; }); if (had === n && n.disabled) b.focus({ preventScroll: true }); if (had === b && b.disabled) n.focus({ preventScroll: true });
 }
@@ -86,6 +97,7 @@ export function turn(to, { v = 0, tap = false } = {}) {
   return reduced() ? soft(go) : go();
 }
 export function landTouch() {
+  addEventListener('pointerdown', halt, true); addEventListener('keydown', halt, true);
   let d = null, moved = false, sum = 0, rest = 0, held = false; const way = () => -side(), on = (type, f, o) => [E.land, E.turn].forEach((el) => el.addEventListener(type, f, o));   // a finger to the left moves on, in Arabic to the right; it may also start on a button
   on('pointerdown', (e) => { if (e.button || !e.isPrimary) return; moved = false; d = { id: e.pointerId, el: e.currentTarget, x: e.clientX, y: e.clientY, on: false }; });
   addEventListener('pointermove', (e) => {
@@ -99,16 +111,16 @@ export function landTouch() {
 }
 
 export function landPaint() {                                                        // everything in its place, no motion
-  { const a = $('.acts', E.hc); G.clear = a.offsetParent.offsetTop + a.offsetTop + a.offsetHeight + 5 - G.land; }       // no label reaches the buttons above
+  { const a = $('.tot', E.hc); G.clear = a.offsetTop + a.offsetHeight + 5 - G.land; }       // no label reaches the boxes above
   settle(); if (pan) pan.render = () => {}; posed = null; last = S.page; E.land.innerHTML = landHtml(); PAGES.forEach((p, i) => fill(i, p.way)); $('#me').style.transformOrigin = `${pc(HOME.x - VX, VW)} ${pc(HOME.y - VY, VH)}`;
   tags = GOALS.map((_, k) => { const el = label(k); return new Body({ x: 0, y: 0, w: 40, h: 26, at: 0 }, (p) => { el.style.translate = `${p.x.toFixed(2)}px ${p.y.toFixed(2)}px`; el.style.width = p.w.toFixed(2) + 'px'; el.style.height = p.h.toFixed(2) + 'px'; el.style.setProperty('--at', p.at.toFixed(1) + 'px'); const g = el.glide; if (g) { const q = g.w1 === g.w0 ? 1 : (p.w - g.w0) / (g.w1 - g.w0); g.b.style.transform = q === 1 ? '' : `translate(${(g.dx * (1 - q)).toFixed(2)}px,${(g.dy * (1 - q)).toFixed(2)}px)`; } }); });
   const u = G.W / VW, x = (PLUS[0] - VX) * u - 17, y = (PLUS[1] - VY) * u - 9 - 34; spot.plus = { x, y, w: 34, h: 34 }; $('#plus').style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
   $$('.thing', E.land).forEach((b) => { const g = GOALS[+b.dataset.g]; b.setAttribute('aria-label', `${g[S.lang]}, ${share(g)}%, ${g.now.toLocaleString('en-US')} ${t().of} ${g.of.toLocaleString('en-US')}`); });
-  pan = new Body({ x: S.page }, (p) => { $('#strip').style.transform = $('#names').style.transform = `translate3d(${(-side() * p.x * G.W).toFixed(2)}px,0,0)`; stroll(p.x); }); pan.fine = { x: 0.0005 }; S.pick = -1; pick(-1, true); pager();
+  pan = new Body({ x: S.page }, (p) => { $('#strip').style.transform = $('#names').style.transform = `translate3d(${(-side() * p.x * G.W).toFixed(2)}px,0,0)`; stroll(p.x); }); pan.fine = { x: 0.0001 }; S.pick = -1; pick(-1, true); pager();
 }
 // the day begins: the land rises, the trees of the logo grow, the goals arrive, and the person walks to where you are
 export function landEnter(down, dur) {                                               // it rises together with the sheet, so its lower edge never shows
-  S.page = 0; landPaint(); if (reduced()) return; const up = (el, frames, o) => anim(el, frames, { fill: 'backwards', ...o }), on = (k) => $(`.thing.${k}`, E.land), sh = (k) => $('.gs' + GOALS.findIndex((g) => g.pic === k), E.land);
+  S.page = 0; landPaint(); late = 0; if (reduced()) return mark('done'); mark('wait'); const up = (el, frames, o) => anim(el, frames, { fill: 'backwards', ...o }), on = (k) => $(`.thing.${k}`, E.land), sh = (k) => $('.gs' + GOALS.findIndex((g) => g.pic === k), E.land);
   up($('#ground'), [{ transform: `translateY(${down.toFixed(1)}px)` }, { transform: 'none' }], { duration: dur, easing: EASE.drawer }); up(sh('home'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 620 });
   $$('.tree', E.land).forEach((el, i) => { const b = new Body({ y: 0.02, x: 0.7 }, (p) => { el.style.transform = `scale(${p.x.toFixed(4)},${p.y.toFixed(4)})`; }); b.fine = { x: 0.001, y: 0.001 }; b.to({ y: 1, x: 1 }, { dur: 0.52, bounce: 0.34, delay: 330 + i * 75 }); });
   const pop = (el, from, o) => { const b = new Body({ ...from }, (p) => { el.style.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) scale(${p.s.toFixed(4)})`; el.style.opacity = clamp(p.o, 0, 1).toFixed(3); }); b.fine = { s: 0.0008, o: 0.004 }; b.to({ x: 0, y: 0, s: 1, o: 1 }, o); }, w = G.W;
@@ -118,4 +130,4 @@ export function landEnter(down, dur) {                                          
   up($('.fly', on('trip')), [{ transform: `translate(${w * 0.42}px,${w * 0.15}px) rotate(-10deg) scale(.86)` }, { transform: 'none' }], { duration: 1500, delay: 620, easing: 'cubic-bezier(.16,.72,.24,1)' });
   climb(); of(0).forEach(([, k]) => up(label(k), [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], { duration: 380, delay: [1950, 1400, 1250][k], easing: 'cubic-bezier(.3,1.5,.5,1)' })); up(E.turn, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 2350 });
 }
-export function landScroll(p) { const g = $('#ground'), l = $('.tags', E.land); if (g) { g.style.translate = l.style.translate = `0 ${(-p * 22).toFixed(2)}px`; l.style.opacity = clamp(1 - (p - 0.12) * 3.2, 0, 1); } }
+export function landScroll(p) { if (p > 0.03) halt(); const g = $('#ground'), l = $('.tags', E.land); if (g) { g.style.translate = l.style.translate = `0 ${(-p * 22).toFixed(2)}px`; l.style.opacity = clamp(1 - (p - 0.12) * 3.2, 0, 1); } }
