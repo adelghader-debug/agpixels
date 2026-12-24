@@ -1,6 +1,6 @@
 // The tab bar. Tapping a tab grows the bar itself into a box with everything that belongs to that tab.
-import { S, G, E, t, rtl, act, go, wallet, toast, setTheme, setLang, pic, ink } from './app.js';
-import { GOALS } from './copy.js';
+import { S, G, E, t, rtl, act, go, wallet, toast, setLang, setWho, me, ink } from './app.js';
+import { GOALS, SAVED } from './copy.js';
 import { $, $$, icon, money, Body, EASE, anim, arrive, reduced, soft } from './core.js';
 const TABS = [['dash', 'layout-dashboard'], ['tx', 'arrow-left-right'], ['sav', 'wallet'], ['me', 'circle-user-round']];
 
@@ -23,14 +23,15 @@ export class Dock {
     const flat = (name, set) => `<div class="tile flat"><b>${name}</b><span class="sw">${set}</span></div>`, opt = (v, on, face, label = '') => `<button data-set="${v}" class="${on ? 'on' : ''}" aria-pressed="${on}" ${label}>${face}</button>`;
     const box = (top, two, ...rows) => `<div class="tiles">${top}${two}<div class="rows">${rows.join('')}</div></div>`;
     if (k === 'dash') return box(main('layout-dashboard', n.dash, 'home'),
-      obj(n.ach, 'soon', `<span class="rg"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5"/><circle cx="20" cy="20" r="16.5" pathLength="100" stroke-dasharray="85.7 100"/></svg>${icon('flame')}</span>`, t().streak) + obj(n.ref, 'soon', '<span class="tk" dir="ltr">SARA-7Q4</span>'),
+      obj(n.ach, 'soon', `<span class="rg"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5"/><circle cx="20" cy="20" r="16.5" pathLength="100" stroke-dasharray="85.7 100"/></svg>${icon('flame')}</span>`, t().streak) + obj(n.ref, 'soon', `<span class="tk" dir="ltr">${me().code}</span>`),
       row('bell', n.bell, 'soon', '<span class="dot">2</span>'));
     if (k === 'tx') return box(main('arrow-left-right', n.tx, 'soon'), obj(n.st, 'soon', '<span class="pp"></span>') + obj(n.inv, 'soon', '<span class="pp rc"></span>'), row('shopping-bag', n.buy, 'soon'), row('building-2', n.bank, 'soon'));
-    if (k === 'sav') return box(main('wallet', n.sav, 'soon', money(6960)),
-      obj(n.goals, 'soon', GOALS.map((g) => `<span class="gp ${g.pic}"><img src="img/land/isle-${g.pic}.webp" alt=""></span>`).join('')) + obj(n.cards, 'cards', f ? `<span class="cd ${f.look}"><img src="${pic('card-' + f.look)}" alt="" decoding="sync"><span class="pan" dir="ltr"><i></i>${f.l4}</span></span>` : ''),
+    if (k === 'sav') return box(main('wallet', n.sav, 'soon', money(SAVED)),
+      obj(n.goals, 'soon', GOALS.slice(0, 3).map((g) => `<span class="gp ${g.pic}"><img src="img/land/isle-${g.pic}.webp" alt=""></span>`).join('')) + obj(n.cards, 'cards', f ? `<span class="cd ${f.look}"><span class="pan" dir="ltr"><i></i>${f.l4}</span></span>` : ''),
       row('zap', n.set, 'soon'), row('circle-arrow-up', n.withdraw, 'soon'));
-    return box(main('circle-user-round', n.me, 'soon', `<span class="x">${t().name}</span>`),
+    return box(main('circle-user-round', n.me, 'soon', `<span class="x">${me()[S.lang]}</span>`),
       flat(n.look, opt('dark', S.theme === 'dark', icon('moon'), `aria-label="${n.dark}"`) + opt('light', S.theme === 'light', icon('sun'), `aria-label="${n.light}"`)) + flat(n.lang, opt('ar', S.lang === 'ar', 'العربية', 'lang="ar"') + opt('en', S.lang === 'en', 'English', 'lang="en"')),
+      `<div class="rw who">${icon('users-round')}<b>${t().gender}</b><span class="faces">${['woman', 'man'].map((w) => `<button data-who="${w}" class="${w}${S.who === w ? ' on' : ''}" aria-pressed="${S.who === w}" aria-label="${t()[w]}"></button>`).join('')}</span></div>`,
       row('headphones', n.contact, 'soon'), row('log-out', n.out, 'out', '', 'out'));
   }
   paint(open) {
@@ -44,7 +45,7 @@ export class Dock {
   hide() { this.shown = false; this.k = null; E.dock.style.visibility = 'hidden'; document.getElementById('app').classList.remove('boxed'); this.back(false); this.paint(); $$('.box', this.glass).forEach((b) => b.remove()); this.h.set({ h: 70, y: 0 }); }
   insert(k, html) {
     const b = document.createElement('div'); b.className = 'box'; b.dataset.k = k; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', t().nav[k] || ''); b.innerHTML = html ?? this.body(k); this.glass.append(b); this.boxH = b.offsetHeight;
-    $$('[data-set]', b).forEach((x) => x.addEventListener('click', () => { const v = x.dataset.set; if (v === 'dark') this.leave('soon'); else if (v !== 'light') setLang(v); })); return b;
+    $$('[data-set]', b).forEach((x) => x.addEventListener('click', () => { const v = x.dataset.set; if (v === 'dark') this.leave('soon'); else if (v !== 'light') setLang(v); })); $$('[data-who]', b).forEach((x) => x.addEventListener('click', () => setWho(x.dataset.who))); return b;
   }
   back(off) { ink(); ['stage', 'side'].forEach((id) => { const e = document.getElementById(id); if (e) e.inert = off; }); }   // while a box is open the keyboard stays with it
   // the page behind the box: its top edge stays just under the clock, its foot stays behind the tab bar, and its sheet never shows as a thin strip above the box

@@ -1,10 +1,14 @@
-/* The road in the morning. The picture is 393 x 365 and starts under the buttons; --k is the width of this phone against 393. */
-.land{position:absolute;left:0;top:var(--land);width:100%;aspect-ratio:393/365;pointer-events:none}
+/* The road. The picture is 393 x 365 and starts under the buttons; --k is the width of this phone against 393. */
+.land{position:absolute;left:0;top:var(--land);width:100%;aspect-ratio:393/365;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .land img{position:absolute;display:block;-webkit-user-drag:none;user-select:none}
-.ground,.tags{position:absolute;inset:0;will-change:transform}
-.far{will-change:transform,opacity}
+.ground,.tags,.me{position:absolute;inset:0;will-change:transform}
+.tags{pointer-events:none}
+.strip,.strip>div{position:absolute;inset:0}
+.strip{will-change:transform}
+.strip .pg{position:absolute;top:0;width:100%;height:100%}
+.strip>div{pointer-events:none}
 .tree,.thing img,.mep{transform-origin:50% 100%;will-change:transform}
-.gs,.mes{will-change:transform,opacity}
+.gs{will-change:transform,opacity}
 .thing{position:absolute;padding:0;border:0;background:none;pointer-events:auto;border-radius:16px;-webkit-tap-highlight-color:transparent}
 .thing::before{content:"";position:absolute;inset:-7px;border-radius:inherit}
 .thing:focus-visible{outline:2px solid #12301a;outline-offset:6px;border-radius:14px;box-shadow:0 0 0 6px rgba(255,253,245,.55)}
@@ -12,40 +16,66 @@
 .fly{position:absolute;inset:0;will-change:transform}
 .plane{transform-origin:50% 60%!important;animation:hover 3.1s ease-in-out infinite alternate}
 @keyframes hover{from{translate:0 -3.5%;rotate:-.8deg}to{translate:0 3.5%;rotate:.7deg}}
-.me{position:absolute;inset:0;will-change:transform}
 .dots{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .dots g{opacity:0;transition:opacity .16s}
 .dots ellipse{fill:#f5a21d;stroke:#fff6dc;stroke-width:.9;transform-box:fill-box;transform-origin:50% 50%}
 
+/* the person: one picture standing, two strips of steps (up the road, and from one stretch to the next) */
+.me{pointer-events:none}
+.fig{position:absolute;overflow:hidden}
+.fig img{left:0;top:0;height:100%;margin:0;max-width:none;will-change:transform}
+.fig .go{width:1200%}
+.fig .wk{width:1800%}
+.me .mep,.me .go,.me .wk{opacity:0}
+.me[data-pose=""] .mep,.me[data-pose=go] .go,.me[data-pose=wk] .wk{opacity:1}
+
 /* labels */
-.tag{position:absolute;left:0;top:0;border-radius:13px;background:#fffdf5;color:#17301c;box-shadow:0 8px 18px -8px rgba(26,58,16,.55),0 1px 3px rgba(26,58,16,.14);pointer-events:auto;cursor:pointer;will-change:transform;transform-origin:var(--at) 100%;z-index:1}
-.tag[data-g="2"]{transform-origin:0 50%}
+.tag{position:absolute;left:0;top:0;border-radius:13px;background:#fffdf5;color:#12301a;box-shadow:0 7px 16px -8px rgba(26,58,16,.50),0 1px 3px rgba(26,58,16,.14);pointer-events:auto;cursor:pointer;will-change:transform;transform-origin:var(--at) 100%;transition:opacity .16s;z-index:1}
+.tag.sd{transform-origin:0 50%}
 .tag[data-on="1"],.tag[data-on="2"]{z-index:2;border-radius:14px}
 .tag::after{content:"";position:absolute;left:var(--at);bottom:-3.5px;width:9px;height:9px;margin-left:-4.5px;border-radius:0 0 2.5px;background:inherit;transform:rotate(45deg);z-index:-1}
-.tag[data-g="2"]::after{left:-3.5px;bottom:auto;top:calc(50% - 4.5px);margin:0;border-radius:0 0 0 2.5px}
-.clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
-.in{position:absolute;left:0;top:0;width:max-content;display:grid;grid-auto-flow:column;align-content:center;justify-content:center;column-gap:8px;padding:0 10px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:650;font-variant-numeric:tabular-nums}
-[dir=rtl] .in{direction:rtl}
-.in b{display:inline-block;font-weight:750;font-size:13.5px;letter-spacing:-.01em;color:#1f6a2c;unicode-bidi:isolate;direction:ltr}
-.in .nm{order:-1}
-.tag{transition:opacity .16s}
+.tag.sd::after{left:-3.5px;bottom:auto;top:calc(50% - 4.5px);margin:0;border-radius:0 0 0 2.5px}
 .tag.off{opacity:0;pointer-events:none}
+.clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.in{position:absolute;left:0;top:0;width:max-content;height:100%;display:grid;grid-auto-flow:column;align-content:center;align-items:center;justify-content:center;column-gap:8px;padding:0 10px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:650;font-variant-numeric:tabular-nums}
+[dir=rtl] .in{direction:rtl}
+.in b{display:inline-block;font-weight:750;font-size:13.5px;letter-spacing:-.01em;color:#2b7110;unicode-bidi:isolate;direction:ltr}
+.in .nm{order:-1}
 .two .in{grid-auto-flow:row;grid-template-columns:auto auto;justify-content:space-between;padding:0 11px;row-gap:1px;column-gap:10px}
 .two .in .am2{grid-column:1/-1;font-size:12px;font-weight:550;color:#4d5c45;line-height:16px}
 .two .in .am2 .money{font-weight:650}
+.tag.add{--at:17px;width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center}
+.tag.add::before{content:"";position:absolute;inset:-6px}
+.tag.add .i{width:18px;height:18px;stroke-width:2.4;color:#2b7110}
 
-/* the sky over it: green at the top as before, a warm morning at the hill */
-[data-look=matte] .field{--hz:calc(var(--land) + 68px*var(--k));background:linear-gradient(180deg,#34792f 0,#367c32 calc(var(--safe) + 40px),#3a8035 calc(var(--safe) + 92px),#458c3c calc(var(--safe) + 136px),#5ca24c calc(var(--safe) + 176px),#86c067 calc(var(--safe) + 214px),#bfdc92 calc(var(--hz) - 44px),#eef0c0 calc(var(--hz) - 14px),#fbf0cb var(--hz))}
-[data-look=matte] .sun{height:calc(var(--hero) + 60px);background:radial-gradient(210px 118px at 59% calc(var(--hz) - 4px),rgba(255,243,206,1) 0,rgba(255,240,196,.92) 26%,rgba(254,238,190,.52) 56%,rgba(250,236,186,0) 100%)}
+/* on to the next goals, and back */
+.turn{position:absolute;z-index:1;inset-inline:12px;top:var(--turn);height:36px;display:flex;justify-content:space-between;pointer-events:none}
+.pill2{position:relative;pointer-events:auto;height:36px;min-width:36px;padding-inline:15px 9px;border-radius:18px;background:#fffdf5;color:#12301a;font-weight:650;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;touch-action:pan-y;-webkit-user-select:none;user-select:none;box-shadow:0 7px 16px -8px rgba(26,58,16,.50),0 1px 3px rgba(26,58,16,.14);transition:transform .16s var(--out),opacity .2s,visibility .2s}
+.pill2::before{content:"";position:absolute;inset:-6px}
+.pill2:active{transform:scale(.96)}
+.pill2 .i{width:18px;height:18px;stroke-width:2.4}
+.pill2.off{opacity:0;visibility:hidden}
+.tight #next{padding:0}
+.tight #next span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}      /* no room for the words: the arrow alone, the words stay for screen readers */
+
+/* a very short phone, like a small iPhone with the browser bars showing */
+.short .greet{top:calc(var(--safe) + 2px)}
+.short .tot{top:calc(var(--safe) + 50px)}
+.short .big{font-size:42px}
+.short .acts{margin-top:12px}
+.short .acts .btn{height:44px}
+#prev{padding:0}
+#prev .i{transform:scaleX(-1)}
+[dir=rtl] #prev .i{transform:none}
+@media (hover:hover) and (pointer:fine){.land{cursor:grab}.land:active{cursor:grabbing}.pill2:hover{background:#fff}}
 
 /* goal cards: the goal itself and its own piece of road */
 .goal{grid-template-columns:1fr 92px;gap:6px;padding:18px 14px 18px 18px}
 [dir=rtl] .goal{padding:18px 18px 18px 14px}
 .goal .isle{position:relative;align-self:start;justify-self:center;width:92px;height:106px;margin-top:-4px}
 .goal .isle img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-.goal .isle::before{content:"";position:absolute;left:14%;right:10%;bottom:-5px;height:15px;border-radius:50%;background:radial-gradient(closest-side,rgba(64,72,16,.42),rgba(64,72,16,0))}
-.goal .way{position:absolute;inset-inline:18px;bottom:47px;height:8px;border-radius:6px;background:#eadcb4;overflow:hidden}
-.goal .way i{position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--p)*100%);border-radius:6px;background:linear-gradient(90deg,#f7bd46,#f0a42a)}
+.goal .way{position:absolute;inset-inline:18px;bottom:47px;height:8px;border-radius:6px;background:#eee3c6;overflow:hidden}
+.goal .way i{position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--p)*100%);border-radius:6px;background:#f5ae2e}
 .goal .pc{margin-top:9px}
 .goal .am{margin-top:3px;white-space:nowrap}
 .goal .link{bottom:1px}
