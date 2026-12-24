@@ -17,8 +17,6 @@
 .sheet::before{display:none}
 :is(.goal:not(.new),.list,.tile:not(.main),.rows),[data-theme=light] :is(.goal:not(.new),.list,.tile:not(.main),.rows){box-shadow:var(--lift)}
 .q b{box-shadow:none}
-.mini::before,[data-theme=light] .mini::before{box-shadow:none}
-.mini i{background:var(--c)}
 .ic.g{background:#fbe8c2}
 .tile.main{background:var(--green);color:#fff;box-shadow:none}
 .tile.main b{font-weight:700}

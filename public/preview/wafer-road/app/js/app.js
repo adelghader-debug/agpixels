@@ -7,7 +7,7 @@ import { landEnter, landPaint, landScroll, landTouch, pick, share, turn } from '
 const q = new URLSearchParams(location.search), root = document.documentElement, app = $('#app');
 export const S = {
   theme: 'light', lang: q.get('lang') === 'ar' ? 'ar' : 'en', embed: q.get('embed') === '1',
-  screen: 'home', pick: -1, page: 0,                                             // this sample is the Home screen only
+  screen: 'home', pick: -1, page: 0,                                             // this sample is the Home screen only; page: the stretch of the road, 0 where you are, -1 what is completed
 };
 S.who = q.get('who') in WHO ? q.get('who') : S.lang === 'ar' ? 'man' : 'woman';          // on the road walks a man for a man and a woman for a woman; one of each is shown
 export const me = () => WHO[S.who];
@@ -28,7 +28,7 @@ export function measure() {
 }
 
 // ── what each screen says ──
-const says = (i) => `<h1>${t().says[i][0]}</h1><p>${t().says[i][1]}</p>`;
+const says = (i) => { const [h, p] = i < 0 ? t().behind : t().says[i % t().says.length]; return `<h1>${h}</h1><p>${p}</p>`; };
 let saying = 0;
 export function say(i) {                                                         // every stretch of the road has its own encouraging line
   const el = $('#says'), id = ++saying; if (!el || el.dataset.i === String(i)) return; const first = !el.dataset.i; el.dataset.i = i; if (first || reduced()) { el.innerHTML = says(i); return; }
@@ -42,7 +42,7 @@ export const coll = () => `<section class="coll"><div class="row"><h2>${t().coll
 export const goal = (g) => `<article class="goal"><div><h3>${g[S.lang]}</h3><div class="k2">${t().pgoal}</div><div class="k2 free">${icon('lock-open')}${t().open}</div><div class="pc"><bdi dir="ltr">${share(g)}<small>%</small></bdi></div><div class="am"><b>${money(g.now, 0)}</b> ${t().of} ${money(g.of, 0)}</div></div><span class="isle ${g.pic}"><img src="img/land/isle-${g.pic}.webp" alt="" draggable="false" loading="lazy"></span><div class="way"><i style="--p:${g.now / g.of}"></i></div><button class="link" data-act="soon">${icon('plus')}${t().addFrom}</button></article>`;
 export const goals = () => `<div class="head"><h2>${t().goals}</h2><button class="link" data-act="soon">${t().allGoals}</button></div><div class="goals">${GOALS.map(goal).join('')}<button class="goal new tap" data-act="soon"><span class="plus">${icon('plus')}</span><h3>${t().create}</h3><span class="k2">${t().createSub}</span></button></div>`;
 export const more = () => `<div class="list"><button class="li" data-act="soon"><span class="ic">${icon('sparkles')}</span><span><span class="t">${t().potential}</span><br><span class="s">${t().opp}</span></span><span class="e">${money(6)}${icon('chevron-right', 'flip')}</span></button><button class="li" data-act="soon"><span class="ic g">${icon('flame')}</span><span><span class="t">${t().streak}</span><br><span class="s">${t().streakSub}</span></span><span class="e sm">${t().best}</span></button><button class="li" data-act="soon"><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${Math.round((SAVED / NEXT) * 100)} 100"/></svg><span><span class="t">${t().next}</span><br><span class="s">${money(NEXT, 0)}</span></span><span class="e">${Math.round((SAVED / NEXT) * 100)}%</span></button><div class="li"><span class="ic">${icon('gift')}</span><span><span class="t">${t().refer.replace('{m}', money(50))}</span><br><span class="s">${t().earned.replace('{m}', money(25))}</span></span><button class="code tap" data-act="copy" aria-label="${t().copy} ${me().code}"><span>${me().code}</span>${icon('copy')}</button></div></div>`;
-export const recent = () => `<div class="head"><h2>${t().recent}</h2><button class="link" data-act="soon">${t().viewAll}</button></div><div class="list tx">${TX.map((x, i) => `<button class="li" data-act="soon"><span class="mini"><i class="b${5 - i}" style="--p:${x.s / 9};--c:${SEG[4 - i]}"></i></span><span><span class="t">${x[S.lang]}</span><br><span class="s">${day(x.d, S.lang)}</span></span><span class="e"><div>${money(x.amt)}</div><div>${t().saving} ${fmt(x.s)}</div></span></button>`).join('')}</div>`;
+export const recent = () => `<div class="head"><h2>${t().recent}</h2><button class="link" data-act="soon">${t().viewAll}</button></div><div class="list tx">${TX.map((x) => `<button class="li" data-act="soon"><span class="ic">${icon(x.ic)}</span><span><span class="t">${x[S.lang]}</span><br><span class="s">${day(x.d, S.lang)}</span></span><span class="e"><div>${money(x.amt)}</div><div>${t().saving} ${fmt(x.s)}</div></span></button>`).join('')}</div>`;
 function paint() {                                                              // fill the screen, no motion
   root.lang = S.lang; root.dir = t().dir; root.dataset.theme = S.theme; root.dataset.embed = S.embed ? 1 : 0; app.dataset.screen = S.screen; app.classList.toggle('low', app.clientHeight < 740); app.classList.toggle('lean', app.clientHeight < 690); app.classList.toggle('short', app.clientHeight < 600); E.hc.innerHTML = hcHome(); measure();
   E.sc.innerHTML = coll() + goals() + more() + recent(); landPaint(); E.scroll.scrollTop = 0; ink(); post({ type: 'screen', v: S.screen });
@@ -90,5 +90,5 @@ const kept = [], load = (...n) => Promise.all(n.map((x) => { const i = Object.as
 await Promise.all([load('land', 'gold', 'home', 'car', 'case', 'plane', 'sh-home', 'sh-car', 'sh-trip', S.who, S.who + '-go', 'sh-' + S.who, 'tree1', 'tree2', 'tree3', 'tree4', 'tree5'), document.fonts.load('700 20px Jakarta'), document.fonts.load('700 20px Cairo', 'وافر')]);
 enterHome(); app.classList.add('up'); post({ type: 'ready' }); if (q.get('play')) play(q.get('play'));
 // the next stretches and the other person, once the first screen stands
-const other = S.who === 'man' ? 'woman' : 'man'; await load(S.who + '-side', 'landb', 'goldb', 'gift', 'cap', 'umrah', 'fund', 'camp', 'sh-gift', 'sh-cap', 'sh-umrah', 'sh-fund', 'sh-camp'); E.all = true; $$('[data-src]', E.land).forEach((x) => { x.src = x.dataset.src; x.removeAttribute('data-src'); }); post({ type: 'all' });
+const other = S.who === 'man' ? 'woman' : 'man'; await load(S.who + '-side', 'landb', 'goldb', 'gift', 'cap', 'umrah', 'fund', 'camp', 'bike', 'sofa', 'sh-gift', 'sh-cap', 'sh-umrah', 'sh-fund', 'sh-camp', 'sh-bike', 'sh-sofa'); E.all = true; $$('[data-src]', E.land).forEach((x) => { x.src = x.dataset.src; x.removeAttribute('data-src'); }); post({ type: 'all' });
 load(other, other + '-go', other + '-side', 'sh-' + other);
