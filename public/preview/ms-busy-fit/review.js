@@ -1,9 +1,8 @@
 // Before and after, side by side. Before is a recording of the app; After is the working sample in a frame.
-import { $, $$, calm } from './app/stage.js';
-import { range, lift, ride, span, SOFT } from './app/curve.js';
+import { $, $$, calm, Bar } from './app/stage.js';
 
 const small = matchMedia('(max-width: 719px)'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), wait(ms)]);
-const LEN = { today: 19.2, workout: 21.7, nutrition: 17.5, progress: 15.5, calendar: 12.5, habits: 10.4, community: 13.2 };   // how long each sample plays, in seconds
+const LEN = { today: 19.3, workout: 21, nutrition: 17.5, progress: 15.5, calendar: 12.6, community: 13.3 };   // how long each sample plays, in seconds
 const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
 // Clips are fetched whole and played from memory: Safari will not stream a file the server sends in one piece.
@@ -57,41 +56,29 @@ class Sample {
   away() { if (this.state === 'playing') { this.halt(); this.seen = false; this.mark('idle'); } }
 }
 
-// The first screen. The page is the same room as the phone: the line inside the phone runs on to both sides,
-// with the weeks before on the left and the weeks to come on the right.
-const WEEKS = { '-4': [35, 25, 0, 45, 30, 30, 0], '-3': [40, 0, 30, 45, 40, 20, 0], '-2': [45, 30, 0, 50, 30, 35, 0], '-1': [40, 25, 0, 45, 45, 30, 0], 1: [45, 30, 0, 50, 40, 30, 0], 2: [50, 25, 0, 50, 45, 30, 0], 3: [45, 30, 0, 40, 50, 35, 0] }, NOW = [45, 30, 0, 50, 40, 30, 0];
-const share = (i) => (WEEKS[Math.floor(i / 7)] || NOW)[((i % 7) + 7) % 7] / 50, TODAY = 195, WIDTH = 390, STEP = 5;
+// The first screen. The page is the same room as the phone: the floor meets the wall at the same height,
+// and the bar inside the phone runs on across the page,
+// with the weeks before it on the left and the weeks after it on the right.
 class Top {
   constructor(el) {
-    this.el = el; this.stage = $('.work', el); this.ground = $('.ground', el); ['g', '.gr', '.dm', '.lt', '.to', 'circle'].forEach((c) => { this[c.replace('.', '')] = $(`.run ${c}`, el); });
-    this.room = { base: 488, up: 130 }; this.l = this.r = [0, 0]; this.t0 = calm.matches ? -1e9 : null; this.phones = [new Phone(this.stage, $('.go .btn', el), (m) => this.hear(m))]; this.fit();
+    this.el = el; this.stage = $('.work', el); this.at = $('.at', el); this.ground = $('.ground', el); this.m = { y: 430, s: 1, edge: 512 }; this.bar = new Bar(this.at); this.bar.rod.style.transform = 'none'; this.phones = [new Phone(this.stage, $('.go .btn', el), (m) => this.hear(m))]; this.seen = false;
+    const size = [150, 112, 48, 164, 132, 112, 48], list = []; for (let i = -40; i < 32; i++) { if (i > -2 && i < 8) continue; const d = ((i % 7) + 7) % 7; list.push({ key: `p${i}`, img: `d${size[d]}-${i < 0 ? 'lit' : 'dim'}`, x: 45 + 50 * i, i }); }
+    this.list = list; this.fit();
   }
-  // where the phone stands on this page, and which days fit beside it
+  // which plates fit on this page, and where the bar goes
   fit() {
-    const s = $('.scr', this.el).getBoundingClientRect(), h = this.el.getBoundingClientRect(), k = s.width / WIDTH, a = Math.floor((h.left - s.left) / k) - 20, b = Math.ceil((h.right - s.left) / k) + 20;
-    this.g.setAttribute('transform', `translate(${s.left - h.left} ${s.top - h.top}) scale(${k})`); this.ground.style.setProperty('--edge', `${s.top - h.top + (this.room.base + 40) * k}px`);
-    if (a !== this.a || b !== this.b) { this.a = a; this.b = b; const f = range(share, Math.floor((a - 45) / 50) - 2, Math.ceil((b - 45) / 50) + 2), row = (x0, x1) => { const l = []; for (let x = x0; x < x1; x += STEP) l.push([x, f(x)]); l.push([x1, f(x1)]); return l; }; this.L = row(a, 0); this.R = row(WIDTH, b); this.min = Math.min(...Array.from({ length: 40 }, (_, i) => f(100 + i * 2))); }
-    this.draw();
+    const s = $('.scr', this.el).getBoundingClientRect(), h = this.el.getBoundingClientRect(), k = s.width / 390; this.ground.style.setProperty('--edge', `${s.top - h.top + this.m.edge * k}px`); this.at.style.transform = `translate3d(${s.left - h.left}px,${s.top - h.top + this.m.y * k}px,0) scale(${this.m.s * k})`;
+    const a = -(s.left - h.left) / k - 60, b = (h.right - s.left) / k + 60; this.view = this.list.filter((p) => p.x > a && p.x < b);
+    if (this.out) this.view.forEach((it) => { if (!this.bar.on.has(it.key)) this.put(it, 0); });
   }
-  draw() {
-    const t = this.t0 === null ? -1 : Date.now() - this.t0, { base, up } = this.room, deep = base - this.min * up, own = ([x, h]) => deep - (h - this.min) * up * (t < 0 ? 0 : lift(x, t, this.a));
-    // close to the phone the line runs over to where it stands inside the phone. The hills there grow flat, unless the two meet anyway
-    const L = this.L.map((p) => [p[0], own(p)]), R = this.R.map((p) => [p[0], own(p)]), near = (d) => SOFT(Math.min(1, Math.max(0, 1 - d / 210))), meet = (q, [y, much], end, far) => { const by = (y - end) * much, calm = Math.min(1, Math.abs(by) / 45); q.forEach((p) => { p[1] += (by - calm * (p[1] - end)) * near(far(p[0])); }); };
-    meet(L, this.l, L[L.length - 1][1], (x) => -x); meet(R, this.r, R[0][1], (x) => x - WIDTH);
-    const path = (q) => q.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y.toFixed(1)}`).join('');
-    const at = t < 0 ? this.a : ride(t, this.a, TODAY); let len = 0, lit = 0, y = L[0][1]; L.forEach((p, i) => { if (i) { len += Math.hypot(p[0] - L[i - 1][0], p[1] - L[i - 1][1]); } if (p[0] <= at) { lit = len; y = p[1]; } });
-    const left = path(L), right = path(R); this.dm.setAttribute('d', left); this.lt.setAttribute('d', left); this.lt.setAttribute('stroke-dasharray', `${at >= 0 ? 99999 : lit.toFixed(1)} 99999`); this.to.setAttribute('d', right); this.gr.setAttribute('d', `${left}${right.replace('M', 'L')}V4000H${this.a}Z`);
-    this.circle.style.opacity = t > 0 && at < 20 ? 1 : 0; this.circle.setAttribute('cx', at); this.circle.setAttribute('cy', y);
+  put(it, ms, late = 0) { const p = this.bar.make(it); this.bar.on.set(it.key, p); p.el.style.zIndex = 100 + it.i; if (ms) { this.bar.put(p, it.x + (it.i < 0 ? -760 : 760), 0); this.bar.put(p, it.x, ms, late); } else this.bar.put(p, it.x, 0); }
+  slide(on) {
+    if (on === this.out) return; this.out = on; if (on) { const first = !this.bar.on.size; this.view.forEach((it) => { const far = it.i < 0 ? -2 - it.i : it.i - 8, p = this.bar.on.get(it.key); if (p) this.bar.put(p, it.x, 640, far * 34); else this.put(it, first && calm.matches ? 0 : 860, 120 + far * 46); }); return; }
+    this.bar.on.forEach((p) => { const far = p.i < 0 ? -2 - p.i : p.i - 8; this.bar.put(p, p.x + (p.i < 0 ? -1500 : 1500), 640, Math.max(0, 6 - far) * 16, 'cubic-bezier(.5,0,.8,.5)'); });
   }
-  run() { const all = Math.max(span(this.a, TODAY), 1500), f = () => { this.draw(); if (Date.now() - this.t0 < all) requestAnimationFrame(f); }; requestAnimationFrame(f); }
-  hear(m) { if (m.type === 'room') { this.room = m; this.fit(); } if (m.type === 'line') { this.l = m.l; this.r = m.r; this.draw(); } }
-  mount() {
-    const p = this.phones[0]; if (p.frame) return; p.mount(); p.up.then(async () => {
-      if (!p.frame) return; await document.fonts?.ready; this.fit(); p.send({ type: 'follow' }); if (this.t0 !== null) { p.send({ type: 'enter' }); return; }
-      this.t0 = Date.now() + 120; p.send({ type: 'enter', from: this.a, at: this.t0 }); this.run();
-    });
-  }
-  unmount() { this.phones[0].unmount(); this.l = this.r = [0, 0]; this.draw(); }
+  hear(m) { if (m.type === 'bar') { if (m.show) { this.m = m; this.fit(); } this.at.style.opacity = m.show ? 1 : 0; if (this.go) this.slide(m.show === 'week'); } }
+  mount() { const p = this.phones[0]; if (p.frame) return; p.mount(); p.up.then(async () => { if (!p.frame) return; await document.fonts?.ready; this.fit(); this.at.style.opacity = 1; this.go = true; this.ground.classList.add('up'); this.slide(true); p.send({ type: 'enter' }); }); }
+  unmount() { this.phones[0].unmount(); this.go = false; this.out = false; this.bar.on.forEach((p) => p.el.remove()); this.bar.on.clear(); this.at.style.opacity = 0; }
   enter() {} away() {}
 }
 
