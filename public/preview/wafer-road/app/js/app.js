@@ -66,7 +66,7 @@ export function layer(k) {
   const el = E[LAYER[k]]; for (const n of Object.values(LAYER)) E[n].style.zIndex = n === LAYER[k] ? 6 : 5; el.getAnimations().forEach((a) => a.cancel()); el.hidden = false; app.dataset.screen = k; anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, fill: 'none' }); setTimeout(() => { if (S.screen === k) { E.scroll.style.visibility = 'hidden'; E.scroll.scrollTop = 0; ink(); } }, reduced() ? 170 : 200);
 }
 export function unlayer(k, after) {
-  const el = E[LAYER[k]], gone = () => { if (S.screen === k) return; el.hidden = true; el.innerHTML = ''; after(); }; if (S.screen !== 'home') { setTimeout(gone, 240); return; } E.scroll.style.visibility = ''; anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).finished.then(gone, () => {});
+  const el = E[LAYER[k]], gone = () => { if (S.screen === k) return; el.hidden = true; el.innerHTML = ''; after(); }; if (S.screen !== 'home') { setTimeout(gone, 240); return; } E.scroll.style.visibility = ''; const a = anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }); a.finished.then(() => { gone(); a.cancel(); }, () => {});
 }
 export function visit(to, o = {}) {
   const was = S.screen; if (to === was) return; hush(); if (was === 'home') { homeY = E.scroll.scrollTop; S.screen = to; landStop(); } else { S.screen = to; leave[was]?.(); } if (to !== 'home') return enter[to](o);
