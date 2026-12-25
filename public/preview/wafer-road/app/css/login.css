@@ -1,17 +1,31 @@
 /* The opening and the sign-in: the road with the name in the sky, then the form on paper. */
-.l-scene{position:absolute;inset:0;transform-origin:0 0;will-change:transform;pointer-events:none}
+.l-scene{position:absolute;inset:0;transform-origin:0 0;transform:translateY(0);will-change:transform;pointer-events:none}
+.l-veil{position:absolute;inset:0;background:var(--green);opacity:0;will-change:opacity;pointer-events:none}   /* the green of the sky, it closes over the picture when Home has risen in front of it */
 .l-fig .r-land>i{height:240px}
 .door.wait :is(.l-sheet,.top){visibility:hidden}
 .door .word b{font-size:54px}
 .door .word em{color:#fff;font-size:31px;margin-top:11px}
 .door .top{top:calc(var(--safe) + 6px);left:18px;right:18px}
-.over .scroll{z-index:1}
-.over .hero{background:none}
+/* Home in front of the opening. set: it is there while the button does its checks, not to be seen and out of reach, so that the phone has painted all of it by the time it opens. over: it rises.
+   From one to the other nothing may change that Safari paints anew for: no order (z-index), no movement that was not there before, no opacity of exactly 1 (that comes when everything stands still) */
+:is(.set,.over) .hero{background:none}
+:is(.set,.over) .scroll{will-change:opacity}
+.set .scroll{opacity:.001}
+.over .scroll{opacity:.999}
+.set .door{z-index:0!important}
+.set .scrim{pointer-events:auto}
+/* whatever arrives or moves on Home has a layer of its own from the beginning */
+:is(.set,.over) :is(.greet,.says,.pot,.acts,.turn,.coll>*){opacity:.999;transform:translateY(0);will-change:transform,opacity}
+:is(.set,.over) :is(.tot,.sc>:not(.coll),.strip .pg,.dg i){will-change:transform}
+:is(.set,.over) .q i{transform:scaleX(1);will-change:transform}
+/* what lies outside the screen (the other pages of the land, the lists further down) Safari only paints when something around it moves. A movement that goes nowhere is enough */
+.set :is(.sheet,.ground){animation:stay 9s infinite}
+@keyframes stay{from,to{transform:translateY(0)}}
 .door .lang{height:40px;border-radius:20px;padding:0 14px 0 12px;background:rgba(30,80,14,.56);box-shadow:inset 0 0 0 1px var(--rim);color:#fff}
 .door .lang .i{width:18px;height:18px}
 .door :is(.word,.top,.hey) :focus-visible{outline-color:#fff}
 @media (hover:hover) and (pointer:fine){.door .lang:hover{background:rgba(30,80,14,.68)}}
-.hey{left:24px;right:24px;top:calc(var(--safe) + 13%)}
+.hey{left:24px;right:24px;top:calc(var(--safe) + 13%);will-change:opacity}
 .hey h1{font-size:30px}
 .hey p{color:#fff;font-size:16.5px;font-weight:600}
 .l-sheet::after{display:none}

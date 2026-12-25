@@ -190,9 +190,9 @@ export function gained() {
   thanks = setTimeout(() => { if (S.screen !== 'home' || !G2.some((g) => g.plus)) return; G2.forEach((g) => { delete g.plus; }); tagAll(false, (k) => G2.includes(ALL[k])); }, 2000);
 }
 // the day begins: the land rises, the trees of the logo grow, the goals arrive, and the person walks to where you are
-export function landEnter(down, dur, ease, wait) {                                               // it rises together with the sheet, so its lower edge never shows
-  S.page = 0; landPaint(); late = 0; if (reduced()) return mark('done'); mark('wait'); const up = (el, frames, o) => anim(el, frames, { fill: 'backwards', ...o, delay: (o.delay || 0) + wait }), first = of(0), sh = (k) => $('.gs' + k, E.land);
-  anim($('#ground'), [{ transform: `translateY(${down.toFixed(1)}px)` }, { transform: 'none' }], { fill: 'backwards', duration: dur, easing: ease });
+export function landEnter(down, dur, ease, wait) {                                               // everything stands in its place already. It rises together with the sheet, so its lower edge never shows
+  S.page = 0; late = 0; if (reduced()) return mark('done'); mark('wait'); const up = (el, frames, o) => anim(el, frames, { fill: 'backwards', ...o, delay: (o.delay || 0) + wait }), first = of(0), sh = (k) => $('.gs' + k, E.land);
+  anim($('#ground'), [{ transform: `translateY(${down.toFixed(1)}px)` }, { transform: 'translateY(0)' }], { fill: 'backwards', duration: dur, easing: ease });
   $$('.tree', E.land).forEach((el, i) => { const b = new Body({ y: 0.02, x: 0.7 }, (p) => { el.style.transform = `scale(${p.x.toFixed(4)},${p.y.toFixed(4)})`; }); b.fine = { x: 0.001, y: 0.001 }; b.to({ y: 1, x: 1 }, { dur: 0.52, bounce: 0.34, delay: 330 + wait + i * 75 }); });
   const pop = (el, from, o) => { const b = new Body({ ...from }, (p) => { el.style.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) scale(${p.s.toFixed(4)})`; el.style.opacity = clamp(p.o, 0, 1).toFixed(3); }); b.fine = { s: 0.0008, o: 0.004 }; b.to({ x: 0, y: 0, s: 1, o: 1 }, { ...o, delay: o.delay + wait }); }, w = G.W;
   first.forEach(([g, k], n) => {                                                    // a car drives in, a plane flies in, everything else lands in its place

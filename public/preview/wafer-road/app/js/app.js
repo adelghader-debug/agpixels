@@ -69,19 +69,22 @@ export function recount(all) {
   if (S.screen === 'goals') return refill(); if (S.screen !== 'home') return; E.sc.innerHTML = under(); if (all) { $('#says').dataset.i = ''; landPaint(); } else E.land.classList.toggle('bare', !saved());
   const f = () => { if (S.screen !== 'home') return; const n = $('#num'), v = fmt(saved()); say(S.page); cheer(); if (n.dataset.v === v) return; n.dataset.v = v; n.closest('.big').setAttribute('aria-label', v); reroll(n, v); fitBig(); }; if (dock.k) dock.after = f; else f();
 }
-function paint() {                                                              // fill Home, no motion
-  base(); E.hc.innerHTML = hcHome(); measure();
-  GOALS.concat(DONE).forEach((g) => { delete g.plus; }); E.sc.innerHTML = under(); landPaint(); E.scroll.scrollTop = 0; ink(); post({ type: 'screen', v: S.screen }); cheer();
+const build = () => { E.hc.innerHTML = hcHome(); measure(); GOALS.concat(DONE).forEach((g) => { delete g.plus; }); E.sc.innerHTML = under(); landPaint(); };
+function paint(top) {                                                           // fill Home, no motion. top: it is built already, and this is where its page begins
+  base(); if (top) G.hero = top; else { unlay(); build(); } E.scroll.scrollTop = 0; ink(); post({ type: 'screen', v: S.screen }); cheer();
 }
+// After signing in Home is built and painted at a moment when nothing moves but the bar in the button: a phone needs a good tenth of a second for it. It lies in front of the opening then, not to be seen (class "set" in login.css), and when it opens it only has to move. If the phone is turned or the language changes in between, it is built anew
+let laid = 0; const unlay = () => { laid = 0; app.classList.remove('set'); };
+export function layHome() { if (S.screen !== 'login' || reduced()) return; const top = G.hero; S.page = 0; build(); laid = G.hero; G.hero = top; E.scroll.style.visibility = ''; app.classList.add('set'); }
 const sheetDown = () => G.H - G.hero + 60;
-const moved = (y) => (Math.abs(y) < 0.05 ? 'none' : `translateY(${y.toFixed(2)}px)`);
+const moved = (y) => `translateY(${y.toFixed(2)}px)`;          // never none, see land.css
 export function sheetTo(y, dur = 560, ease = EASE.drawer) { const a0 = sheetNow; sheetNow = y; E.sheet.getAnimations().forEach((a) => a.cancel()); E.sheet.style.transform = moved(y); if (dur && !reduced()) E.sheet.animate([{ transform: moved(a0) }, { transform: moved(y) }], { duration: dur, easing: ease }); }
 
 // ── from page to page ──
 const leave = { goals: quitGoals, cards: quitCards, login: quitLogin, '': () => { E.door.hidden = true; } }, enter = { goals: enterGoals, cards: enterCards, login: enterLogin }, LAYER = { goals: 'trail', cards: 'wal', login: 'door' }; let homeY = 0;
 // every page but Home is a layer of its own above it: the new one fades in on top of whatever was open, back to Home the old one fades out
 export function layer(k) {
-  sunk?.(); const el = E[LAYER[k]], first = !app.dataset.screen; for (const n of Object.values(LAYER)) E[n].style.zIndex = n === LAYER[k] ? 6 : 5; el.getAnimations().forEach((a) => a.cancel()); el.hidden = false; app.dataset.screen = k; if (!first) anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, fill: 'none' }); setTimeout(() => { if (S.screen === k) { E.scroll.style.visibility = 'hidden'; E.scroll.scrollTop = 0; ink(); } }, reduced() ? 170 : 200);
+  sunk?.(); unlay(); const el = E[LAYER[k]], first = !app.dataset.screen; for (const n of Object.values(LAYER)) E[n].style.zIndex = n === LAYER[k] ? 6 : 5; el.getAnimations().forEach((a) => a.cancel()); el.hidden = false; app.dataset.screen = k; if (!first) anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, fill: 'none' }); setTimeout(() => { if (S.screen === k) { E.scroll.style.visibility = 'hidden'; E.scroll.scrollTop = 0; ink(); } }, reduced() ? 170 : 200);
 }
 export function unlayer(k, after) {
   const el = E[LAYER[k]], gone = () => { if (S.screen === k) return; el.hidden = true; el.innerHTML = ''; after(); }; if (S.screen !== 'home') { setTimeout(gone, 240); return; } E.scroll.style.visibility = ''; const a = anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }); a.finished.then(() => { gone(); a.cancel(); }, () => {});       // cancelled by hand: a browser may forget a finished movement but not what it did, and then the page would come back see-through
@@ -89,15 +92,15 @@ export function unlayer(k, after) {
 // The opening does not fade away in front of Home: it goes behind it, and Home rises over it. Whatever is opened meanwhile ends that at once
 let sunk = null;
 export function behind(k, ms, after) {
-  const el = E[LAYER[k]]; let id = 0; E.scroll.style.visibility = ''; el.style.zIndex = 0; app.classList.add('over');
+  const el = E[LAYER[k]]; let id = 0; E.scroll.style.visibility = ''; el.style.zIndex = 0; app.classList.add('over'); unlay();
   sunk = () => { clearTimeout(id); sunk = null; app.classList.remove('over'); after(); if (S.screen !== k) { el.hidden = true; el.innerHTML = ''; } }; id = setTimeout(() => sunk?.(), ms);
 }
 export function visit(to, o = {}) {
   const was = S.screen; if (to === was) return; hush(); if (was === 'home') { homeY = E.scroll.scrollTop; S.screen = to; landStop(); } else { S.screen = to; leave[was]?.(); } if (to !== 'home') return enter[to](o);
   S.page = 0; paint(); landStop(); roll($('#num'), true); const y = o.back ? homeY : 0; E.scroll.scrollTop = y; ink(); dock.show(); dock.mark('dash');                       // back on Home: everything is up to date, and it is where you left it
 }
-export function enterHome() {
-  const was = S.screen, up = was === 'login' && !reduced(), ms = up ? 960 : 860, ease = up ? EASE.rise : EASE.drawer, wait = up ? 200 : 0; S.screen = 'home'; if (was !== 'home' && !up) leave[was]?.(); S.page = 0; paint(); const down = up ? sinkLogin(ms, ease) : sheetDown();          // after the opening nobody has touched anything: the hill begins gently, and what arrives on it waits for it
+export function enterHome(stands) {                                             // stands: layHome() has built it
+  const was = S.screen, up = was === 'login' && !reduced(), ms = up ? 960 : 860, ease = up ? EASE.rise : EASE.drawer, wait = up ? 200 : 0; S.screen = 'home'; if (was !== 'home' && !up) leave[was]?.(); S.page = 0; paint(stands && laid); const down = up ? sinkLogin(ms, ease) : sheetDown();          // after the opening nobody has touched anything: the hill begins gently, and what arrives on it waits for it
   sheetTo(down, 0); sheetTo(0, ms, ease); landEnter(down, ms, ease, wait); arrive($$('.greet,.says,.pot,.acts', E.hc), { gap: 55, delay: up ? 190 : 60 }); arrive($$('.coll>*', E.sc), { delay: 240 + wait, gap: 45, y: 18 });
   $$('.q i', E.sc).forEach((x, i) => anim(x, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 420, delay: 460 + wait + i * 70, fill: 'backwards' })); roll($('#num')); dock.show(wait); dock.mark('dash'); post({ type: 'settled' });
 }
@@ -116,7 +119,7 @@ function repaint(fn) {                                                          
   const go2 = () => { const y = E.scroll.scrollTop; fn(); const open = dock.k; anew(); dock.paint(open); E.scroll.scrollTop = y; };
   if (document.startViewTransition && !reduced() && !document.hidden) { const v = document.startViewTransition(go2); v.finished.catch(() => {}); v.ready.catch(() => {}); } else go2();
 }
-const other = { goals: resizeGoals, cards: resizeCards, login: resizeLogin }, anew = () => { if (S.screen === 'home') { paint(); roll($('#num'), true); } else { base(); E.hc.innerHTML = hcHome(); measure(); other[S.screen]?.(); } };        // the page you are on, laid out and written anew
+const other = { goals: resizeGoals, cards: resizeCards, login: resizeLogin }, anew = () => { unlay(); if (S.screen === 'home') { paint(); roll($('#num'), true); } else { base(); E.hc.innerHTML = hcHome(); measure(); other[S.screen]?.(); } };        // the page you are on, laid out and written anew
 export const setLang = (v) => v !== S.lang && repaint(() => { S.lang = v; post({ type: 'lang', v }); });
 export const setWho = (v) => v !== S.who && repaint(() => { S.who = v; });
 

@@ -2,10 +2,12 @@
 .land{position:absolute;left:0;top:var(--land);width:100%;aspect-ratio:393/365;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .land img{position:absolute;display:block;-webkit-user-drag:none;user-select:none}
 .ground,.tags,.me{position:absolute;inset:0;will-change:transform}
+.ground,.tree,.thing img,.gs,.fly{transform:translateY(0)}   /* at rest a movement of zero, not none: between none and a movement Safari paints all that is inside anew */
 .tags{pointer-events:none}
 .strip,.strip>div{position:absolute;inset:0}
 .strip{will-change:transform}
 .strip .pg{position:absolute;top:0;width:100%;height:100%}
+.strip .pg[data-p="0"] .gold{will-change:transform}   /* it grows with every step: without a layer of its own Safari paints the whole land each time */
 .strip>div{pointer-events:none}
 .tree,.thing img,.mep{transform-origin:50% 100%;will-change:transform}
 .gs{will-change:transform,opacity}
@@ -33,7 +35,7 @@
 .tome:focus-visible{outline:2px solid #12301a;outline-offset:3px;box-shadow:0 0 0 3px rgba(255,253,245,.55)}
 
 /* labels */
-.tag{position:absolute;left:0;top:0;border-radius:15px;background:var(--dim);color:#fff;box-shadow:inset 0 0 0 1px var(--rim);pointer-events:auto;cursor:pointer;will-change:transform;transform-origin:var(--at) 100%;transition:opacity .16s,background-color .3s;z-index:1}
+.tag{position:absolute;left:0;top:0;border-radius:15px;background:var(--dim);color:#fff;box-shadow:inset 0 0 0 1px var(--rim);pointer-events:auto;cursor:pointer;will-change:transform;transform-origin:var(--at) 100%;transition:opacity .16s,background-color .3s;z-index:1;scale:1}
 .tag.two{background:rgba(30,80,14,.64)}                         /* small amounts stay readable over trees and flowers */
 .tag.sd{transform-origin:0 50%}
 .tag[data-on="1"],.tag[data-on="2"]{z-index:2}

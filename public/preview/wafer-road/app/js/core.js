@@ -66,7 +66,7 @@ export function soft(fn) {
 }
 // fade + small rise, one after another
 export function arrive(els, { y = 14, gap = 40, delay = 0, dur = 480 } = {}) {
-  els.forEach((el, i) => { const a = anim(el, [{ opacity: 0, transform: `translateY(${reduced() ? 0 : y}px)` }, { opacity: 1, transform: 'none' }], { duration: dur, delay: delay + i * gap }); a.finished.then(() => a.cancel(), () => {}); });
+  els.forEach((el, i) => { const a = anim(el, [{ opacity: 0, transform: `translateY(${reduced() ? 0 : y}px)` }, { opacity: 1, transform: 'translateY(0)' }], { duration: dur, delay: delay + i * gap }); a.finished.then(() => a.cancel(), () => {}); });
 }
 // rolling digits
 export function digits(str) { return [...str].map((c, i) => (/\d/.test(c) ? `<span class="dg" style="--n:0;--i:${i}" data-n="${c}"><i>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</i></span>` : `<span class="dc">${c}</span>`)).join(''); }

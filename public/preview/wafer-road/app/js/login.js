@@ -1,5 +1,5 @@
 // The opening. It is the road of the goals page: the land rises, somebody is already walking there, and the gold follows them past a trip and a car to a house, while the name stands in the sky. Then the sign-in comes up and lifts the picture, and in front of the house they turn round and wave. After signing in they walk on, and Home opens.
-import { S, G, E, t, rtl, dock, layer, unlayer, behind, post, enterHome, homeReady } from './app.js';
+import { S, G, E, t, rtl, dock, layer, unlayer, behind, post, enterHome, homeReady, layHome } from './app.js';
 import { BOX, PER, FAR, CYCLE } from './way.js';
 import { $, $$, icon, clamp, Body, Run, quiet, EASE, anim, arrive, reduced } from './core.js';
 import { around, box, person, pic, roadY, things } from './goals.js';
@@ -23,7 +23,7 @@ const form = () => {
 function paint(up) {                                                             // everything in its place, no motion. up: the sign-in is there
   lay(); const sd = dir(), many = (m) => Math.ceil((2 * L.half + 40) / m) + 1, along = (n, f) => { const [, y, w, h] = BOX[n].map((v) => v * f); return Array.from({ length: many(w) }, (_, i) => `<img ${pic(n)} style="${box(w * i, y, w, h)}">`).join(''); }, [, gy, , gh] = BOX.gold, starts = Array.from({ length: Math.ceil((L.out + 100 - L.from) / (PIECE - 2)) }, (_, i) => L.from + i * (PIECE - 2));
   const gold = (a) => { const x = sd > 0 ? a : -a - PIECE; return `<i class="r-g" data-a="${a}" style="${box(x, gy, PIECE, gh)};--o:${mod(x, PER).toFixed(2)}"></i>`; }, shade = ([p, x]) => { const n = (p === 'trip' ? 'case' : p) + '-s', b = BOX[n]; return `<img ${pic(n)} style="${box(sd * x + b[0], b[1], b[2], b[3])}">`; }, stand = ([p, x]) => { const [a, b, w, h] = around(p); return `<span class="l-th ${p}" style="${box(sd * x + a, b, w, h)}">${things(p)}</span>`; };
-  E.door.classList.toggle('wait', !up); E.door.innerHTML = `<div class="l-scene" aria-hidden="true"><div class="r-view l-fig" dir="ltr" style="--fy:-118"><div class="r-far">${along('far', HILLS)}</div><div class="r-land">${along('land', 1)}<i style="--n:${many(PER)}"></i></div><div class="r-low">${starts.map(gold).join('')}${WAY.map(shade).join('')}</div><img class="r-ps" ${pic(S.who + '-s')} style="${box(...BOX[S.who + '-s'])}"><div class="r-top">${WAY.map(stand).join('')}</div><span class="r-me" data-pose="">${person()}</span></div></div>
+  E.door.classList.toggle('wait', !up); E.door.innerHTML = `<div class="l-scene" aria-hidden="true"><div class="r-view l-fig" dir="ltr" style="--fy:-118"><div class="r-far">${along('far', HILLS)}</div><div class="r-land">${along('land', 1)}<i style="--n:${many(PER)}"></i></div><div class="r-low">${starts.map(gold).join('')}${WAY.map(shade).join('')}</div><img class="r-ps" ${pic(S.who + '-s')} style="${box(...BOX[S.who + '-s'])}"><div class="r-top">${WAY.map(stand).join('')}</div><span class="r-me" data-pose="">${person()}</span></div></div><i class="l-veil"></i>
     <div class="word" role="img" aria-label="Wafer وافر"><b>${[...'WAFER'].map((c) => `<span>${c}</span>`).join('')}</b><em>وافر</em></div><div class="top"><button class="round lang" data-act="lang">${icon('languages')}${S.lang === 'en' ? 'العربية' : 'English'}</button></div><section class="g-sheet l-sheet"><div class="g-in">${form()}</div></section>`;
   const f = (s) => $(s, E.door); el = { scene: f('.l-scene'), view: f('.l-fig'), far: f('.r-far'), land: f('.r-land'), low: f('.r-low'), gold: $$('.r-g', E.door), shade: f('.r-ps'), goals: f('.r-top'), me: f('.r-me'), word: f('.word'), bar: f('.top'), sheet: f('.l-sheet'), form: f('.l-form') }; el.gold.forEach((g) => { g.a = +g.dataset.a; }); L.nw = el.word.offsetWidth; if (!M.here) el.scene.style.visibility = 'hidden';
   M.key = M.eyes = null; look(M.d < M.to ? side() : '', 0); eyes(-1); if (!cam) { cam = new Body({ u: 0, n: 0 }, draw); cam.fine = { u: 0.0004, n: 0.0004 }; } size(up ? L.s1 : L.s0); cam.set({ u: up ? 1 : 0, n: up ? 1 : 0 });
@@ -85,20 +85,20 @@ export async function signIn() {
     anim($('.pr', b), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 1380, easing: 'cubic-bezier(.35,0,.25,1)' });
     for (const [i, s] of l.steps.entries()) {
       const old = $$('.lb', b).pop(), n = document.createElement('span'); n.className = 'lb'; n.innerHTML = icon(i === 2 ? 'lock-open' : 'check') + s; b.append(n);
-      anim(old, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-70%)', opacity: 0 }], { duration: 260 }).finished.then(() => old.remove(), () => {}); anim(n, [{ transform: 'translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: 40 }); await r.wait(i === 2 ? 520 : 440);
+      anim(old, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-70%)', opacity: 0 }], { duration: 260 }).finished.then(() => old.remove(), () => {}); anim(n, [{ transform: 'translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: 40 }); await r.wait([380, 440, 520][i]); if (!i) { layHome(); await r.wait(60); }          // the words stand still now, and the bar goes on by itself
     }
     if (reduced()) { await homeReady(); r.check(); enterHome(); return; }
     E.door.insertAdjacentHTML('beforeend', `<div class="hey"><h1>${l.back}</h1><p>${l.closer}</p></div>`); [el.word, el.bar].forEach((x) => anim(x, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 })); arrive([...$('.hey', E.door).children], { delay: 300, gap: 90, y: 18, dur: 520 });
-    M.up = false; cam.to({ u: 0 }, { dur: 0.95 }); await r.wait(180); foot('meadow'); M.to = L.out + 90; const late = performance.now() + 3000; while (M.d < L.out && performance.now() < late) await r.wait(50); await homeReady(); r.check(); enterHome();
+    M.up = false; cam.to({ u: 0 }, { dur: 0.95 }); await r.wait(180); foot('meadow'); M.to = L.out + 90; const late = performance.now() + 3000; while (M.d < L.out && performance.now() < late) await r.wait(50); await homeReady(); r.check(); enterHome(true);
   })()); S.busy = false;
 }
 const leaving = () => { run?.stop(); E.door.onpointerdown = null; };
 export function quitLogin() { leaving(); foot('cream'); unlayer('login', () => { el = {}; }); }
-// Home opens: its hill rises in front of this one, which sinks a little until nothing of it looks over the new one, and they walk on behind it. What comes back is how far down Home has to begin so that nothing of it is there yet
+// Home opens: its hill rises in front of this one, which sinks a little until nothing of it looks over the new one, and they walk on behind it. It is cleared away once the person on Home stands: that takes a phone a moment too. What comes back is how far down Home has to begin so that nothing of it is there yet
 export function sinkLogin(ms, ease) {
   leaving(); const k = G.W / 393, by = clamp(G.land + 92 * k - (L.g0 - 227 * L.s0), 36, 140); anim($('.hey', E.door), [{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
-  anim(el.scene, [{ transform: 'none' }, { transform: `translateY(${by.toFixed(0)}px)` }], { duration: ms, easing: ease }); anim(el.scene, [{ opacity: 1 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: ms, easing: 'linear' });
-  setTimeout(() => { if (S.screen !== 'login') foot('cream'); }, 260); behind('login', ms + 20, () => { el = {}; }); return G.H - G.land - 60 * k;          // the sheet of Home comes into view only then
+  anim(el.scene, [{ transform: 'translateY(0)' }, { transform: `translateY(${by.toFixed(0)}px)` }], { duration: ms, easing: ease }); anim($('.l-veil', E.door), [{ opacity: 0 }, { opacity: 0, offset: 0.86 }, { opacity: 1 }], { duration: ms, easing: 'linear' });
+  setTimeout(() => { if (S.screen !== 'login') foot('cream'); }, 260); behind('login', 2440, () => { el = {}; }); return G.H - G.land - 60 * k;          // the sheet of Home comes into view only then
 }
 export function resizeLogin() { if (S.busy) return; paint(reduced() || M.up); loadLogin(); }                              // turned, resized or in the other language: all of it in its new place, and who is walking walks on
 export function touchLogin() { E.door.addEventListener('submit', (e) => { e.preventDefault(); signIn(); }); }
