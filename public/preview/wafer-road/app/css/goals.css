@@ -32,7 +32,9 @@
 .r-tags{pointer-events:none;transition:opacity .2s}
 .r-tag{position:absolute;left:calc(var(--x)*var(--k)*1px);top:calc(var(--y)*var(--k)*1px);transform:translate(-50%,-100%) translateY(-8px);height:28px;min-width:28px;padding:0 10px;border-radius:15px;background:rgba(30,80,14,.56);box-shadow:inset 0 0 0 1px var(--rim);display:grid;place-items:center;font-size:14px;line-height:1;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .r-tag:has(.tick){padding:0 5px}
-.r-tag{transition:opacity .18s}.r-tag.under{opacity:0}                 /* not half behind what the person says */
+.r-tag{transition:opacity .18s,translate .28s var(--out)}.r-tag.under{opacity:0}                 /* never half behind what the person says: it moves aside, or it is gone */
+.r-tag.hold{grid-auto-flow:column;gap:5px;padding-inline:8px 10px}
+.r-tag.hold .i{width:12px;height:12px;fill:currentColor}
 .r-tag.add{width:46px;height:46px;border-radius:50%;padding:0;pointer-events:auto;cursor:pointer}
 .r-tag.add .i{width:23px;height:23px;stroke-width:2.4}
 .talking .r-tags{opacity:0}
@@ -53,6 +55,9 @@
 .r-bub.low p{font-size:13.5px;line-height:1.38}
 .r-bub.low div{gap:6px;margin-top:9px}
 .r-bub.low .btn{font-size:13.5px}
+.r-bub.tight{padding:9px 11px}
+.r-bub.tight p{font-size:12.5px;line-height:1.32}
+.r-bub.tight div{margin-top:7px}
 .r-bub.plain p{text-wrap:balance}
 .r-bub.beside{transform-origin:100% var(--at)}
 [dir=rtl] .r-bub.beside{transform-origin:0 var(--at)}
@@ -86,14 +91,19 @@
 .g-c.on{background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
 .g-c.new{color:var(--accent)}
 .g-c .tick{position:absolute;inset-inline-end:-4px;top:-4px;box-shadow:0 0 0 2px var(--sheet)}
+.g-c .pen{position:absolute;inset-inline-end:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;box-shadow:0 0 0 2px var(--sheet);display:none;place-items:center}      /* a tap on it changes the picture */
+.g-c.on .pen{display:grid}
+.pen .i{width:11px;height:11px;stroke-width:2.5}
 .g-page{padding:3px 20px 0}
 .g-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .g-top h2{font-size:18.5px;line-height:1.25}
+.g-top h2.long{font-size:16.5px;letter-spacing:-.015em}
 .g-top>div{clip-path:inset(-10px -10px -10px 0)}[dir=rtl] .g-top>div{clip-path:inset(-10px 0 -10px -10px)}
 .g-top p{display:flex;align-items:center;flex-wrap:wrap;margin-inline-start:-16px;color:var(--muted);font-size:13.5px;line-height:1.4;font-variant-numeric:tabular-nums}
 .g-top p>span{position:relative;padding-inline-start:16px}
 .g-by::before{content:"";position:absolute;inset-inline-start:6.5px;top:calc(50% - 1.5px);width:3px;height:3px;border-radius:50%;background:currentColor}   /* at the start of a second line the dot lies outside and is cut away */
 .g-now{white-space:nowrap}
+.g-by.past{color:#94500e;font-weight:650}
 .g-left{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;white-space:nowrap}
 .g-left.done{padding-inline-start:8px}
 .g-sh{display:flex;align-items:center;gap:11px;margin-top:9px;padding:8px 8px 8px 10px;min-height:54px;border-radius:18px;background:var(--raise);box-shadow:var(--lift)}
@@ -113,14 +123,28 @@
 .g-nx:active{transform:scale(.985)}
 .g-nx img{flex:none;width:42px;height:38px;object-fit:contain;object-position:50% 100%}
 .g-nx .nm{min-width:0;flex:1;font-size:15px;line-height:1.3;font-weight:700}
+.g-nx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.12em 0 .22em;margin:-.12em 0 -.22em}
 .g-nx small{display:block;color:var(--muted);font-size:12.5px;font-weight:550;line-height:1.35}
 .g-nx .lf{flex:none;color:var(--accent);font-size:13.5px;font-weight:700;white-space:nowrap}
 .g-nx>.i{flex:none;width:18px;height:18px;color:var(--muted);margin-inline-start:-4px}
 .g-do{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
 .g-do .btn{height:46px;padding:0 10px;font-size:14.5px}
-.g-do.pay{display:flex;align-items:center;gap:7px}
-.g-do.pay>span{margin-inline-end:auto;font-weight:650;font-size:14px}
-.g-do.pay .btn{padding:0 12px}
+.g-do.both{grid-template-columns:1fr 1fr 46px}.g-do.one{grid-template-columns:1fr 46px}.g-do.n1{grid-template-columns:1fr}.g-do.n3{grid-template-columns:repeat(3,1fr)}
+.g-do .sq{padding:0}
+/* how much goes in or comes out: as high as what it replaces, so nothing moves */
+.g-mv{margin-top:9px;padding:5px 10px 11px;border-radius:18px;background:var(--raise);box-shadow:var(--lift)}
+.g-mv .row{min-height:47px;gap:8px;padding-inline-start:4px}
+.g-mv .row b{font-size:14.5px;font-weight:650}
+.g-mv .row span:not(.money,.money *){color:var(--muted);font-size:13.5px;margin-inline-start:auto}
+.g-mv .g-do{margin-top:0;gap:7px}
+.g-mv .btn-q{background:var(--accent-soft);color:var(--accent);box-shadow:none;font-weight:750;font-size:15.5px}
+/* money on its way to the bank */
+.g-bk small{margin-inline-start:7px;color:var(--muted);font-size:12.5px;font-weight:600}
+.g-four{display:flex;gap:4px;margin-top:6px}
+.g-four i{flex:1;height:5px;border-radius:3px;background:var(--well)}
+.g-four .ok{background:var(--accent)}
+.g-four .now{background:#a5d483}
+.g-bk .link{flex:none;padding-inline:8px 6px}
 .g-x{width:38px;height:46px;display:grid;place-items:center;color:var(--muted);margin-inline-end:-6px}
 .g-pk{margin-top:5px}
 .g-pk .row{min-height:32px}
@@ -183,5 +207,9 @@
 .t-send:active{transform:scale(.95)}
 @media (hover:hover) and (pointer:fine){.g-nx:hover{background:var(--accent-soft)}.t-send:hover{background:#82ca4f}.g-c:hover,.g-gr button:hover{background:var(--accent-soft)}}
 @media (max-width:385px){.g-sh,[dir=rtl] .g-sh{gap:8px;padding:8px 7px}.g-sh .ic{width:32px;height:32px}}
-@media (max-width:365px){.g-page{padding-inline:16px}.g-minis{padding-inline:16px}.g-top h2{font-size:17px}.g-top p{font-size:12.5px}.g-nx .nm{font-size:14px}.g-sh>.ic:not(.g-nx .ic){display:none}.g-do .btn{font-size:13.5px}.g-do.pay>span{font-size:13px}.g-do.pay .btn{padding:0 9px}.r-bub .btn{padding:0 9px;font-size:13.5px}}
-@media (prefers-reduced-motion:reduce){.r-b.plane img,.t-w i{animation:none}.g-c,.g-nx,.g-gr button,.g-st button,.t-send{transition:background-color .2s}}
+@media (max-width:365px){.g-page{padding-inline:16px}.g-minis{padding-inline:16px}.g-top h2{font-size:17px}.g-top h2.long{font-size:15.5px}.g-top p{font-size:12.5px}.g-nx .nm{font-size:14px}.g-sh>.ic:not(.g-nx .ic){display:none}.g-do .btn{font-size:13.5px;padding:0 6px;gap:6px}.g-do .btn .i{width:17px;height:17px}.g-mv{padding-inline:8px}.g-mv .btn-q{font-size:14.5px}.r-bub .btn{padding:0 9px;font-size:13.5px}}
+/* very low phones: a little tighter, so that the buttons stand clear of the tab bar. .g-mv stays as high as what it replaces */
+.short .g-minis{padding-block:8px 6px}.short .g-c{flex-basis:42px;height:42px;border-radius:14px}.short .g-c img{width:33px;height:34px}.short .g-page{padding-top:0}
+.short .g-sh{margin-top:6px;padding-block:5px;min-height:48px}.short .g-st button{height:32px}.short .g-do{margin-top:6px}.short .g-do .btn{height:43px}
+.short .g-mv{margin-top:6px;padding-block:3px 9px}.short .g-mv .row{min-height:42px}.short .g-x{height:42px}.short .g-mv .g-do{margin-top:0}
+@media (prefers-reduced-motion:reduce){.r-b.plane img,.t-w i{animation:none}.r-tag{transition:opacity .18s}.g-c,.g-nx,.g-gr button,.g-st button,.t-send{transition:background-color .2s}}

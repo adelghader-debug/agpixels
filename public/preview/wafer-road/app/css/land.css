@@ -38,6 +38,7 @@
 .tag.sd{transform-origin:0 50%}
 .tag[data-on="1"],.tag[data-on="2"]{z-index:2}
 .tag.off{opacity:0;pointer-events:none}
+.gauge{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}            /* measures what is to be written on a label */
 .clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
 .in{position:absolute;left:0;top:0;width:max-content;height:100%;display:grid;grid-auto-flow:column;align-content:center;align-items:center;justify-content:center;column-gap:8px;padding:0 10px;white-space:nowrap;font-size:13px;line-height:18px;font-weight:650;font-variant-numeric:tabular-nums}
 [dir=rtl] .in{direction:rtl}

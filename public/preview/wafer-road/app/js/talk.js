@@ -1,13 +1,14 @@
 // Talking to the person on the road. They come closer, you write or tap a suggestion, and they create a goal for you, change its share of the automatic savings or tell you what is left.
 // In this sample the answers follow fixed rules (read.js finds name, amount, date and picture in a sentence); in the app a language model would do this.
-import { S, G, E, t, dock, post } from './app.js';
-import { GOALS, DONE, free, date, saved } from './copy.js';
+import { S, G, E, t, dock, post, visit, wallet } from './app.js';
+import { GOALS, DONE, WALLET, COLLECT, free, date, late, saved, ever, mark } from './copy.js';
 import { ZOOM } from './way.js';
-import { $, $$, icon, money, EASE, anim, reduced, keyed } from './core.js';
-import { wish, mean, sure, look, called, clip } from './read.js';
-import { R, closer, stoop, grid, name, esc, left, wave, speak, hush, setShare, bring, dress, rest } from './goals.js';
+import { $, $$, icon, money, fmt, EASE, anim, reduced, keyed } from './core.js';
+import { wish, mean, sure, both, look, called, clip, plainly, past as gone, source } from './read.js';
+import { R, closer, stoop, grid, name, esc, left, wave, speak, hush, setShare, bring, dress, rest, amounts, lead, renew, setHold, soon } from './goals.js';
+import { addMoney, walletBox } from './money.js';
 
-let D = null, mode = '', about = null, run = 0, busy = false, bar, log, chips, field, was = null;
+let D = null, mode = '', about = null, onYes = '', todo = null, dated = null, ended = null, stood = null, run = 0, busy = false, early = '', bar, log, chips, field, was = null;
 const T = () => t().talk, wait = (ms) => new Promise((ok) => setTimeout(ok, reduced() ? Math.min(ms, 120) : ms));
 
 // ── where everything is: the writing bar stands on the phone's keyboard, the lines above the head of the person ──
@@ -49,107 +50,275 @@ function unfold(b, w0, h0) {
   if (more || side) anim(b, [{ clipPath: shape(ltr ? 0 : side, ltr ? w - side : w, more, h, at) }, { clipPath: shape(0, w, 0, h, at) }], GLIDE); return more > 10 && !reduced() ? 120 : 0;                      // so long the first word waits for the upper edge
 }
 const split = (html) => { const d = document.createElement('div'); d.innerHTML = html; const out = []; for (const n of [...d.childNodes]) { if (n.nodeType !== 3) { out.push(n.outerHTML); continue; } for (const w of n.data.split(/(\s+)/)) out.push(/\S/.test(w) ? `<span class="w">${esc(w)}</span>` : w); } return out.join(''); };          // word by word, so it reads as if spoken
-async function say(html, { small = '', more = '', next = [], as = '' } = {}) {
-  const id = ++run; busy = true; mode = as; offer([]); const b = bubble('<div class="t-w"><i></i><i></i><i></i></div>'); await wait(520); if (id !== run) return; const w0 = b.offsetWidth, h0 = b.offsetHeight; slide(() => { if (more) b.classList.add('wide'); b.innerHTML = split(html) + (small ? `<small>${small}</small>` : '') + more; });
+async function say(html, { small = '', more = '', next = [], as = '', yes = '' } = {}) {        // yes: what a "yes" to this line means
+  const id = ++run; busy = true; mode = as; onYes = yes; offer([]); const b = bubble('<div class="t-w"><i></i><i></i><i></i></div>'); await wait(520); if (id !== run) return; const w0 = b.offsetWidth, h0 = b.offsetHeight; slide(() => { if (more) b.classList.add('wide'); b.innerHTML = split(html) + (small ? `<small>${small}</small>` : '') + more; });
   const late = unfold(b, w0, h0), w = $$(':scope>.w,:scope>.money,:scope>.tie', b); if (!reduced()) w.forEach((x, i) => anim(x, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: late + i * 38, fill: 'backwards' })); $$('small,.g-gr,.t-card', b).forEach((x, i) => anim(x, [{ opacity: 0, transform: `translateY(${reduced() ? 0 : 8}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, delay: late + w.length * 38 + 60 + i * 70, fill: 'backwards' }));
-  speak(260 + late + w.length * 62); await wait(Math.min(900, 140 + w.length * 38) + late); if (id !== run) return; busy = false; offer(next);
+  speak(260 + late + w.length * 62); await wait(Math.min(900, 140 + w.length * 38) + late); if (id !== run) return; busy = false; const e = early; early = ''; if (e && field.value.trim() === e) return tell(e, button(e, next.map((x) => (Array.isArray(x) ? x : [x])))); offer(next);
 }
-// what one could say next, as buttons. An entry is a text, or [text, what it means]
+// what one could say next, as buttons. An entry is a text, or [text, what it means, how it looks: 1 the main one with a plus, 2 the main one, 3 red]
 function offer(L) {
-  const h = bar.offsetHeight; chips.innerHTML = L.map((x, i) => { const [s, to, main] = Array.isArray(x) ? x : [x]; return `<button class="btn ${main ? 'btn-p' : 'btn-q'}" data-say="${esc(s)}"${to ? ` data-to="${to}"` : ''} type="button">${main ? icon('plus') : ''}${esc(s)}</button>`; }).join(''); chips.scrollLeft = 0; if (bar.offsetHeight !== h) layTalk('', bar.offsetHeight - h);
+  const h = bar.offsetHeight; chips.innerHTML = L.map((x, i) => { const [s, to, main] = Array.isArray(x) ? x : [x]; return `<button class="btn ${main === 3 ? 'btn-r' : main ? 'btn-p' : 'btn-q'}" data-say="${esc(s)}"${to ? ` data-to="${to}"` : ''} type="button">${main === 1 ? icon('plus') : ''}${esc(s)}</button>`; }).join(''); chips.scrollLeft = 0; if (bar.offsetHeight !== h) layTalk('', bar.offsetHeight - h);
   if (!reduced()) $$('.btn', chips).forEach((x, i) => anim(x, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 40, fill: 'backwards' }));
 }
-const can = (g) => (g ? [[T().can[0], 'raise'], [T().can[1], 'new']] : [[T().can[1], 'new']]);
+const can = (g) => (!g ? [[T().can[1], 'new']] : g.hold ? [[t().way.resume, 'go'], [T().can[1], 'new']] : [...(late(g) ? [[T().other[1], 'ewhen']] : []), [T().can[0], 'raise'], [T().can[1], 'new']]);
 
 // ── putting a goal together: it only asks for what is still missing ──
 const share = () => Math.min(D?.pc ?? 10, free()), plate = (pic, title, ...rows) => `<div class="t-card"><img src="img/land/isle-${pic}.webp" alt=""><div><b>${title}</b>${rows.map((x) => `<span>${x}</span>`).join('')}</div></div>`;
-const card = () => plate(D.pic, esc(D.name), money(D.of, 0), D.by ? t().way.by(date(D.by, S.lang)) : T().nodate, ...(share() ? [T().auto(share())] : []));
-const merge = (q) => { if (q.name && !D.name) D.name = q.name; if (q.of) D.of = q.of; if (q.by !== undefined) D.by = q.by; if (q.pic && !D.pic) D.pic = q.pic; if (q.pc !== undefined) D.pc = q.pc; };
+const card = () => plate(D.pic, esc(D.name), money(D.of, 0), D.by ? t().way.by(date(D.by, S.lang)) : T().nodate, T().auto(share()));
+const merge = (q) => { if (q.name && !D.name) D.name = q.name; if (q.of) D.of = q.of; if (q.by !== undefined) { D.by = q.by; D.gone = null; } else if (q.gone) D.gone = q.gone; if (q.pic && !D.pic) D.pic = q.pic; if (q.pc !== undefined) D.pc = q.pc; };
 function next() {
-  const l = T(); if (!D.name) return say(l.what, { small: l.tip, next: l.eg, as: 'name' }); if (!D.of) return say(l.cost(esc(D.name)), { next: l.costs, as: 'cost' }); if (D.by === undefined) return say(l.when, { next: l.whens, as: 'when' });
+  const l = T(); if (!D.name) return say(l.what, { small: l.tip, next: l.eg, as: 'name' }); if (D.gone) return passed(D.gone); if (!D.of) return say(l.cost(esc(D.name)), { next: l.costs, as: 'cost' }); if (D.by === undefined) return say(l.when, { next: l.whens, as: 'when' });
   if (!D.pic) return say(l.look, { more: grid(''), as: 'look' }); return say(l.ok, { more: card(), next: oks(), as: 'ok' });
 }
-const oks = () => [[t().create, 'make', 1], [T().other[0], 'cost'], [T().other[1], 'when'], [T().other[2], 'look']];
+const oks = () => [[t().create, 'make', 1], [T().other[0], 'cost'], [T().other[1], 'when'], [T().other[2], 'look']], start = (q) => { D = {}; merge(q); return q.big ? huge() : next(); }, huge = () => say(T().big, D ? { next: T().costs, as: 'cost' } : { next: sizes(about), as: 'ecost' });
+// a date that has passed: the same one when it comes round again
+const round = ([y, m, d]) => { const n = new Date(), k = n.getFullYear() + (m > n.getMonth() + 1 ? 0 : 1); return d ? [k, m, m === 2 ? Math.min(d, 28) : d] : [k, m]; };
+function passed(d, to = round(d), n = '') { dated = to; const a = date(d, S.lang), b = date(dated, S.lang); return say(n ? T().over(n, a, b) : T().gone(a, b), { next: [[t().way.aimB(b), 'then', 2], [T().other[1], D ? 'when' : 'ewhen']], yes: 'then', as: 'gone' }); }
 // what comes after an answer: the open question of a new goal once more, or what one could do now
 function onward(g) {
-  if (!D) return { next: can(g) }; const l = T(), n = `${esc(D.name)}: `; if (mode === 'cost') return { small: n + l.cost2, next: l.costs, as: mode }; if (mode === 'when') return { small: n + l.when, next: l.whens, as: mode };
-  if (mode === 'look') return { small: n + l.look, more: grid(D.pic || ''), as: mode }; return { more: card(), next: oks(), as: 'ok' };
+  if (!D) return { next: can(g) }; const l = T(), n = `${esc(D.name)}: `, m = mode === 'cost' || !D.of ? 'cost' : mode === 'when' || mode === 'gone' || D.by === undefined ? 'when' : mode === 'look' || !D.pic ? 'look' : 'ok';
+  if (m === 'cost') return { small: n + l.cost2, next: l.costs, as: m }; if (m === 'when') { D.gone = null; return { small: n + l.when, next: l.whens, as: m }; }
+  return m === 'look' ? { small: n + l.look, more: grid(D.pic || ''), as: m } : { more: card(), next: oks(), as: m };
 }
-const nearest = () => GOALS.filter(left).sort((a, b) => b.now / b.of - a.now / a.of)[0];
+const nearest = () => GOALS.filter(left).sort((a, b) => b.now / b.of - a.now / a.of)[0], none = () => { if (D) return help(); D = {}; return say(DONE.length ? T().noOpen : T().noGoal, { next: T().eg, as: 'name' }); }, closest = () => { const x = nearest(); if (!x) return none(); about = x; return say(T().goal(name(x), money(left(x), 0)), onward(x)); };
 let coming = 0;                                                                  // a new goal is on its way to the road: until it is there, a touch on the person does not begin another talk
 async function make() { const g = { en: D.name, ar: D.name, now: 0, of: D.of, pic: D.pic, auto: share(), ...(D.by ? { by: D.by } : {}) }; D = null; GOALS.push(g); coming = performance.now() + 900; await closeTalk(); bring(g); post({ type: 'made', v: g.en }); }
 
+// ── a goal that is already there ──
+// Its pause, its share, its amount, its date and its name change at once. Where money moves or a goal ends it says what will happen, and the last tap is yours
+const rests = (g) => say(T().rests(name(g)), { ...onward(g), yes: D ? '' : 'go' });
+const jobs = {
+  take(g, v) {
+    const l = T(), w = t().way, n = name(g); if (g.lock) return say(l.lock(n), onward(g)); if (!(g.now > 0)) return say(l.nothing(n), onward(g)); const x = Math.min(v || 0, g.now);
+    if (x) return say(x === g.now ? l.takeAll(money(x, 0), n) : l.takeV(money(x, 0), n), { next: [[w.takeB(fmt(x, 0)), 'get:' + x, 2], [l.other[0], 'take']], yes: 'get:' + x, as: 'take' });
+    return say(l.take(money(g.now, 0), n), { next: amounts(g.now, true).map((y) => [y === g.now ? w.all : fmt(y, 0), 'get:' + y]), as: 'take' });
+  },
+  put(g, v) {                                                                    // never more than the wallet holds, never more than the goal still needs
+    const l = T(), w = t().way, n = name(g), m = Math.floor(WALLET.now), most = Math.min(left(g), m), x = Math.min(v || 0, most), byCard = [w.card, 'card']; if (g.hold) return rests(g); if (m < 1) return say(l.purse0, { next: [[...byCard, 2], [l.can[1], 'new']], yes: 'card', as: 'put' });
+    const small = v > x && x === left(g) ? w.left.replace('{m}', money(x, 0)) : ''; if (x) return say(v > x && !small ? l.putAll(money(x, 0), n) : l.putV(money(x, 0), n), { small, next: [[w.put(fmt(x, 0)), 'pay:' + x, 2], v > x && !small ? byCard : [l.other[0], 'put']], yes: 'pay:' + x, as: 'put' });
+    return say(l.put(money(m, 0), n), { next: amounts(most).map((y) => [fmt(y, 0), 'pay:' + y]), as: 'put' });
+  },
+  hold(g) { if (g.hold) return rests(g); setHold(g, true); return say(T().paused(name(g)), onward(g)); },
+  go(g) { if (!g.hold) return steps.keep(); const less = setHold(g, false); return say(T().again(name(g)), { ...(less ? { small: T().auto(g.auto) } : {}), ...onward(g) }); },
+  drop(g) { const l = T(), n = name(g); return g.lock ? say(l.lock(n), onward(g)) : say(l.drop(n, g.now > 0 ? money(g.now, 0) : ''), { next: [[t().way.del, 'erase', 3], [l.keep, 'keep']], yes: 'erase', as: 'drop' }); },
+  left: (g) => say(T().left(name(g), money(g.now, 0), money(g.of, 0), money(left(g), 0)), onward(g)),
+  share: (g, x) => (typeof x === 'number' ? give(g, x) : raise(g, x)),              // x: how much, or true = less than now
+  edit(g, v) { return v ? alter(g, v) : say(T().fix2(name(g)), { next: [[T().other[0], 'ecost'], [T().other[1], 'ewhen'], [T().other[2], 'elook']], as: 'edit' }); },
+};
+// which goal is meant? With only one that fits there is nothing to ask. of: only those were named. v: how much, 'half' is half of what can be moved
+const fits = { take: (g) => g.now > 0 && !g.lock, put: (g) => !g.hold, hold: (g) => !g.hold, go: (g) => g.hold, drop: (g) => !g.lock, share: (g, x) => !g.hold && (x !== true || g.auto > 0), edit: () => true, left: () => true };
+function work(what, g, v, of = GOALS) {
+  const out = what === 'take', over1 = out && of === GOALS ? still() : []; if (!GOALS.length && !over1.length) return out ? cash() : none();
+  if (!g) { const L = [...over1, ...of.filter((x) => left(x) && fits[what](x, v))]; if (!L.length && of === GOALS) return out ? cash() : help(); if (L.length > 1) { todo = [what, v, L]; return say(T().which, { next: L.map((x) => x[S.lang]), as: 'which' }); } g = L[0] || of[0]; }
+  if (out && !left(g)) return over(g, { out: true });
+  if (v === 'half') v = Math.round((what === 'put' ? Math.min(left(g), WALLET.now) : g.now) / 2); about = g; return jobs[what](g, v);
+}
+const sizes = (g) => [0.9, 1.25, 1.5].map((k) => { const v = g.of * k, p = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; }).filter((v) => v > g.now && v !== g.of && !(g.lock && v < g.of)).map((v) => fmt(v, 0));
+// said as what it shall be, or by how much more or less: "raise it by 1,000", and "raise it 1,000" when that is less than it is anyway
+const aim = (g, q) => (q.step === 2 || (q.step === 1 && (q.less ? q.of <= g.now : q.of < g.of)) ? g.of + (q.less ? -q.of : q.of) : q.of);
+function size(g, v, by) {                                                          // another amount: more than what is saved already, and for a locked goal never less than it was. by: with another date, or null for none
+  const l = T(), n = name(g), again = { next: sizes(g), as: 'ecost' }; if (v <= g.now) return say(l.enough(money(g.now, 0), n), again); if (g.lock && v < g.of) return say(l.up(n), again); renew(g, { of: v, ...(by === undefined ? {} : { by: by || undefined, let: false }) }); return say(by ? l.both(n, money(v, 0), date(by, S.lang)) : l.aims(n, money(v, 0)), onward(g));
+}
+const due = (g, by) => { renew(g, { by: by || undefined, let: false }); return say(T().till(name(g), by ? date(by, S.lang) : ''), onward(g)); }, call = (g, n) => { renew(g, { en: n, ar: n }); return say(T().named(name(g)), onward(g)); };
+const year = (text) => { const y = /^\D*(20[2-9]\d)\D*$/.exec(text); return y ? [+y[1], 12] : undefined; };                                   // only a year: its end
+function alter(g, { text, q }) {                                                 // what is to be different, as far as it was said
+  const n = called(text), part = PART.find(([, r]) => r.test(text))?.[0]; if (n !== undefined) return n ? call(g, n) : steps.etitle(); if (part !== 'when' && q.big) return huge(); if (part !== 'when' && q.of) return size(g, aim(g, q), q.by);
+  if (q.by !== undefined) return due(g, q.by); if (q.gone) return passed(q.gone); if (part === 'pc') return raise(g); return part ? steps['e' + part]() : jobs.edit(g);
+}
+// money on its way to the bank: how much it is, and which of the four steps it has reached. What has just been sent is under review
+const sent = (L = [...DONE.filter((x) => x.out && x.out < 3).map((x) => [x.now, x.out]), ...(WALLET.held ? [[WALLET.held, Math.max(1, WALLET.step)]] : [])]) => (L.length ? { m: money(L.reduce((a, x) => a + x[0], 0), 0), n: Math.max(...L.map((x) => x[1])), at: L.every((x) => x[1] === L[0][1]) ? t().way.steps[L[0][1]] : '' } : null);
+const track = (y, g) => { const o = onward(g); return say(T().onway(y.m), { ...o, small: o.small || y.at }); };
+// a goal that is complete still has its money: to the wallet or to the bank
+function over(g, q) {
+  const w = t().way, l = T(), m = money(g.now, 0), ask = q.state || q.lost || q.next || (q.wh && (q.cash || q.bank)), off = q.quit || q.off || q.bye || (g.out === 1 && q.purse && !ask); if (g.out === 3 && (q.out || ask)) return say(t().pay.out(m), onward(null));
+  if (g.out && g.out < 3 && (q.out || off || ask)) { if (!off || D) return track(sent([[g.now, g.out]]), null); ended = g; return g.out > 1 ? say(l.fixed, onward(null)) : say(l.onway(m), { next: [[w.stop, 'undo', 2]], yes: 'undo' }); }
+  if (!(q.out || ask) || !g.kept || D) return say(l.done(name(g)), onward(null)); ended = g; const a = [w.purse, 'purse'], b = [w.bank, 'bank'];
+  return q.bank ? say(l.bankAll(m, name(g)), { next: [[...b, 2], a], yes: 'bank' }) : say(l.takeAll(m, name(g)), { next: [[...a, 2], b], yes: 'purse' });
+}
+const still = () => DONE.filter((g) => g.kept && !g.out);                          // completed goals that still have their money
+const purse = (fill) => { const v = WALLET.now, some = v >= 1, add = [t().add, 'top', some && !fill ? 0 : 2]; return say(some ? T().purse(money(v, v % 1 ? 2 : 0)) : T().purse0, D ? onward(null) : { next: some && !fill && GOALS.some((g) => !g.hold) ? [[t().pay.use, 'put'], add] : [add, [T().can[1], 'new']] }); };
+
+// somebody needs money: what the wallet has, and the goals. v: how much was asked for, it is remembered for the goal
+function cash(v) {
+  const l = T(), w = t().way, m = Math.floor(WALLET.now), out = [w.take, v ? 'take:' + v : 'take']; about = null; todo = ['take', v]; if (!GOALS.some((g) => fits.take(g)) && !still().length) return m < 1 ? purse() : say(l.purse(money(m, 0)), D ? onward(null) : { next: [[w.bank, 'wallet', 2], ...can(null)] });
+  return say(m < 1 ? l.need0 : l.need(money(m, 0)), D ? onward(null) : { next: m < 1 ? [[...out, 2]] : [[w.bank, 'wallet', 2], out], yes: m < 1 ? out[1] : '', as: 'cash' });
+}
+// how things work, in a sentence or two, with the button that fits
+function fact(k, x, v) {
+  const l = T(), w = t().way, any = GOALS.some((g) => fits.take(g)), out = [w.take, 'take']; if (k === 'need') return cash(v); if (x) about = x;
+  if (k === 'ready') return DONE.length ? say(l.ready(DONE.length, DONE.slice(0, 2).map(name)), onward(about)) : closest(); if (k === 'mile') { const v = mark(); return say(v ? l.mile(money(v, 0), money(Math.ceil(v - ever()), 0)) : l.mile0, onward(about)); }
+  if (k === 'long') { const y = sent(); return y?.n > 1 ? track(y, about) : say(y ? l.onway(y.m) + ' ' + l.long[2] : l.long[0] + ' ' + l.long[1], onward(about)); }
+  if (k === 'undo') return say(w.undoP, onward(about)); if (k === 'undel') return say(l.facts.drop, onward(null)); if (k === 'short') return say(l.facts.short, D ? onward(null) : { next: [[t().add, 'top', 2], [l.can[1], 'new']] }); if (k === 'send') return say(l.long[1], D ? onward(null) : { next: [...(WALLET.now >= 1 || WALLET.held ? [[w.bank, 'wallet', 2]] : []), ...can(about)] }); if (k === 'out') about = null;
+  if (k === 'tight') { const y = D ? null : about; if (y ? y.hold : !GOALS.some((g) => left(g) && !g.hold)) return y ? say(l.facts.hold, onward(y)) : purse(); return say(l.tight(y ? name(y) : ''), D ? onward(null) : { next: [[w.pause, 'hold', 2], ...((y ? fits.take(y) : any) ? [out] : []), [l.can[1], 'new']], yes: 'hold' }); }
+  return say(l.facts[k], D || !/^(?:out|hold)$/.test(k) || (k === 'hold' && about?.hold) ? onward(about) : { next: [...(k === 'hold' ? [[w.pause, 'hold']] : any ? [out] : []), [l.can[1], 'new']] });
+}
+
+// is it in time? What was planned is its date. One that has passed gets a new one, as on the road
+function plan(g) {
+  if (!g) return none(); about = g; const l = T(), n = name(g); if (late(g) && !D) return passed(g.by, soon(), n);
+  return g.by ? say(l.plan(n, date(g.by, S.lang), money(left(g), 0)), onward(g)) : say(l.nodue(n), D ? onward(g) : { next: [[l.dated, 'ewhen'], ...can(g)] });
+}
+
 // ── answering ──
-function give(g, pc) { const n = g === about ? '' : name(g); about = g; const most = g.auto + free(); if (pc > g.auto && !free()) return say(T().none, { next: can(g) }); const b = setShare(g, pc); return say(pc > most ? T().most(b, n) : t().way.raised(b, n), { next: [[T().can[1], 'new']] }); }
+function give(g, pc) { if (g.hold) { about = g; return rests(g); } const n = g === about ? '' : name(g); about = g; const most = g.auto + free(); if (pc > g.auto && !free()) return say(T().none, { next: can(g) }); const b = setShare(g, pc); return say(pc > most ? T().most(b, n) : t().way.raised(b, n), { next: [[T().can[1], 'new']] }); }
 function raise(g, less) {                                                          // less: only smaller shares to choose from
-  if (!g) return help(); const n = g === about ? '' : name(g); about = g; const top = g.auto + free(); if (less && g.auto) return say(T().raise(g.auto, n), { next: [...new Set([g.auto - 5, Math.floor(g.auto / 10) * 5, 0].filter((v) => v >= 0 && v < g.auto))].slice(0, 3).map((v) => v + '%'), as: 'raise' }); if (!free()) return say(T().none, { next: can(null) }); return say(T().raise(g.auto, n), { next: [...new Set([g.auto + 10, g.auto + 20, top].filter((v) => v <= top))].slice(0, 3).map((v) => v + '%'), as: 'raise' }); }
+  if (!g) return work('share', null, less); if (g.hold) { about = g; return rests(g); } const n = g === about ? '' : name(g); about = g; const top = g.auto + free(); if (less && g.auto) return say(T().raise(g.auto, n), { next: [...new Set([g.auto - 5, Math.floor(g.auto / 10) * 5, 0].filter((v) => v >= 0 && v < g.auto))].slice(0, 3).map((v) => v + '%'), as: 'raise' }); if (!free()) return say(T().none, { next: can(null) }); return say(T().raise(g.auto, n), { next: [...new Set([g.auto + 10, g.auto + 20, top].filter((v) => v <= top))].slice(0, 3).map((v) => v + '%'), as: 'raise' }); }
 const help = () => say(T().help, onward(about)), change = () => say(T().fix, { next: [[T().other[0], 'cost'], [T().other[1], 'when'], [T().other[2], 'look']], as: 'fix' });
-const PART = [['cost', /\b(?:amount|price|costs?)\b|مبلغ|السعر|سعره|التكلفة/i], ['when', /\b(?:date|deadline)\b|تاريخ|موعد/i], ['look', /\b(?:picture|image|photo)\b|صور[ةهت]/i], ['pc', /\b(?:share|percent(?:age)?)\b|حص[ةهت]|نسب[ةهت]/i]], full = () => D.name && D.of && D.by !== undefined && D.pic;
+const PART = [['cost', /\b(?:amount|price|costs?|target)\b|مبلغ|سعر|تكلف|يكلف/i], ['when', /\b(?:date|deadline|extend|postpone|delay|prolong|push back|more time)\b|تاريخ|موعد|مدّ?د|تمديد|تأجيل|أجّ?ل/i], ['look', /\b(?:picture|image|photo)\b|صور[ةهت]/i], ['pc', /\b(?:share|percent(?:age)?)\b|حص[ةهت]|نسب[ةهت]/i]], full = () => D.name && D.of && D.by !== undefined && D.pic;
 const worn = (p) => { if (about.pic === p) return say(T().goal(name(about), money(left(about), 0)), { next: can(about) }); dress(about, p); return say(T().worn(name(about)), { more: plate(p, name(about), `${money(about.now, 0)} ${t().of} ${money(about.of, 0)}`), next: can(about) }); };
 const steps = {                                                                  // what a button means
-  new: () => { D = {}; return next(); }, raise: () => raise(about), make, cost: () => say(T().cost2, { next: T().costs, as: 'cost' }), when: () => say(T().when, { next: T().whens, as: 'when' }), look: () => say(T().look, { more: grid(D?.pic), as: 'look' }), title: () => say(T().name2, { as: 'title' }),
+  new: () => { D = {}; return next(); }, raise: () => raise(about), make, cost: () => say(T().cost2, { next: T().costs, as: 'cost' }), when: () => { D.gone = null; return say(T().when, { next: T().whens, as: 'when' }); }, look: () => say(T().look, { more: grid(D?.pic), as: 'look' }), title: () => say(T().name2, { as: 'title' }),
   pc: () => { const s = share(), top = free(); return top ? say(T().raise(s), { next: [...new Set([s + 10, s + 20, top].filter((v) => v <= top))].slice(0, 3).map((v) => v + '%'), as: 'pc' }) : say(T().none, { next: [[t().create, 'make', 1]], as: 'ok' }); },
+  then: () => { if (!D) return due(about, dated); D.by = dated; D.gone = null; return next(); },
+  // the goal one speaks of: ask for what is new, then do it
+  ecost: () => say(T().cost2, { next: sizes(about), as: 'ecost' }), ewhen: () => say(T().when, { next: T().whens, as: 'ewhen' }), elook: () => say(T().look, { more: grid(about.pic), as: 'pic' }), etitle: () => say(T().name2, { as: 'etitle' }),
+  take: (v) => work('take', about, v), put: () => work('put', about), hold: () => work('hold', about), go: () => work('go', about), edit: () => work('edit', about), keep: () => say(T().goal(name(about), money(left(about), 0)), onward(about)),
+  // your tap: the talk closes and it happens on the road, where one can see it
+  pay: (v) => lead(about, 'pay', v), get: (v) => lead(about, 'get', v), erase: () => lead(about, 'drop', true), card: () => lead(about, 'card'), purse: () => lead(ended, 'purse'), bank: () => lead(ended, 'bank'), undo: () => lead(ended, 'undo'),
+  top: () => closeTalk().then(() => addMoney()), cards: () => closeTalk().then(() => visit('cards')), wallet: () => closeTalk().then(() => walletBox(!WALLET.step)),
 };
+const step = (to) => { const [k, v] = to.split(':'); return steps[k](v === undefined ? undefined : +v); };
+// the words of a button, typed, mean what the button means. L: what is offered, [text, step]. An amount that would move at once is still asked about
+const button = (text, L) => { const s = plainly(text); return (s && L.find(([x, to]) => to && plainly(x) === s && (to === onYes || !/^(?:get|pay):/.test(to)))?.[1]) || ''; };
 // in the middle of a new goal somebody may speak of something else. 'ask': it gets an answer and what was open stays open; 'do': another goal is to change, the new one is dropped
 const into = (text) => look(/(?:\binto|\bto|إلى|الى)\s+(.+)$/i.exec(text)?.[1] || ''), PIC = /\b(?:picture|image|photo|icon)\b|صور[ةهت]|[أا]يقون[ةهت]/i, TIP = /recommend|advi[cs]e|نصيح|نصح/i, OF = /\b(?:of|for)\s+(?:the|my)\b|(?:صور[ةه]|مبلغ|تاريخ|موعد|اسم|حص[ةه]|نسب[ةه])\s+(?:ال|هدف)/i;
 function aside(text, q, g, past) {
-  const n = text.trim().split(/\s+/).length, it = sure(text, GOALS), part = PART.some(([, r]) => r.test(text)), mine = mode === 'ok' || mode === 'fix' || mode === 'pc';
-  if (mode === 'title' || q.make || (q.no && n < 4) || (mine && (q.yes || [it, past].some((x) => x && x.pic === D.pic)))) return ''; if (past || q.out) return 'ask'; if (mode === 'name' && q.turn) return 'do';
-  if (q.pay && q.num && it && q.pc === undefined) return 'ask'; if (q.of || q.by !== undefined) return ''; if ((q.thx || q.hi || q.salam) && !q.pic && !q.thing && !g && n < 6) return 'ask';
+  const n = text.trim().split(/\s+/).length, it = sure(text, GOALS), part = PART.some(([, r]) => r.test(text)), mine = mode === 'ok' || mode === 'fix' || mode === 'pc' || mode === 'gone';
+  if (it && (q.halt || q.hold) && !q.make) return 'ask'; if (mode === 'title' || q.make || (q.no && n < 4) || (mine && (q.yes || [it, past].some((x) => x && x.pic === D.pic)))) return ''; if (q.bye === 2 && !it) return ''; if (q.fact || past || q.out || q.card || q.state || q.lost || q.charge || q.room || q.won || q.acct || (q.give && (!D.name || mode === 'when' || mode === 'look' || (mode === 'ok' && !q.want))) || (q.purse && !q.pic && !q.of)) return 'ask'; if (mode === 'name' && q.turn) return 'do';
+  if (q.pc === undefined && ((q.pay && q.num) || (q.pays && (q.of || q.few))) && it) return 'ask'; if (it && q.set && q.of > 100 && it.pic !== D.pic) return 'ask'; if (q.of || q.by !== undefined || q.big || q.gone) return ''; if (q.go && it?.hold) return 'ask'; if ((q.thx || q.hi || q.salam) && !q.pic && !q.thing && !g && n < 6) return 'ask';
   if (!g && (q.wh || !q.pic) && (q.list || q.sum || q.how || (q.near && (q.wh || TIP.test(text))))) return 'ask'; if (it && q.drop) return 'ask'; if (it && (((q.raise || q.rest) && !q.wh) || (q.turn && (!mine || OF.test(text))))) return 'do';
   return (q.wh || (q.ask && it && mode !== 'look')) && !(mine && part) ? 'ask' : '';
 }
-function answer(text) {                                                            // past: something is asked of a goal that is already complete
-  const q = wish(text); if (q.top && sure(text, GOALS)) q.raise = true;                // the car comes first: a higher share
-  const l = T(), g = mean(text, GOALS, DONE), old = !q.make && (g ? !left(g) && g : sure(text, DONE)), past = old && ((!q.of && (q.wh || q.left || q.raise || q.turn || q.drop)) || (q.pay && q.num)) ? old : null, off = D ? aside(text, q, g, past) : ''; if (off && (off === 'do' || !D.name)) { D = null; mode = ''; }
+function answer(text) {                                                            // past: something is asked of a goal that is already complete. at: the completed goal one stands at, as long as one speaks of no other
+  const q = wish(text), many1 = text.trim().split(/\s+/).length, few = q.nah === 1 || q.aye || many1 < 4, src = source(text); if (q.top && sure(text, GOALS)) q.raise = true;                // the car comes first: a higher share
+  if (!q.out && !q.pays && !q.make && !q.a && !q.buy && (q.of || q.few) && src && /(?:^|\s)(?:from|out of|من)\s/i.test(text) && (sure(src, GOALS) || sure(src, DONE))) q.out = true;      // "500 from the car"
+  if (!D && mode === 'which' && todo?.[0] === 'take' && q.purse && !q.pays && !q.wh) q.out = q.mine = true;                                    // not from a goal, "from my wallet"
+  const l = T(), from = (q.out && src) || text, g = mean(from, GOALS, DONE) || (from !== text ? mean(text, GOALS, DONE) : null), old = !q.make && (g ? !left(g) && g : sure(from, DONE) || ((from !== text || !(D || q.a || q.buy)) && mean(from, DONE))), past = old && ((!q.of && (q.wh || q.left || q.raise || q.turn || q.drop || q.hold || q.halt || q.bye || q.nay || q.dear || q.done || q.lost || q.state)) || (!q.of && (q.ask || q.next || ((q.purse || q.bank) && !q.mine) || ((old.kept || old.out) && few && !q.a && !q.buy))) || (q.pay && q.num) || q.out || (q.quit && old.out) || (q.set && q.of && !q.wish)) ? old : null;
+  if (!D && /^(?:undo|wallet)$/.test(onYes) && q.off && !q.nay && few && !g) return step(onYes);                                         // "cancel", as the button says
+  // yes to what was asked, but not when another thing is named: "ok, delete it" is no yes to taking money out
+  const odd = (q.drop && onYes !== 'erase') || (q.hold && onYes !== 'hold') || (q.out && !/^(?:get|take|purse|bank|undo|wallet)/.test(onYes)) || (q.pays && !/^(?:pay|put|card|top|purse|bank)/.test(onYes)) || (q.bank && onYes === 'purse') || (q.purse && !q.mine && onYes === 'bank');
+  if (!D && onYes && few && !g && !q.of && q.by === undefined && !q.gone) { if (q.yes && !q.no && !odd) return step(onYes); if ((q.no || q.stop) && about) return mode === 'gone' ? steps.ewhen() : steps.keep(); }
+  const apart = q.hold || q.halt || q.drop || q.edit || q.turn || q.due || q.when || q.list || q.sum || q.go || q.card || q.lock || q.near || q.left || q.bye || q.nay || q.how || q.hint || q.wh || q.ask || q.fact || q.make || q.a || q.buy;      // a wish of its own, no answer to what was asked
+  if (!D && !g && !q.fact && q.long && (mode === 'take' || mode === 'cash')) return fact('long', about);
+  if (!D && about && (mode === 'take' || mode === 'put') && few && !g && !q.of && !q.few && q.edit && PART[0][1].test(text)) return work(mode, about);      // "another amount"
+  if (!D && about && (mode === 'take' || mode === 'put') && !apart) {               // one part of what was asked is to be different: another goal, the card, more or less
+    const n = q.all ? Infinity : q.of || q.few || +onYes.split(':')[1] || undefined; if (mode === 'put' && !g && q.bycard) return steps.card();
+    if (g && g !== about && left(g) && !q.raise && !(mode === 'take' ? q.pays : q.out) && (!(q.out || q.pays) || /\b(?:instead|rather|it|that)\b|بدل|احسن|أحسن/i.test(text)) && many1 < 7) return work(mode, g, n); if (!g && few && (q.raise || q.less) && q.pc === undefined && !q.of && !q.few) return work(mode, about);
+  }
+  if (!D && mode === 'cash' && todo && !apart && !q.raise && !q.pays && !q.thing && !(q.no && !g && !q.of && !q.few)) {   // somebody needs money: from which goal, and how much?
+    const n = q.all ? Infinity : q.of || q.few || todo[1]; if (g && left(g) && many1 < 7) return work('take', g, n); if (!g && !q.bank && !q.purse && !q.own && (q.out || (n && few && n > WALLET.now))) return work('take', null, n); if (!g && n && few && !q.own && !q.bank && !q.purse) return cash(n);
+  }
+  if (!D && ended && /^(?:purse|bank)$/.test(onYes) && !g && !q.ask && !q.wh) {     // to the wallet or to the bank? "To my bank" is the same as the button. A completed goal gives all of it at once: "only 500" and "no, to my wallet" ask again
+    if ((q.bank || (q.purse && !q.mine)) && !q.of) return q.no ? over(ended, { out: true, bank: q.bank }) : steps[q.bank ? 'bank' : 'purse']();
+    if ((q.of || q.few || q.half) && !q.a && !q.buy && !q.pic && few) return over(ended, { out: true, bank: onYes === 'bank' });
+  }
+  if (!D && q.nah === 2 && !g && !stood) return !about ? help() : onYes && onYes !== 'erase' ? steps.keep() : work('drop', about);      // "I don't want it": the goal one speaks of, or what was just asked
+  const off = D ? aside(text, q, g, past) : ''; if (off && (off === 'do' || !D.name)) { D = null; mode = ''; }
   if (q.rel && !(D && off)) { const x = D ? share() : (g || about)?.auto; if (x !== undefined && (q.rel === 1 || q.pc <= x)) q.pc = Math.max(0, Math.min(100, x + (q.less ? -q.pc : q.pc))); }      // by so much, not to so much
   if (D && !off) {                                                                       // in the middle of a new goal
     const only = !q.of && q.by === undefined;                                    // without a new amount or date
-    if (q.make && q.name && ['cost', 'when', 'look', 'pc'].includes(mode)) { D = {}; mode = 'name'; }
+    if ((q.bye === 2 || q.end || q.nah === 2) && only) { D = null; return q.fact === 'tight' ? fact('tight') : help(); } if (q.nay && only && mode !== 'title') return next();
+    if (q.make && q.name && ['cost', 'when', 'look', 'pc', 'gone'].includes(mode)) { D = {}; mode = 'name'; }
+    if (q.big) { merge(q); return D.name ? huge() : next(); } if (mode === 'when' && q.by === undefined) { const y = year(text); if (y && gone(y) && !q.gone) q.gone = y; } if (q.gone && q.by === undefined && mode !== 'title') { if (mode === 'when') delete q.of; merge(q); return next(); }
+    if (mode === 'gone' && only) { if (q.yes && !q.no) return steps.then(); if (q.no || PART[1][1].test(text)) return steps.when(); if (q.idk) { D.by = null; D.gone = null; return next(); } return passed(D.gone); }
     if (mode === 'ok' || mode === 'fix') {                                       // it is put together: yes, no, or what should be different
       const n = q.make ? undefined : called(text), part = PART.find(([, r]) => r.test(text))?.[0]; if (n !== undefined) { if (!n) return steps.title(); D.name = n; return next(); }
       const p = into(text) || q.pic; if (part === 'look' && p && p !== D.pic) { D.pic = p; return next(); } if (part && only && q.pc === undefined) return steps[part](); if (q.drop && only) { D = null; return help(); }
       if (mode === 'ok' && only && q.yes && !(q.make && q.name)) return make(); if (q.name && (q.make || (q.fresh && q.pic && q.pic !== D.pic))) { D = {}; mode = 'name'; }
     }
-    if (q.no && only && text.trim().split(/\s+/).length < 4) {                  // "no" means something else after every question
+    if (q.no && only && few) {                                                   // "no" means something else after every question
       if (!q.quit && mode === 'ok') return change(); if (!q.quit && mode === 'when' && !full()) { D.by = null; return next(); } if (full() && mode !== 'ok' && mode !== 'fix') return next(); D = null; return help();
     }
     if (mode === 'fix' && only && q.pc === undefined && !q.yes) return change();
     if (mode === 'title') { const n = called(text) || clip(text); if (!n) return steps.title(); D.name = n; return next(); }
     if (mode === 'pc') { const v = q.pc ?? (q.of <= 100 ? q.of : undefined); if (v === undefined) return steps.pc(); D.pc = v; return next(); }
+    if ((mode === 'cost' || mode === 'when' || mode === 'look') && (q.turn || q.edit) && only && q.pc === undefined) { const p = PART.find(([, r]) => r.test(text))?.[0]; if (p && p !== mode) return steps[p](); }      // "change the amount" while something else is asked
     if (mode === 'cost' && !q.of) { if (q.by !== undefined) D.by = q.by; return steps.cost(); }
-    if (mode === 'when') { const y = /^\D*(20[2-9]\d)\D*$/.exec(text); if (q.by === undefined) q.by = q.idk ? null : wish('in ' + text).by; if (q.by === undefined && y) { D.by = [+y[1], 12]; return next(); } if (q.by === undefined) return steps.when(); D.by = q.by; return next(); }
+    if (mode === 'when') { if (q.by === undefined) q.by = q.idk ? null : wish('in ' + text).by ?? year(text); if (q.by === undefined) return steps.when(); D.by = q.by; return next(); }
     if (mode === 'look') { const p = look(text) || (q.idk ? 'gift' : null); if (!p) return steps.look(); D.pic = p; return next(); }
     if (mode === 'name' && !q.of && (!q.name || ((q.ask || q.hint || (q.yes && text.trim().split(/\s+/).length < 3)) && !q.pic))) return steps.new(); merge(q); return next();
   }
-  if (past) return say(l.done(name(past)), onward(null)); if (q.out && !q.make) return help();
-  const other = q.wh || q.list || q.sum || q.how || q.near || q.hint || q.thx || q.hi || q.salam || q.drop || q.turn || q.less || (q.raise && sure(text, GOALS)) || (q.pay && q.num);      // a request, not the choice of a picture
-  if (mode === 'pic' && about && !q.make && !q.of && !other) { const p = look(text); if (p) return worn(p); if (q.no) return help(); if (q.name && !q.raise && !q.edit && !q.want && text.trim().split(/\s+/).length < 4) return say(l.look, { more: grid(about.pic), as: 'pic' }); }
-  if (!D && !q.make && (g || about) && PIC.test(text) && !q.of) {      // another picture for a goal that is already there
+  if (mode === 'which' && todo && !D) { const x = todo[2]?.find((y) => !left(y) && [y.en, y.ar].includes(text.trim())); if (x) { todo = null; return over(x, { out: true }); } }
+  if (past) return over(past, !q.of && !q.wh && !q.fill && (q.bank || q.purse) ? { ...q, out: true } : q);
+  const at = !D && !about && !g && !q.make && !q.mine ? stood : null; if (at) {
+    const cash = (at.kept || at.out) && (!q.fact || q.fact === 'need') && (q.out || q.fact || q.give || q.lost || q.state || (q.bank && (q.pays || q.ask)) || q.won || (at.kept && (q.next || ((q.left || q.wh) && q.inside))) || (at.out && ((q.quit && (q.this || q.req)) || q.bye || (q.purse && !q.ask && !q.wh && !q.pays) || (q.stands && (q.ask || q.wh || few)))) || (at.kept && !at.out && q.purse && !q.ask && !q.pays && !q.fill && few));
+    if (cash || (!q.fact && !q.of && !q.purse && !q.list && !q.sum && !q.long && (q.this || q.done ? q.hold || q.halt || q.drop || q.endit || q.raise || q.turn || q.edit || q.due || q.when || q.lock || q.pays || q.go || q.done || q.left : q.left && text.trim().split(/\s+/).length < 6))) return over(at, cash ? { ...q, out: true } : q);
+    if (q.long && !q.fact && !q.of && !q.done) return fact('long');
+  }
+  if (q.acct && !g) return help(); if (q.won && !g) return !D && about ? jobs.left(about) : fact('full');
+  const it = sure(text, GOALS), here = !D && about, idle = (!mode || mode === 'cash') && !onYes, v = q.all || (q.rest && q.purse) ? Infinity : q.of || q.few, asks = q.wh || q.list || q.sum || q.how || q.near || q.hint || q.thx || q.hi || q.salam || q.drop || q.turn || q.less || q.out || q.hold || q.purse || q.card || (q.halt && it) || (q.raise && it), other = asks || (q.pay && q.num);      // a request, not the choice of a picture or the answer to a question
+  const to = it || g, many = !D && !q.out && !q.make ? both(text, GOALS) : []; if (q.fact && (!to || (!it && q.fact === 'need') || /^(?:fee|bank|undo|undel|fail|short|back|total|many|miss|full|tight)$/.test(q.fact)) && !(q.card && q.fact === 'tight')) return fact(q.fact, /^(?:fee|bank)$/.test(q.fact) && to && /\bfees?\b|رسوم/i.test(`${to.en} ${to.ar}`) ? null : to); if (q.room) return it ? work('put', it) : purse();
+  if (q.charge) return say(l.off, D ? onward(null) : { next: [[t().nav.cards, 'cards', 2]], yes: 'cards' });
+  if (here?.hold && (idle || onYes === 'go') && !g && !q.of && q.why && many1 < 7) return fact('hold', here);
+  if (here && idle && !g && !q.of) { if (q.undo && here.hold) return work('go', here); if (q.endit) return work('drop', here); if (q.next && late(here)) return plan(here); if (q.been && !q.ask && !q.wh) return here.hold ? rests(here) : say(l.moving(name(here)), onward(here)); }
+  if (!D && idle && !g && q.stop) return fact('tight', about); if (!D && !g && q.hold && q.which && (q.wh || q.ask)) { const L = GOALS.filter((x) => x.hold); if (L.length === 1) about = L[0]; return L.length > 1 ? work('go') : L.length ? rests(L[0]) : say(l.moving(''), onward(about)); }          // nothing is asked at the moment: "stop" is about saving, "undo" about the pause, "close it" about the goal
+  if (q.split && (q.of || q.few) && !D && !q.make && (many.length > 1 || q.every || q.list)) return work('put', null, undefined, many.length > 1 ? many : undefined);
+  if (!D && q.nay) { const x = to || here; if (!x) return help(); about = x; return say(l.stays(name(x)), onward(x)); }
+  if (!D && q.bye && !q.of && q.by === undefined && (to || (here && (q.bye === 2 || (q.this && idle))))) return work('drop', to || here);
+  if (!D && q.dear && !q.of && !q.wh && !q.ask && (it || (here && !g))) { about = it || here; return steps.ecost(); }
+  if (!D && q.go && !q.of && !(q.fin && it) && !GOALS.some((x) => x.hold)) return say(l.moving(to ? name(to) : ''), onward(to || about));
+  if (mode === 'which' && todo && !D) { const x = GOALS.find((y) => [y.en, y.ar].includes(text.trim())) || (asks || q.pays ? null : g), [what, how, of] = todo; if (x) { todo = null; return work(what, x, how); } if (q.no && few) { todo = null; return help(); } if (q.all && few) return work(what, null, how, of); }
+  if (mode === 'pic' && about && !q.make && !q.of && !other) { const p = look(text); if (p) return worn(p); if (q.no) return help(); if (q.name && !q.raise && !q.edit && !q.want && few) return say(l.look, { more: grid(about.pic), as: 'pic' }); }
+  if (here && !g && !asks && !q.make) {                                         // the answer to what was asked about a goal that is already there
+    if (mode === 'ecost') { if (q.big) return huge(); if (v) return size(about, q.of ? aim(about, q) : v); return q.no ? steps.keep() : steps.ecost(); }
+    if (mode === 'ewhen') { const y = q.by === undefined && !q.gone ? year(text) : undefined, by = q.by !== undefined ? q.by : q.idk ? null : wish('in ' + text).by ?? (y && !gone(y) ? y : undefined); if (by !== undefined) return due(about, by); if (q.gone || y) return passed(q.gone || y); return q.no ? steps.keep() : steps.ewhen(); }
+    if (mode === 'etitle') { const n = called(text) || clip(text); return n && !q.no ? call(about, n) : steps.keep(); }
+    if (mode === 'edit') { if (q.no) return steps.keep(); if (!q.own || PART.some(([, r]) => r.test(text))) return alter(about, { text, q }); }
+    if ((mode === 'take' || mode === 'put') && (v || q.half) && !q.pc && !(q.own && (q.a || q.buy)) && !(mode === 'take' && q.adds)) return work(mode, about, q.half ? 'half' : v);
+  }
+  if (q.give && !to) return cash(v);
+  if (mode === 'raise' && about && !asks && (q.pc !== undefined || (q.of && q.of <= 100))) return give(g || about, q.pc ?? q.of);
+  const bad = COLLECT.bad || COLLECT.top; if (q.card || (q.retry && !g && (bad || q.wh || q.ask)) || (bad && !g && !q.of && (q.failed || q.charged || q.fear || (q.cards && (q.wh || q.ask))))) return say(COLLECT.bad ? (wallet.get(wallet.def)?.l4 === COLLECT.bad ? l.card : l.cardOn) : COLLECT.top ? l.cardTop : q.fact || q.retry || /insufficient|enough|كاف|كفي|رصيد|\bif\b|لو|اذا/i.test(text) ? l.facts.card : l.cardOk, D ? onward(null) : { next: [...(COLLECT.bad && wallet.get(wallet.def)?.l4 === COLLECT.bad ? [[t().change, 'cards', 2]] : COLLECT.top ? [[t().add, 'top', 2]] : []), ...can(about)] });
+  if (q.cards && !g && !q.of && !q.make && !q.out) return say(l.cards, D ? onward(null) : { next: [[t().nav.cards, 'cards', 2]], yes: 'cards' });
+  if ((q.out || q.bank || q.req || (idle && !about && (q.off || q.undo) && sent())) && (q.quit || q.off || q.revert || (q.halt && sent())) && !D && !g) {      // a request to the bank can be cancelled until it is approved
+    const x = DONE.find((y) => y.out === 1), own = WALLET.held && WALLET.step < 2; ended = x || null; if (x || own) return say(l.onway(money(x ? x.now : WALLET.held, 0)), { next: [[t().way.stop, x ? 'undo' : 'wallet', 2]], yes: x ? 'undo' : 'wallet' }); return say(WALLET.held || DONE.some((y) => y.out === 2) ? l.fixed : l.noway, onward(about));
+  }
+  if ((q.state || q.lost || (q.bank && (q.wh || q.ask)) || (q.stands && !D && !about && (q.wh || q.ask || few) && sent())) && !q.of && !g) {                    // where is it, how far is it, when will it be there? Without a request: where the money is
+    const y = sent(), x = DONE.find((z) => z.out === 3); if (y) return track(y, about); if (q.lost) return say(l.total(money(saved(), 0)) + (WALLET.now >= 1 ? ' ' + l.purse(money(Math.floor(WALLET.now), 0)) : ''), onward(about)); if (q.state) return say(x ? t().pay.out(money(x.now, 0)) : l.noway, onward(about));
+  }
+  const key = it || (g || q.a || q.buy || text.trim().split(/\s+/).length > 5 ? null : here || GOALS.find((x) => x.lock)); if (q.lock && key && !D && !q.make && !q.of && !q.out && !q.drop) { about = key; return key.lock ? say(l.lock(name(key)), onward(key)) : q.ask || !it ? say(l.open(name(key)), onward(key)) : steps.keep(); }
+  if (((q.out && (q.bank || q.mine)) || (q.bank && !q.mine && (q.pays || q.wh))) && !g) return (WALLET.now < 1 || v > WALLET.now) && !WALLET.held ? cash(v === Infinity ? 0 : v) : say(WALLET.now >= 1 ? l.purse(money(WALLET.now, 0)) : l.purse0, D ? onward(null) : { next: [[t().way.bank, 'wallet', 2], ...can(null)] });
+  if (!D && !q.make && (g || about) && PIC.test(text) && !q.of && !q.out && !q.pays) {      // another picture for a goal that is already there
     about = g || about; const p = into(text); return p && p !== about.pic ? worn(p) : say(l.look, { more: grid(about.pic), as: 'pic' });
   }
-  if (q.edit && !q.make && !q.raise && (!q.of || PART.some(([, r]) => r.test(text)))) return help();
+  const fin = it && q.fin && !it.hold && !q.wh && !q.ask && !q.of && q.by === undefined && !q.raise, put = q.pc === undefined && (!q.rest || q.purse) && !q.where && !q.make && (fin || (q.purse && it && !q.wh && !q.ask) || q.put || (q.add && !g) || (q.pay && (q.num || q.few || q.cash) && (it || (g && !q.a && !q.buy) || (here && !q.own))) || (q.pays && it && v) || (q.into && here && !g && !q.own)), stop = q.hold || (q.halt && (it || q.all)), later = q.later && (it || here) && !q.of && !q.make;
+  const sized = q.of > 100 && !q.make && !q.wh && (q.set ? it || (!q.pic && !q.own) : (it || (here && !q.own && /target|هدف|المبلغ/i.test(text))) && PART[0][1].test(text) && !q.wish);          // it shall cost something else: "change it to 5,000", "the car costs 9,000"
+  const job = q.make ? '' : q.out ? 'take' : stop ? 'hold' : q.go && !q.of && GOALS.some((x) => x.hold) ? 'go' : (q.drop || (q.off && it)) && !q.of ? 'drop' : put ? 'put' : sized || (later && q.by === undefined && !q.gone) ? 'edit' : q.edit && !q.raise && (!q.of || (here && !q.own) || PART.some(([, r]) => r.test(text))) ? 'edit' : '';
+  if (job) {                                                                       // all: all goals, many: several of them. One after the other, so the question is which one
+    const all = q.every > (job === 'hold' || job === 'go' || job === 'drop' ? 0 : 1), x = many.length > 1 && job !== 'edit' ? null : g || (all ? null : about); if (D && job !== 'hold' && job !== 'go') return say(l.then, onward(null)); if (job === 'hold' && q.been && !q.ask && x && !x.hold) return say(l.moving(name(x)), onward(x)); if (job === 'hold' && q.wh && x && !x.hold) { about = x; return say(l.facts.hold, D ? onward(x) : { next: [[t().way.pause, 'hold', 2], ...can(x)] }); }
+    return work(job, job === 'go' && !x?.hold ? null : x, job === 'edit' ? { text, q } : q.half && !q.of && job === 'take' ? 'half' : q.half && !q.of && job === 'put' ? (q.purse ? Math.round(WALLET.now / 2) : 'half') : fin && !v ? Infinity : v, many.length > 1 ? many : undefined);
+  }
+  if ((q.due || (q.when && (q.wh || q.ask))) && !q.make && !q.of && q.by === undefined && !q.gone && !q.bank && !q.how) {          // which one is late, and what that means: the one that is late, wherever one stands
+    const x = q.due && (here && late(here) ? here : GOALS.find((y) => late(y))); if (q.due && !g && (q.which || q.why)) return x ? plan(x) : say(q.why ? l.facts.miss : l.nolate, onward(about)); return plan(it || g || here || x || nearest());
+  }
+  if (q.purse && !q.make && !q.buy) return purse(q.fill);
+  if (!D && !g && !q.make && !q.of && !q.wh && !q.ask && ((q.saves && q.pc === undefined) || (q.raise && (q.every === 2 || (q.part && !about))))) return about && !q.every ? raise(about, q.less) : work('share', null, q.pc ?? q.less);
+  if (!D && it && !q.make && !q.buy && !q.of && !q.wh && !q.ask && (q.by !== undefined || q.gone)) { about = it; return q.by !== undefined ? due(it, q.by) : passed(q.gone); }
   if (!q.make && !q.of && !q.pic && !q.thing && !g && text.trim().split(/\s+/).length < 6) {      // a kind word gets one back
     if (q.salam) return say(l.salam, onward(about)); if (q.thx) return say(l.thx, onward(about)); if (q.hi) return say(l.hi, onward(about));
   }
   if (q.sum && !g && !q.make && !q.of) return say(l.total(money(saved(), 0)), onward(about));
-  if (q.where && !g && !q.make) { const x = nearest(); if (x) { about = x; return say(l.goal(name(x), money(left(x), 0)), onward(x)); } }
+  if (q.where && !g && !q.make) return closest();
   if (q.how && !g && !q.make && !q.of && q.pc === undefined) return say(t().cards.howT, onward(about));
-  if (!q.make && q.pc === undefined && ((q.pay && q.num && g) || q.put)) { about = g || about; return say(l.pay(t().add), onward(about)); }
   if (!D && q.hint && !g && !q.of && !q.pic && q.by === undefined) return steps.new();
-  if (mode === 'raise' && about && (q.pc !== undefined || (q.of && q.of <= 100))) return give(g || about, q.pc ?? q.of);
+  if (here && !g && !q.make && !q.own && !q.pic && !q.of && (q.by !== undefined || q.gone)) return q.by !== undefined ? due(about, q.by) : passed(q.gone);      // by June: the date of the goal one speaks of
   if (!q.make && !q.of) {                                                        // about a goal that is already there
+    if (!D && q.told && (g || about)) { const x = g || about; if (q.pc === x.auto || q.pc !== Math.round((x.now / x.of) * 100)) return raise(x); about = x; return jobs.left(x); }          // a percentage that is only spoken of changes nothing
     if (!D && q.rest && g) { if (free()) return give(g, g.auto + free()); about = g; return say(l.none, { next: can(g) }); } if (q.part && q.spare && !g) return say(t().way.rest(free()) + '.', onward(about));
-    if (q.drop) return help(); if ((q.near || (q.wh && q.raise && !about)) && !g) { const x = nearest(); if (x) { about = x; return say(l.goal(name(x), money(left(x), 0)), onward(x)); } }
-    if (q.list && !g) { const x = nearest(); if (x) { about = x; return say(l.count(GOALS.filter(left).length, name(x), money(left(x), 0)), onward(x)); } }
-    if ((q.left || (q.ask && g)) && !(q.part && !D && (g || about))) { const x = g || (!D && about); if (x) { about = x; return say(l.left(name(x), money(x.now, 0), money(x.of, 0), money(left(x), 0)), onward(x)); } }
+    if ((q.near || (q.wh && q.raise && !about)) && !g) return closest();
+    if (q.done && !g && here) return jobs.left(here); if (many.length > 1 && (q.left || q.ask)) return work('left', null, undefined, many);
+    if ((q.list || q.done) && !g) { const x = nearest(); if (!x) return none(); about = x; return say(l.count(GOALS.filter(left).length, name(x), money(left(x), 0)), onward(x)); }
+    if ((q.left || (q.ask && g)) && !(q.part && !D && (g || about))) { const x = g || here; if (x) { about = x; return jobs.left(x); } if (!D && !q.fresh && !q.a && (q.wh || few)) return closest(); }
     if (!D && q.raise && (g || (about && !q.buy && !q.pic))) return q.pc === undefined ? raise(g || about, q.less) : give(g || about, q.pc); if (q.ask) return help();
   }
-  if (!D && !(q.no && !q.make && !q.of && !q.pic && text.trim().split(/\s+/).length < 4) && (q.fresh || q.of || (q.pic && q.name))) { D = {}; merge(q); return next(); } return help();
+  if (!D && it && !q.make && q.up && (q.of || q.few) && q.by === undefined && !q.gone && !q.buy) return work('put', it, v);          // the goal is there already: "I want to save 200 for my car" is more for it, "I want to save for my car" a higher share
+  if (!D && it && !q.make && !q.of && !q.big) { about = it; return q.up && q.want ? raise(it) : steps.keep(); }
+  if (!D && !q.make && !q.pic && !q.of && !q.big && q.name && (!q.own || q.deed)) return help();                                      // what is left over is no name: "I want to talk to a person", "now"
+  if (!D && !(q.no && !q.make && !q.of && !q.pic && few) && (q.fresh || q.of || q.big || (q.pic && q.name))) return start(q.own || q.make ? q : { ...q, name: undefined }); return help();
 }
 const shut = () => { if (room()[2]) field.blur(); };                               // sent: the phone's keyboard makes way, the person and the whole answer are in view
-async function tell(text, to) {                                                  // your own line, then the answer
-  text = text.trim(); if (!text || busy || !R.talk) return; shut(); field.value = ''; offer([]); bubble(esc(text), ' own'); busy = true; const id = run; await wait(260); if (!R.talk || id !== run) return; busy = false; if (to) steps[to](); else answer(text);
+async function tell(text, to) {                                                  // your own line, then the answer. Sent while the person is still speaking it stays in the field and goes as soon as it is quiet
+  text = text.trim(); if (!text || !R.talk) return; if (busy) { if (!to) early = text; return; } to = to || button(text, $$('.btn', chips).map((b) => [b.dataset.say, b.dataset.to])); shut(); field.value = ''; offer([]); bubble(esc(text), ' own'); busy = true; const id = run; await wait(260); if (!R.talk || id !== run) return; busy = false; if (to) step(to); else answer(text);
 }
 
 // ── open and close ──
@@ -157,15 +326,15 @@ function head(on) {
   const h = R.el.head, [b, plus] = $$('.round', h); $('h1', h).textContent = on ? T().h : t().nav.goals; plus.style.visibility = on ? 'hidden' : ''; b.dataset.w = on ? 'end' : 'out'; if (!reduced()) anim($('h1', h), [{ opacity: 0 }, { opacity: 1 }], { duration: 240, fill: 'none' });
 }
 const away = () => `translateY(${G.H - R.top + 40}px)`, here = (x) => getComputedStyle(x).transform;                                  // here: where it is at this moment, also halfway
-export function openTalk({ about: i = R.at } = {}) {
-  if (R.talk || performance.now() < coming) return; hush(); const s = R.L[i], g = s?.g; R.talk = true; D = null; busy = false; about = g && !s.done && left(g) ? g : null; was = document.activeElement; post({ type: 'talk', v: true });
+export function openTalk({ about: i = R.at, edit } = {}) {
+  if (R.talk || performance.now() < coming) return; hush(); const s = R.L[i], g = s?.g; R.talk = true; D = todo = null; onYes = early = ''; busy = true; about = g && !s.done && left(g) ? g : null; stood = g && !about ? g : null; was = document.activeElement; post({ type: 'talk', v: true });
   const q = R.el.talk; q.hidden = false; q.setAttribute('aria-label', T().h); q.innerHTML = `<div class="t-log" role="log" aria-live="polite"></div><div class="t-bar"><div class="t-chips"></div><form class="t-form"><input type="text" enterkeyhint="send" autocomplete="off" maxlength="140" placeholder="${T().ph}" aria-label="${T().ph}"><button class="t-send" aria-label="${T().send}">${icon('send')}</button></form></div>`;
   log = $('.t-log', q); log.addEventListener('scroll', slip, { passive: true }); bar = $('.t-bar', q); chips = $('.t-chips', q); field = $('input', q); lift = 0; R.follow = follow; E.trail.classList.add('talking'); head(true); R.el.sheet.inert = true; dock.away(true); R.out = anim(R.el.sheet, [{ transform: here(R.el.sheet) }, { transform: away() }], { duration: 460, easing: EASE.drawer }); layTalk('open');
   anim(bar, [{ transform: `translateY(${bar.offsetHeight + 40}px)` }, { transform: 'none' }], { duration: 480, delay: 140, easing: EASE.drawer, fill: 'backwards' }); if (matchMedia('(hover:hover) and (pointer:fine)').matches && keyed(was)) field.focus({ preventScroll: true });
-  const id = ++run; setTimeout(() => { if (id !== run) return; wave(); if (about) say(T().goal(name(about), money(left(about), 0)), { next: can(about) }); else if (g) say(T().done(name(g)), { next: can(null) }); else steps.new(); }, reduced() ? 60 : 560);
+  const id = ++run; setTimeout(() => { if (id !== run) return; wave(); if (about) edit ? steps.edit() : about.hold ? rests(about) : steps.keep(); else if (g) say(T().done(name(g)), { next: can(null) }); else steps.new(); }, reduced() ? 60 : 560);
 }
 export function closeTalk() {
-  if (!R.talk) return Promise.resolve(); run++; busy = false; mode = ''; R.talk = false; post({ type: 'talk', v: false }); const q = R.el.talk, b = bar, s = R.el.sheet, out = R.out, back = was; field.blur(); head(false); log.style.pointerEvents = b.style.pointerEvents = 'none';                      // on their way out they catch no touch any more
+  if (!R.talk) return Promise.resolve(); run++; busy = false; mode = onYes = ''; R.talk = false; post({ type: 'talk', v: false }); const q = R.el.talk, b = bar, s = R.el.sheet, out = R.out, back = was; field.blur(); head(false); log.style.pointerEvents = b.style.pointerEvents = 'none';                      // on their way out they catch no touch any more
   anim(log, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 }); anim(b, [{ transform: here(b) }, { transform: `translateY(${b.offsetHeight + 40}px)` }], { duration: 300, easing: 'cubic-bezier(.4,0,.6,1)' }); const a = anim(s, [{ transform: here(s) }, { transform: 'none' }], { duration: 560, delay: 120, easing: EASE.drawer }); a.finished.then(() => { a.cancel(); out?.cancel(); }, () => {});
   s.inert = false; dock.away(false); if (about) about.quiet = true; return closer(false).then(() => { if (R.talk || S.screen !== 'goals') return; E.trail.classList.remove('talking'); q.hidden = true; q.innerHTML = ''; bar = log = chips = field = null; if (back?.isConnected && back.matches?.('.r-me,.round') && document.activeElement === document.body) back.focus({ preventScroll: true }); rest(); });
 }

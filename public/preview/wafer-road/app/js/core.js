@@ -13,7 +13,7 @@ export const EASE = { out: 'cubic-bezier(.23,1,.32,1)', io: 'cubic-bezier(.77,0,
 const live = new Set(); let last = 0, raf = 0;
 function tick(t) {
   const dt = Math.min(0.034, Math.max(0.001, (t - last) / 1000)); last = t;
-  for (const b of live) if (!b.step(dt)) live.delete(b);
+  for (const b of live) { let on = false; try { on = b.step(dt); } catch (e) { setTimeout(() => { throw e; }); } if (!on) live.delete(b); }          // one that fails does not stop the others
   raf = live.size ? requestAnimationFrame(tick) : 0;
 }
 function wake(b) { live.add(b); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
@@ -71,3 +71,5 @@ export function arrive(els, { y = 14, gap = 40, delay = 0, dur = 480 } = {}) {
 // rolling digits
 export function digits(str) { return [...str].map((c, i) => (/\d/.test(c) ? `<span class="dg" style="--n:0;--i:${i}" data-n="${c}"><i>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</i></span>` : `<span class="dc">${c}</span>`)).join(''); }
 export function roll(el, instant) { if (!el) return; el.classList.toggle('still', !!instant); $$('.dg', el).forEach((d) => d.style.setProperty('--n', 0)); if (!instant) void el.offsetWidth; $$('.dg', el).forEach((d) => d.style.setProperty('--n', d.dataset.n)); }
+// from the figure that stands there to another one: every digit turns from its old place, counted from the right
+export function reroll(el, str) { const was = $$('.dg', el).map((d) => d.dataset.n).reverse(); el.innerHTML = digits(str); const D = $$('.dg', el).reverse(); el.classList.add('still'); D.forEach((d, i) => d.style.setProperty('--n', was[i] ?? 0)); void el.offsetWidth; el.classList.remove('still'); D.forEach((d) => d.style.setProperty('--n', d.dataset.n)); }

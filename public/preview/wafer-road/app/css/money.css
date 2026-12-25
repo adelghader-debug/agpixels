@@ -1,0 +1,82 @@
+/* The boxes about money. They grow out of the tab bar like the others; the tabs make room. */
+.box.own{bottom:0;padding:14px 14px 14px}
+.own h3{margin-top:6px}
+.own .c{text-align:center}
+.own .txt.c{padding-inline:12px;text-wrap:balance}
+.own .lb{padding:13px 6px 7px;font-size:13.5px;line-height:1.35;font-weight:600;color:var(--muted)}
+.own h3+.lb{padding-top:9px}
+.own .wide{height:50px;margin-top:14px}
+.own>.ask{padding-bottom:0}
+.own .ask .btn{height:50px;padding:0 8px}
+.own .txt+.wide,.own .txt+.ask{margin-top:0}
+.own .rows+.ask,.own .g-sh+.ask{margin-top:14px}
+.own .btn-r{background:#c93434;color:#fff}
+.own .btn-q{background:var(--raise);box-shadow:var(--lift),inset 0 0 0 1px var(--line)}
+.own.busy{pointer-events:none}
+.own .btn .t-w{justify-content:center}
+.own .btn .t-w i{background:#fff}
+
+/* how much, and with which card */
+.m-amt,.m-cards{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.m-amt:is(.n1,.n2),.m-cards:is(.n2,.n4){grid-template-columns:1fr 1fr}
+.m-cards.n1{grid-template-columns:1fr}
+.m-amt{margin-top:2px}
+.own h3+.m-amt{margin-top:12px}
+.m-amt button,.m-c,.m-off{position:relative;height:50px;border-radius:15px;display:grid;place-items:center;align-content:center;transition:transform .16s var(--out),box-shadow .2s,background-color .2s}
+.m-amt button{background:var(--raise);box-shadow:var(--lift),inset 0 0 0 1px var(--line);font-size:16px;font-weight:750}
+.m-amt [aria-pressed=true]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.m-amt button:active,.m-c:active,.m-off:active{transform:scale(.97)}
+.m-c{background:var(--c);color:var(--i);box-shadow:var(--lift)}
+.m-c .pan{font-size:14.5px;gap:6px}
+.m-c .pan i::before{width:23px;height:5px;background-size:6px 5px;background-image:radial-gradient(circle 2px at 2.5px 2.5px,currentColor 98%,transparent)}
+.m-c[aria-pressed=true],.m-off[aria-pressed=true]{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--accent)}
+.m-c.old{background:var(--well);color:var(--muted);box-shadow:none}                                   /* expired: it is there, but one cannot pay with it */
+.m-c.old small{font-size:12px;line-height:1.2;font-weight:700;color:#94500e}
+.m-off{width:100%;margin-top:9px;background:var(--raise);box-shadow:var(--lift),inset 0 0 0 1px var(--line);font-size:14.5px;font-weight:650}
+.m-off+.ask{margin-top:14px}
+
+/* figures under each other */
+.own .rows{margin-top:12px}
+.own div.rw{cursor:default;min-height:47px}
+.own div.rw:active{background:none}
+.own div.rw>span{font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums}
+.own .rw .pan{font-size:14.5px;gap:6px}
+.ln.ln::before{inset-inline:15px}
+.own .rw.all{background:var(--accent-soft)}
+.own .rw.all b,.own .rw.all>span{font-weight:750}
+.own .rw.all::before{display:none}
+
+/* what became of it */
+.m-s{display:grid;place-items:center;width:54px;height:54px;margin:14px auto 0;border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+.m-s .i{width:26px;height:26px;stroke-width:2.4}
+.m-s.hm{background:#fbe8c2;color:#8a4a0c}
+.m-s.hm .i{stroke-width:2}
+.own .m-s+h3{margin-top:9px}
+
+/* the four steps of a transfer to the bank */
+.m-steps{list-style:none;margin:10px 0 0;padding:2px 8px 0}
+.m-steps li{position:relative;display:flex;align-items:center;gap:13px;min-height:43px}
+.m-steps i{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--well);color:var(--muted);font-style:normal;font-size:13px;font-weight:750}
+.m-steps i .i{width:15px;height:15px;stroke-width:3}
+.m-steps b{font-size:14.5px;font-weight:650}
+.m-steps small{margin-inline-start:auto;color:var(--accent);font-size:13px;font-weight:700}
+.m-steps .ok i{background:var(--accent);color:#fff}
+.m-steps .now i{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.m-steps li:not(.ok,.now) b{color:var(--muted)}
+.m-steps li+li::before{content:"";position:absolute;inset-inline-start:12.5px;bottom:calc(50% + 16px);width:2px;height:11px;border-radius:1px;background:var(--well)}
+.m-steps .ok+li::before{background:var(--accent)}
+
+/* Home and the saved cards: what needs a look is brown, never red */
+.auto.hm,.goal .free.past{color:#94500e}
+.auto.no{color:var(--muted)}
+.coll .link{min-height:32px;margin-top:1px;position:relative}
+.coll .link::before{content:"";position:absolute;inset:-6px -8px}
+.coll .btn[disabled]{opacity:1;background:var(--well);color:var(--muted)}
+.in b .i{display:inline-block;width:10px;height:10px;margin-inline-end:4px;vertical-align:-.5px;fill:currentColor}
+.bare .gold{opacity:0}
+.li .e .tick .i{width:12px;height:12px;color:inherit}
+.card .past{display:inline-flex;align-items:center;height:25px;padding:0 9px;border-radius:9px;background:#94500e;color:#fff;font-size:12px;font-weight:700;letter-spacing:0;font-family:var(--font);line-height:1}
+.card .past[hidden]{display:none}
+@media (hover:hover) and (pointer:fine){.m-amt button:not([aria-pressed=true]):hover,.m-off:hover{background:var(--accent-soft)}}
+@media (max-width:365px){.own .ask .btn{font-size:14px;gap:6px}.own .ask .btn .i{width:17px;height:17px}.m-c .pan{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.m-amt button,.m-c,.m-off{transition:background-color .2s}}

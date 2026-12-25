@@ -17,21 +17,27 @@ html{background:#f6f0df}
 body{font:500 17px/1.55 Jakarta,Cairo,system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;min-height:100vh}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2px solid #2b7110;outline-offset:3px}
-main{min-height:100vh;display:grid;grid-template-columns:minmax(250px,320px) auto;justify-content:center;align-content:center;align-items:center;gap:28px clamp(40px,5vw,96px);padding:24px clamp(24px,4vw,64px)}
+main{min-height:100vh;display:grid;grid-template-columns:minmax(300px,372px) auto;justify-content:center;align-content:center;align-items:center;gap:28px clamp(40px,5vw,96px);padding:24px clamp(24px,4vw,64px)}
 .logo{display:flex;align-items:center;gap:10px}
 .logo svg{width:32px;height:34px}
 .logo b{font-weight:800;font-size:18px;letter-spacing:.02em}
 .logo em{font:700 14px/1 Cairo,sans-serif;color:#2b7110}
 h1{font-size:clamp(34px,3.1vw,46px);line-height:1.12;font-weight:750;letter-spacing:-.024em;text-wrap:balance;margin-top:30px}
 p{color:var(--muted);margin-top:16px;max-width:34ch;text-wrap:pretty}
-.parts{display:grid;gap:9px;margin-top:28px;width:min(250px,100%)}
-.parts button{display:flex;align-items:center;gap:13px;height:54px;padding:0 18px 0 10px;border-radius:18px;background:#fffefa;box-shadow:0 1px 2px rgba(92,70,20,.07),0 12px 24px -18px rgba(92,70,20,.32);font-weight:700;transition:transform .16s var(--out),background-color .2s,color .2s}
-.parts button:active{transform:scale(.98)}
-.parts i{flex:none;width:34px;height:34px;border-radius:12px;background:#e2f3d6;color:#2b7110;display:grid;place-items:center;transition:background-color .2s,color .2s}
-.parts svg{width:15px;height:15px;fill:currentColor}
-.parts .on{background:#75c03f;color:#fff}
-.parts .on i{background:rgba(255,255,255,.2);color:#fff}
-.parts .st,.parts .on .pl{display:none}.parts .on .st{display:block}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.parts button{display:flex;align-items:center;gap:10px;height:46px;padding:0 16px 0 9px;border-radius:16px;background:#fffefa;box-shadow:0 1px 2px rgba(92,70,20,.07),0 12px 24px -18px rgba(92,70,20,.32);font-size:16px;font-weight:700;transition:transform .16s var(--out),background-color .2s,color .2s}
+.parts i,.cases i{flex:none;display:grid;place-items:center;color:#2b7110;transition:background-color .2s,color .2s}
+.parts i{width:28px;height:28px;border-radius:10px;background:#e2f3d6}
+.parts svg{width:13px;height:13px;fill:currentColor}
+h2{font-size:17px;line-height:1.3;font-weight:750;margin-top:28px}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin:10px -9px 0}
+.cases button{display:flex;align-items:center;gap:9px;height:36px;padding:0 9px;border-radius:12px;font-size:14.5px;font-weight:600;text-align:left;white-space:nowrap;transition:transform .16s var(--out),background-color .2s,color .2s}
+.cases svg{width:10px;height:10px;fill:currentColor}
+.parts button:active,.cases button:active{transform:scale(.98)}
+.txt .on{background:#75c03f;color:#fff}
+.txt .on i{background:rgba(255,255,255,.2);color:#fff}
+.cases .on i{background:none}
+.txt .st,.txt .on .pl{display:none}.txt .on .st{display:block}
 
 /* two phones: everything inside is drawn at 390 x 844 and scaled together */
 .two{display:flex;gap:clamp(28px,3.2vw,56px);justify-content:center}
@@ -50,8 +56,8 @@ iframe.on{opacity:1}
 .stat::before{content:"";position:absolute;left:50%;top:10px;width:116px;height:33px;margin-left:-58px;border-radius:17px;background:#0a0c09}
 .edge{display:none}
 .stat svg{position:absolute;right:32px;top:18px;width:74px;height:15px;fill:currentColor}
-@media (hover:hover) and (pointer:fine){.parts button:hover{background:#f0f8e8}.parts .on:hover{background:#82ca4f}}
-@media (min-width:760px) and (max-width:1119px){main{grid-template-columns:auto;justify-items:center;padding-block:36px 48px}.txt{text-align:center}.logo{justify-content:center}p{max-width:none}h1{margin-top:18px}.parts{display:flex;flex-wrap:wrap;justify-content:center;width:auto;margin-top:20px}}
+@media (hover:hover) and (pointer:fine){.parts button:hover{background:#f0f8e8}.cases button:hover{background:#ebe5cf}.txt .on:hover{background:#82ca4f}}
+@media (min-width:760px) and (max-width:1119px){main{grid-template-columns:auto;justify-items:center;padding-block:36px 48px}.txt{text-align:center}.logo{justify-content:center}p{max-width:none}h1{margin-top:18px}.parts,.cases{display:flex;flex-wrap:wrap;justify-content:center;margin-top:20px}h2{margin-top:22px}.cases{margin:8px 0 0;max-width:720px}}
 
 /* on a phone: the screen itself, nothing around it */
 @media (max-width:759px){
@@ -68,10 +74,10 @@ iframe.on{opacity:1}
   .scr{width:100%;height:100%;border-radius:0}
   .in{width:100%;height:100%;transform:none}
 }
-@media (prefers-reduced-motion:reduce){iframe,.parts button,.parts i,.stat{transition-duration:.01ms}}
+@media (prefers-reduced-motion:reduce){iframe,.txt button,.txt i,.stat{transition-duration:.01ms}}
 </style>
 <script>
-window.fit=function(){var r=document.documentElement,w=r.clientWidth,h=innerHeight,g=Math.max(28,Math.min(56,w*.032)),k=w>=1120?Math.min((h-88)/868,(w-2*Math.max(24,Math.min(64,w*.04))-Math.max(40,Math.min(96,w*.05))-320-g)/828):Math.min((w-48-g)/828,.86);r.style.setProperty('--k',Math.max(.5,Math.min(1,k)).toFixed(4))};fit();
+window.fit=function(){var r=document.documentElement,w=r.clientWidth,h=innerHeight,g=Math.max(28,Math.min(56,w*.032)),k=w>=1120?Math.min((h-88)/868,(w-2*Math.max(24,Math.min(64,w*.04))-Math.max(40,Math.min(96,w*.05))-372-g)/828):Math.min((w-48-g)/828,.86);r.style.setProperty('--k',Math.max(.5,Math.min(1,k)).toFixed(4))};fit();
 </script>
 </head>
 <body>
@@ -81,6 +87,8 @@ window.fit=function(){var r=document.documentElement,w=r.clientWidth,h=innerHeig
 <h1>Your goals on one road</h1>
 <p>Choose a part to watch it, or use the phones yourself.</p>
 <div class="parts" role="group" aria-label="Parts to watch"></div>
+<h2 id="when">What happens when&hellip;</h2>
+<div class="cases" role="group" aria-labelledby="when"></div>
 </section>
 <section class="two">
 <figure data-lang="en"><figcaption></figcaption><div class="dev"><div class="scr"><div class="in"></div></div></div></figure>
@@ -94,8 +102,10 @@ window.fit=function(){var r=document.documentElement,w=r.clientWidth,h=innerHeig
 (() => {
   const $ = (s, r = document) => r.querySelector(s), small = matchMedia('(max-width:759px)'), calm = matchMedia('(prefers-reduced-motion:reduce)'), figs = [...document.querySelectorAll('figure')], bar = $('meta[name=theme-color]'), name = { en: 'English', ar: 'العربية' }, on = new Set(), ready = new Set(); let now = '';
   const own = (new URLSearchParams(location.search).get('lang') || navigator.language || 'en').slice(0, 2) === 'ar' ? 'ar' : 'en', send = (g, m) => $('iframe', g)?.contentWindow.postMessage(m, location.origin), all = (m) => figs.forEach((g) => send(g, m));
-  // the five parts: a tap plays one in both phones, a second tap stops it
-  const parts = [['login', 'Opening'], ['walk', 'Home'], ['goals', 'Goals'], ['talk', 'Assistant'], ['cards', 'Cards']].map(([k, n]) => { const b = $('#part').content.firstElementChild.cloneNode(true); b.dataset.part = k; $('span', b).textContent = n; b.addEventListener('click', () => all(now === k ? { type: 'stop' } : { type: 'play', scene: k })); $('.parts').append(b); return b; });
+  // the five parts, and below them every situation: a tap plays one in both phones, a second tap stops it
+  const PARTS = [['login', 'Opening'], ['walk', 'Home'], ['goals', 'Goals'], ['talk', 'Assistant'], ['cards', 'Cards']], CASES = [['done', 'a goal is reached'], ['all', 'every goal is reached'], ['none', 'there is no goal yet'], ['ask', 'you ask the assistant'], ['take', 'you take money out'], ['lock', 'a goal is locked'], ['empty', 'the wallet is empty'], ['card', 'a card is declined'], ['collect', 'savings are collected'], ['auto', 'auto-collection fails'], ['bank', 'money goes to the bank'], ['pause', 'you pause a goal'], ['late', 'a date has passed'], ['drop', 'you delete a goal']];
+  const want = CASES.concat(PARTS).find(([k]) => k === new URLSearchParams(location.search).get('play'))?.[0] || '';          // ?play=done begins with that one
+  const list = (at, L) => L.map(([k, n]) => { const b = $('#part').content.firstElementChild.cloneNode(true); b.dataset.part = k; $('span', b).textContent = n; b.addEventListener('click', () => all(now === k ? { type: 'stop' } : { type: 'play', scene: k })); $(at).append(b); return b; }), parts = [...list('.parts', PARTS), ...list('.cases', CASES)];
   const mark = () => { if (!on.size) now = ''; parts.forEach((b) => { const v = b.dataset.part === now; b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); }); };
   const say = (g, l) => { const c = $('figcaption', g); c.textContent = name[l]; c.lang = l; };
   // the phone's own bars take the colour of the screen beside them: green on top, light further down.
@@ -105,10 +115,10 @@ window.fit=function(){var r=document.documentElement,w=r.clientWidth,h=innerHeig
   // the first time the keyboard comes while one talks to the person, Safari pulls the page down a little and what lies behind it shows under the clock: green like the screen until then, light like the writing bar when the page slides up
   const root = document.documentElement, view = window.visualViewport, tell = ['resize', 'scroll'], first = () => { if (innerHeight - view.height < 120 && view.offsetTop < 2) return; fresh = false; tell.forEach((k) => view.removeEventListener(k, first)); setTimeout(() => root.classList.remove('talk'), 30); };
   let fresh = !!view; if (view) tell.forEach((k) => view.addEventListener(k, first));
-  const mount = () => { on.clear(); ready.clear(); mark(); edge(); foot(calm.matches ? '' : 'green'); figs.forEach((g, i) => { const box = $('.in', g); box.replaceChildren(); if (small.matches && i) return; const f = document.createElement('iframe'), l = small.matches ? own : g.dataset.lang; say(g, l); f.title = l === 'ar' ? 'Wafer in Arabic' : 'Wafer in English'; f.src = `app/?${small.matches ? '' : 'embed=1&' + (calm.matches ? '' : 'wait=1&')}screen=login&lang=${l}`; box.append(f, $('#stat').content.cloneNode(true)); }); };
+  const mount = () => { on.clear(); ready.clear(); mark(); edge(); foot(calm.matches ? '' : 'green'); figs.forEach((g, i) => { const box = $('.in', g); box.replaceChildren(); if (small.matches && i) return; const f = document.createElement('iframe'), l = small.matches ? own : g.dataset.lang; say(g, l); f.title = l === 'ar' ? 'Wafer in Arabic' : 'Wafer in English'; f.src = `app/?${small.matches ? '' : 'embed=1&' + (calm.matches ? '' : 'wait=1&')}screen=${want && want !== 'login' && (small.matches || calm.matches) ? 'home' : 'login'}&lang=${l}${want && small.matches ? '&play=' + want : ''}`; box.append(f, $('#stat').content.cloneNode(true)); }); };
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.data?.from !== 'wafer') return; const m = e.data, g = figs.find((x) => $('iframe', x)?.contentWindow === e.source); if (!g) return;
-    if (m.type === 'ready') { ready.add(g); if (small.matches || calm.matches) $('iframe', g).classList.add('on'); else if (ready.size === figs.length) all({ type: 'play', scene: 'login' }); }
+    if (m.type === 'ready') { ready.add(g); if (small.matches || calm.matches) $('iframe', g).classList.add('on'); if (!small.matches && ready.size === figs.length && (want || !calm.matches)) all({ type: 'play', scene: want || 'login' }); }
     if (m.type === 'foot') foot(m.v); if (m.type === 'talk') root.classList.toggle('talk', fresh && m.v); if (m.type === 'lang') say(g, m.v); if (m.type === 'edge') { edge(m.v); $('.stat', g)?.classList.toggle('ink', m.v !== 'green'); }
     if (m.type === 'playing') { $('iframe', g).classList.add('on'); on.add(g); now = m.scene; mark(); } if (m.type === 'done') { on.delete(g); mark(); }
   });

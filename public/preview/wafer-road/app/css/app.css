@@ -189,7 +189,8 @@ h1,h2,h3{font-weight:700;letter-spacing:var(--tight);text-wrap:balance}
 .li .e{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
 .li .e .i{width:16px;height:16px;color:var(--muted)}
 .li .e.sm{font-weight:600;font-size:13px;color:var(--muted)}
-.code{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;direction:ltr;letter-spacing:.01em}
+.code{position:relative;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;direction:ltr;letter-spacing:.01em}
+.code::before{content:"";position:absolute;inset:-5px}
 .code .i{width:15px!important;height:15px!important;color:inherit!important}
 .ring{width:40px;height:40px;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:4.5;stroke:var(--well)}

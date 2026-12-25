@@ -1,6 +1,8 @@
 // Saved cards as a real stack: pull one forward, swipe the front one to the back, add, remove, set the default. Whichever card comes to the front, the five trees of the logo grow on it.
 import { S, G, E, t, me, toast, hush, dock, layer, unlayer, post } from './app.js';
+import { COLLECT } from './copy.js';
 import { $, $$, icon, Body, clamp, EASE, anim, arrive, reduced, soft } from './core.js';
+import { tiles } from './money.js';
 const LOOKS = ['gold', 'green', 'cream', 'coral', 'plum'], NEW = ['2204', '7316', '5093', '6641'], TREES = [40.1, 50.96, 61.83, 72.69, 83.56], UP = 'cubic-bezier(.3,1.32,.5,1)';                              // where the trees stand, in percent of the card (land/cards.py)
 const wait = (ms) => new Promise((ok) => setTimeout(ok, reduced() ? 0 : ms));
 let el = {}, times = [];                                                          // times: small delays that must not outlive the page
@@ -9,10 +11,11 @@ const later = (f, ms) => { const id = setTimeout(f, reduced() ? 0 : ms); times.p
 export class Wallet {
   constructor() { this.reset(); }
   get n() { return this.order.length; }
-  reset() { this.seq = 3; this.items = [{ id: 1, l4: '1010', look: 'gold' }, { id: 2, l4: '4417', look: 'green' }, { id: 3, l4: '8826', look: 'cream' }]; this.def = 1; this.order = [1, 2, 3]; this.new = 0; this.busy = false; }
+  get any() { return this.items.some((c) => !c.old); }                            // is there one that can be charged?
+  reset() { this.seq = 3; this.items = [{ id: 1, l4: '1010', look: 'gold' }, { id: 2, l4: '4417', look: 'green', dry: true }, { id: 3, l4: '8826', look: 'cream', old: true }]; this.def = 1; this.order = [1, 2, 3]; this.new = 0; this.busy = false; }
   get(id) { return this.items.find((c) => c.id === id); }
   get front() { return this.get(this.order[0]); }
-  face(c) { return `<span class="c-tr">${TREES.map((x, i) => `<img src="img/cards/t${i + 1}.webp" style="left:${x}%" alt="" decoding="sync" draggable="false">`).join('')}</span><span class="hd"><span class="pan"><i></i>${c.l4}</span><span class="dflt" ${c.id === this.def ? '' : 'hidden'}>${icon('star')}${t().cards.def}</span><span class="mada"><img src="img/mada.svg" alt="mada" decoding="sync" draggable="false"></span></span><span class="who">${me()[S.lang]}</span>`; }
+  face(c) { return `<span class="c-tr">${TREES.map((x, i) => `<img src="img/cards/t${i + 1}.webp" style="left:${x}%" alt="" decoding="sync" draggable="false">`).join('')}</span><span class="hd"><span class="pan"><i></i>${c.l4}</span><span class="dflt" ${c.id === this.def ? '' : 'hidden'}>${icon('star')}${t().cards.def}</span><span class="past" ${c.old ? '' : 'hidden'}>${t().cards.old}</span><span class="mada"><img src="img/mada.svg" alt="mada" decoding="sync" draggable="false"></span></span><span class="who">${me()[S.lang]}</span>`; }
   make(c) {
     const b = document.createElement('button'); b.className = `card ${c.look}`; b.innerHTML = this.face(c); c.el = b;
     c.b = new Body({ x: 0, y: 3000, s: 1, rx: 0, ry: 0, rz: 0, o: 1 }, (p) => { b.style.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) rotateX(${p.rx.toFixed(3)}deg) rotateY(${p.ry.toFixed(3)}deg) rotateZ(${p.rz.toFixed(3)}deg) scale(${p.s.toFixed(4)})`; b.style.opacity = p.o < 0.99 ? p.o : ''; });
@@ -20,7 +23,7 @@ export class Wallet {
   }
   // depth 0 is the front card: it lies lowest, the others look out above it
   slot(k) { const s = 1 - k * 0.035; return { x: (G.W - G.cw) / 2, y: G.ctop + (this.n - 1 - k) * G.peek - (1 - s) * G.ch * 0.5, s, rx: 0, ry: 0, rz: 0, o: 1 }; }
-  z() { this.order.forEach((id, k) => { const c = this.get(id); c.el.style.zIndex = 20 - k; c.el.setAttribute('aria-label', `mada •••• ${c.l4}${id === this.def ? ', ' + t().cards.def : ''}`); c.el.setAttribute('aria-current', k ? 'false' : 'true'); }); }
+  z() { this.order.forEach((id, k) => { const c = this.get(id); c.el.style.zIndex = 20 - k; c.el.setAttribute('aria-label', `mada •••• ${c.l4}${id === this.def ? ', ' + t().cards.def : c.old ? ', ' + t().cards.old : ''}`); c.el.setAttribute('aria-current', k ? 'false' : 'true'); }); }
   place(now) { this.order.forEach((id, k) => { const b = this.get(id).b; now ? b.set(this.slot(k)) : b.to(this.slot(k), { dur: 0.52, bounce: 0.14 }); }); }
   build() { el.stack.innerHTML = ''; this.items.forEach((c) => this.make(c)); this.z(); }
   // the trees come up from behind the lower edge of the card, one after the other
@@ -33,11 +36,13 @@ export class Wallet {
     if (!f) return `<button class="btn btn-p wide" data-act="addcard">${icon('plus')}${l.add}</button>${how}`;
     return `<div class="two">${this.key()}<button class="btn btn-q bin" id="bin" data-act="rm" aria-label="${l.rmT} •••• ${f.l4}">${icon('trash-2')}</button></div><button class="btn btn-q wide" data-act="addcard">${icon('plus')}${l.add}</button>${how}`;
   }
-  key() { const l = t().cards, d = this.front?.id === this.def; return d ? `<button class="btn isdef" id="mk" disabled>${icon('star')}${l.def}</button>` : `<button class="btn btn-p" id="mk" data-act="setdef">${l.set}</button>`; }
+  // what the front card offers: 'fresh' an expired one can be renewed, '' it is the default already
+  get can() { const f = this.front; return f?.old ? 'fresh' : f?.id === this.def ? '' : 'setdef'; }
+  key() { const l = t().cards, c = this.can; return c === 'fresh' ? `<button class="btn btn-p" id="mk" data-act="fresh">${l.fresh}</button>` : !c ? `<button class="btn isdef" id="mk" disabled>${icon('star')}${l.def}</button>` : `<button class="btn btn-p" id="mk" data-act="setdef">${l.set}</button>`; }
   sync() {
-    const f = this.front, mk = $('#mk', el.page); this.z(); if (!f || !mk) { el.page.innerHTML = this.sheet(); el.slot.hidden = !!f; return; } const isDef = f.id === this.def;
-    $('#bin', el.page).setAttribute('aria-label', `${t().cards.rmT} •••• ${f.l4}`); if (mk.disabled !== isDef) { mk.outerHTML = this.key(); anim($('#mk', el.page), [{ opacity: 0.2 }, { opacity: 1 }], { duration: 220, fill: 'none' }); }
-    this.items.forEach((c) => { const d = $('.dflt', c.el), on = c.id === this.def; if (d.hidden !== on) return; if (on) { d.hidden = false; anim(d, [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'none' }); } else anim(d, [{ opacity: 1 }, { opacity: 0, transform: 'scale(.9)' }], { duration: 160 }).finished.then((a) => { a.cancel(); d.hidden = true; }, () => {}); });
+    const f = this.front, mk = $('#mk', el.page); this.z(); if (!f || !mk) { el.page.innerHTML = this.sheet(); el.slot.hidden = !!f; return; }
+    $('#bin', el.page).setAttribute('aria-label', `${t().cards.rmT} •••• ${f.l4}`); if ((mk.dataset.act || '') !== this.can) { mk.outerHTML = this.key(); anim($('#mk', el.page), [{ opacity: 0.2 }, { opacity: 1 }], { duration: 220, fill: 'none' }); }
+    this.items.forEach((c) => { const d = $('.dflt', c.el), on = c.id === this.def, p = $('.past', c.el); if (!c.old && !p.hidden) { if (on || reduced()) p.hidden = true; else anim(p, [{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).finished.then((a) => { a.cancel(); p.hidden = true; }, () => {}); } if (d.hidden !== on) return; if (on) { d.hidden = false; anim(d, [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'none' }); } else anim(d, [{ opacity: 1 }, { opacity: 0, transform: 'scale(.9)' }], { duration: 160 }).finished.then((a) => { a.cancel(); d.hidden = true; }, () => {}); });
   }
   swap(fn) { return soft(() => { fn(); this.place(true); this.sync(); }); }       // less motion: the new arrangement fades in over the old one
   async bring(id) {                                                             // slide it up out of the stack, then down in front
@@ -50,17 +55,25 @@ export class Wallet {
     this.grow(this.get(this.order[1]), 120); c.b.to({ x: s.x + dir * G.cw * 1.12, y: s.y - 46, rz: dir * 9, ry: dir * -14 }, { dur: 0.42, v: { x: v } }); await wait(270);
     this.order.push(this.order.shift()); this.sync(); this.place(); await wait(200); this.busy = false;
   }
-  setDef() { const f = this.front; if (!f || f.id === this.def) return; this.def = f.id; this.sync(); f.b.to({ s: 1.025 }, { dur: 0.16 }); later(() => { f.b.to({ s: 1 }, { dur: 0.4, bounce: 0.3 }); this.hop(f); }, 120); toast(t().cards.okDef); }
+  take(c) { this.def = c.id; if (c.l4 !== COLLECT.bad) COLLECT.bad = ''; }          // from now on this card pays: what was declined before is settled, unless this is the very card
+  nod(f, words) { this.sync(); f.b.to({ s: 1.025 }, { dur: 0.16 }); later(() => { f.b.to({ s: 1 }, { dur: 0.4, bounce: 0.3 }); this.hop(f); }, 120); toast(words); }
+  setDef() { const f = this.front; if (!f || f.old || f.id === this.def) return; this.take(f); this.nod(f, t().cards.okDef); }
+  fresh() { const f = this.front, first = !this.def && !this.any; if (!f?.old || this.busy) return; f.old = false; if (first) this.take(f); this.nod(f, t().cards.okFresh); }
+  // auto-saving lives on the default card. Before that one goes, another one takes over or auto-saving is switched off. undefined: the card stays
+  heir(U) {
+    const l = t().cards; if (!U.length) return dock.ask({ h: l.rmT, p: l.last, ok: l.rm, no: l.cancel }).then((y) => (y ? 0 : undefined));
+    return new Promise((done) => { let v = U[0].id, ok = false; dock.pop(`<h3>${l.rmT}</h3><p class="lb">${l.heir}</p>${tiles(U, v)}<button class="m-off" data-c="0" aria-pressed="false">${l.off}</button><div class="ask"><button class="btn btn-q" data-a="0">${l.cancel}</button><button class="btn btn-r" data-a="1">${icon('trash-2')}${l.rm}</button></div>`, { on: (b, box) => { if (b.dataset.c) { v = +b.dataset.c; $$('[data-c]', box).forEach((x) => x.setAttribute('aria-pressed', x === b)); return; } ok = b.dataset.a === '1'; dock.close(); }, gone: () => done(ok ? v : undefined) }); });
+  }
   async remove() {
-    const f = this.front; if (!f || this.busy) return; const l = t().cards; if (!(await dock.ask({ h: l.rmT, p: l.rmQ, ok: l.rm, no: l.cancel }))) return;
-    const out = () => { this.order.shift(); this.items = this.items.filter((c) => c !== f); if (this.def === f.id) this.def = this.order[0] ?? 0; resize(); };
+    const f = this.front; if (!f || this.busy) return; const l = t().cards, main = f.id === this.def, to = main ? await this.heir(this.order.map((i) => this.get(i)).filter((c) => c !== f && !c.old)) : (await dock.ask({ h: l.rmT, p: l.rmQ, ok: l.rm, no: l.cancel })) ? this.def : undefined; if (to === undefined || this.front !== f || S.screen !== 'cards') return;
+    const out = () => { this.order.shift(); this.items = this.items.filter((c) => c !== f); if (main) { this.def = to; if (to) this.take(this.get(to)); } if (f.l4 === COLLECT.bad) COLLECT.bad = ''; resize(); };
     if (reduced()) { this.swap(() => { out(); f.el.remove(); toast(l.okRm); }); return; } this.busy = true;
     f.b.to({ x: G.W + 60, rz: 13, ry: -22, y: f.b.p.y - 30 }, { dur: 0.6 }); later(() => f.b.to({ o: 0 }, { dur: 0.3 }), 190); this.grow(this.get(this.order[1]), 190); await wait(200);
     out(); this.sync(); this.place(); toast(l.okRm); await wait(340); f.el.remove(); this.busy = false;
   }
   async add() {
-    if (this.busy) return; if (this.n >= LOOKS.length - 1) { toast(t().soon, 'smartphone'); return; } this.busy = true; const used = this.items.map((c) => c.look), look = LOOKS.slice(3).concat(LOOKS).find((k) => !used.includes(k)), first = !this.n;
-    let c; const put = () => { c = this.make({ id: ++this.seq, l4: NEW[this.new++ % NEW.length], look }); this.items.push(c); this.order.unshift(c.id); if (first) this.def = c.id; resize(); el.slot.hidden = true; if (first) el.page.innerHTML = this.sheet(); };
+    if (this.busy) return; if (this.n >= LOOKS.length - 1) { toast(t().soon, 'smartphone'); return; } this.busy = true; const used = this.items.map((c) => c.look), look = LOOKS.slice(3).concat(LOOKS).find((k) => !used.includes(k)), none = !this.n, first = !this.def && !this.any;
+    let c; const put = () => { c = this.make({ id: ++this.seq, l4: NEW[this.new++ % NEW.length], look }); this.items.push(c); this.order.unshift(c.id); if (first) this.take(c); resize(); el.slot.hidden = true; if (none) el.page.innerHTML = this.sheet(); };
     if (reduced()) { this.swap(() => { put(); $('.dflt', c.el).hidden = c.id !== this.def; toast(t().cards.okAdd); }); this.busy = false; return; } hush(); put(); $('.dflt', c.el).hidden = c.id !== this.def; c.el.style.zIndex = 30;
     const s = this.slot(0); c.b.set({ ...s, y: -G.ch - 60, ry: -22, rx: 20, rz: -5, s: 0.96 }); this.grow(c, 430); this.order.slice(1).forEach((id, k) => this.get(id).b.to(this.slot(k + 1), { dur: 0.5, bounce: 0.1 }));
     c.b.to(s, { dur: 0.74, bounce: 0.16 }); await wait(420); this.sync(); toast(t().cards.okAdd); await wait(260); this.busy = false;
@@ -108,6 +121,6 @@ function unfold(h) {
   const f = (n) => { if (!h.isConnected || !h.classList.contains('on')) return; const a = h.getBoundingClientRect(), b = box.getBoundingClientRect(), d = Math.min(a.bottom + low - b.bottom, a.top - b.top - 4); if (d > 0.5) box.scrollTop += d; if (n - t0 < 360) requestAnimationFrame(f); }; requestAnimationFrame(f);
 }
 export const cardActs = {
-  setdef: () => wallet.setDef(), rm: () => wallet.remove(), addcard: () => wallet.add(), how: (b) => { const h = b.parentNode, on = h.classList.toggle('on'); b.setAttribute('aria-expanded', on); if (on) unfold(h); },
+  setdef: () => wallet.setDef(), fresh: () => wallet.fresh(), rm: () => wallet.remove(), addcard: () => wallet.add(), how: (b) => { const h = b.parentNode, on = h.classList.toggle('on'); b.setAttribute('aria-expanded', on); if (on) unfold(h); },
 };
 export const loadCards = () => TREES.map((_, i) => Object.assign(new Image(), { src: `img/cards/t${i + 1}.webp` }));

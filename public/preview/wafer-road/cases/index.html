@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f6f0df">
+<title>Wafer app design</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 3 32 34'%3E%3Crect x='6' y='17' width='4' height='8' rx='2' fill='%23badf9f'/%3E%3Crect x='12' y='21' width='4' height='12' rx='2' fill='%2398d06f'/%3E%3Crect x='18' y='11' width='4' height='16' rx='2' fill='%2375c03f'/%3E%3Crect x='24' y='15' width='4' height='20' rx='2' fill='%23529a26'/%3E%3Cpath d='M32 5l2 3v19a2 2 0 0 1-4 0V8Z' fill='%232f7410'/%3E%3C/svg%3E">
+<link rel="preload" href="../app/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Jakarta;src:url(../app/fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Cairo;src:url(../app/fonts/cairo.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{--text:#12301a;--muted:#59634f;--out:cubic-bezier(.23,1,.32,1);color-scheme:light}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:#f6f0df;-webkit-text-size-adjust:100%}
+body{font:500 17px/1.5 Jakarta,Cairo,system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+:lang(ar) body{font-family:Cairo,Jakarta,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid #2b7110;outline-offset:3px}
+main{max-width:480px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px}
+.top svg{width:30px;height:32px}
+.top b{font-weight:800;font-size:17px;letter-spacing:.02em}
+.top em{font:700 14px/1 Cairo,sans-serif;color:#2b7110}
+.top button{margin-inline-start:auto;height:44px;padding:0 6px;color:#2b7110;font-weight:700;font-size:16px}
+h1{font-size:30px;line-height:1.15;font-weight:750;letter-spacing:-.02em;margin:22px 0 16px}
+:lang(ar) h1{letter-spacing:0;line-height:1.35}
+ol{list-style:none;padding:0;border-radius:24px;background:#fffefa;box-shadow:0 1px 2px rgba(92,70,20,.07),0 18px 34px -24px rgba(92,70,20,.32);overflow:hidden}
+li+li{border-top:1px solid #efe9d6}
+li a{display:flex;align-items:center;gap:13px;min-height:54px;padding:8px 14px;font-weight:650;transition:background-color .2s}
+li a:active{background:#f0f8e8}
+li i{flex:none;width:30px;height:30px;border-radius:11px;background:#e2f3d6;color:#2b7110;display:grid;place-items:center}
+li svg{width:13px;height:13px;fill:currentColor}
+p{margin-top:18px;text-align:center}
+p a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:#2b7110;font-weight:700}
+@media (hover:hover) and (pointer:fine){li a:hover{background:#f0f8e8}}
+@media (prefers-reduced-motion:reduce){li a{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><svg viewBox="4 3 32 34" aria-hidden="true"><rect x="6" y="17" width="4" height="8" rx="2" fill="#badf9f"/><rect x="12" y="21" width="4" height="12" rx="2" fill="#98d06f"/><rect x="18" y="11" width="4" height="16" rx="2" fill="#75c03f"/><rect x="24" y="15" width="4" height="20" rx="2" fill="#529a26"/><path d="M32 5l2 3v19a2 2 0 0 1-4 0V8Z" fill="#2f7410"/></svg><b>WAFER</b><em lang="ar">وافر</em><button type="button" id="lang"></button></div>
+<h1></h1>
+<ol></ol>
+<p><a></a></p>
+</main>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.search), root = document.documentElement; let l = (q.get('lang') || navigator.language || 'en').slice(0, 2) === 'ar' ? 'ar' : 'en';
+  const T = { en: ['What happens when\u2026', 'العربية', 'Open the app'], ar: ['ماذا يحدث عندما\u2026', 'English', 'افتح التطبيق'] }, L = [
+    ['done', 'a goal is reached', 'يكتمل هدف'], ['all', 'every goal is reached', 'تكتمل كل الأهداف'], ['none', 'there is no goal yet', 'لا يكون لديك هدف بعد'], ['ask', 'you ask the assistant', 'تسأل المساعد'], ['take', 'you take money out', 'تُرجع مبلغاً من هدف'], ['lock', 'a goal is locked', 'يكون الهدف مقفلاً'], ['empty', 'the wallet is empty', 'تكون المحفظة فارغة'],
+    ['card', 'a card is declined', 'تُرفض بطاقتك'], ['collect', 'savings are collected', 'تُحصّل المدخرات'], ['auto', 'auto-collection fails', 'يتعثر التحصيل التلقائي'], ['bank', 'money goes to the bank', 'تحوّل المبلغ إلى البنك'], ['pause', 'you pause a goal', 'توقف هدفاً مؤقتاً'], ['late', 'a date has passed', 'ينتهي موعد هدف'], ['drop', 'you delete a goal', 'تحذف هدفاً'],
+  ], play = '<i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 2.300v11.400a.9.9 0 0 0 1.400.750l8.800-5.700a.9.9 0 0 0 0-1.500l-8.800-5.700a.9.9 0 0 0-1.400.750Z"/></svg></i>';
+  const show = () => { root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr'; const [h, other, open] = T[l]; $('h1').textContent = h; $('#lang').textContent = other; $('#lang').lang = l === 'ar' ? 'en' : 'ar'; $('ol').innerHTML = L.map(([k, en, ar]) => `<li><a href="../?lang=${l}&play=${k}">${play}${l === 'ar' ? ar : en}</a></li>`).join(''); $('p a').textContent = open; $('p a').href = '../?lang=' + l; };
+  $('#lang').addEventListener('click', () => { l = l === 'ar' ? 'en' : 'ar'; history.replaceState(null, '', '?lang=' + l); show(); }); show();
+})();
+</script>
+</body>
+</html>
