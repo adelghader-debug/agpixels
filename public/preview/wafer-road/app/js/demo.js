@@ -3,7 +3,7 @@ import { S, E, G, atHome, enterHome, homeReady, visit, dock, wallet, hush, post 
 import { GOALS, DONE, WALLET, COLLECT, restart } from './copy.js';
 import { $, $$, Body, Run, quiet, reduced, clamp } from './core.js';
 import { linger } from './land.js';
-import { loadGoals, R } from './goals.js';
+import { amid, loadGoals, R } from './goals.js';
 import { enterLogin, loadLogin } from './login.js';
 let r = null, f = null; const init = () => { if (f) return; f = new Body({ x: 0, y: 0, s: 1, o: 0 }, (p) => { E.finger.style.transform = `translate3d(${p.x}px,${p.y}px,0) scale(${p.s})`; E.finger.style.opacity = p.o; }); f.fine = { s: 0.002, o: 0.004 }; };
 const over = () => { S.demo = false; f.to({ o: 0 }, { dur: 0.25 }); linger(); }, stop = () => { if (r) { r.stop(); r = null; over(); post({ type: 'done' }); } };
@@ -106,7 +106,7 @@ const goal = (i) => $(`.thing[data-g="${i}"]`, E.land), scenes = {
   async goals(run) {
     await loadGoals(); run.check(); begin(); await fromBox(run, 'goals'); await until(run, () => $('[data-w=yes]', E.trail)); await run.wait(2300); await tap(run, '[data-w=yes]'); away(); await run.wait(2100);
     await tap(run, '[data-w=money]'); await run.wait(620); await tap(run, $$('[data-w=pay]', E.trail).pop(), { travel: 420 }); away(); await run.wait(3700); await pull(run, '.r-rise', way() * 190, { dy: 0.3 }); await run.wait(1700);
-    await tap(run, chip('Emergency fund'), { travel: 460 }); away(); await run.wait(2300); chip('New home')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); await run.wait(420); await tap(run, chip('New home'), { travel: 420 }); away(); await run.wait(3300);
+    await tap(run, chip('Emergency fund'), { travel: 460 }); away(); await run.wait(2300); amid(chip('New home')); await run.wait(420); await tap(run, chip('New home'), { travel: 420 }); away(); await run.wait(3300);
     await tap(run, '[data-w=pics]'); await run.wait(850); await tap(run, '.g-gr [data-p=sofa]', { travel: 460 }); away(); await run.wait(1500); await tap(run, '.g-pk .link', { travel: 460 }); away(); await run.wait(900); await tap(run, '[data-w=out]', { travel: 620 }); away(); await run.wait(2300);
   },
   // the person as an assistant: a higher share for the car, then a new goal in one sentence

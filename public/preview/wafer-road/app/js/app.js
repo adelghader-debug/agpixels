@@ -113,6 +113,8 @@ export const go = () => E.scroll.scrollTo({ top: 0, behavior: reduced() ? 'auto'
 let toastId = 0;
 export const hush = () => { clearTimeout(toastId); E.toast.classList.remove('on'); };
 export function toast(msg, ic = 'check') { E.toast.innerHTML = icon(ic) + `<span>${msg}</span>`; E.toast.classList.add('on'); clearTimeout(toastId); toastId = setTimeout(() => E.toast.classList.remove('on'), 2300); }
+// A box that only hides what is too wide can still be pushed aside by the browser when something in it is brought into view, and it stays like that. The pages say clip, which rules it out; where a browser does not know that yet they go back at once
+addEventListener('scroll', ({ target: x }) => { if (!x.matches) return; if (x.scrollLeft && !x.matches('.goals,.g-minis,.t-chips,input')) x.scrollLeft = 0; if (x.scrollTop && x.matches('.app,.stage,.trail,.wal,.door')) x.scrollTop = 0; }, true);
 export function ink() { const top = G.hero - E.scroll.scrollTop, under = top < G.safe * 0.6; E.lid.style.opacity = clamp((20 - top) / 16, 0, 1); const v = app.classList.contains('boxed') ? 'back' : under ? 'cream' : 'green'; if (v !== S.edge) { S.edge = v; post({ type: 'edge', v }); } }   // the colour at the very top, for the phone's own bar
 E.app = app; E.scroll.addEventListener('scroll', () => { const p = clamp(E.scroll.scrollTop / Math.max(1, G.hero - G.safe), 0, 1); E.hc.style.opacity = 1 - p * 1.1; E.hc.style.transform = `translateY(${-p * 26}px)`; landScroll(p); ink(); }, { passive: true });
 function repaint(fn) {                                                          // theme or language: cross-fade the whole screen

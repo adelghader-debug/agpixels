@@ -30,8 +30,8 @@ a{color:inherit;text-decoration:none}
 .money{display:inline-flex;align-items:baseline;gap:.22em;font-variant-numeric:tabular-nums;white-space:nowrap;unicode-bidi:isolate}
 .tie{display:inline-block;white-space:nowrap}
 .sar{height:.74em;width:.662em;fill:currentColor;flex:none;transform:translateY(.02em)}
-.app{position:fixed;inset:0;overflow:hidden;background:#03261e;isolation:isolate}
-.stage{position:absolute;inset:0;overflow:hidden;transform-origin:50% 40%;transition:transform .42s var(--drawer),border-radius .42s var(--drawer)}
+.app{position:fixed;inset:0;overflow:hidden;overflow:clip;background:#03261e;isolation:isolate}
+.stage{position:absolute;inset:0;overflow:hidden;overflow:clip;transform-origin:50% 40%;transition:transform .42s var(--drawer),border-radius .42s var(--drawer)}
 .boxed .stage{transform:translateY(var(--down,0px)) scale(var(--back,.918));border-radius:34px}
 .scroll{position:absolute;z-index:1;inset:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}

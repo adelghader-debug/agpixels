@@ -1,5 +1,5 @@
 /* The goals page: the road seen from the side. Everything on it has its place in points of a 393 wide phone, counted from the ground line: --x --y --w --h. --k is the size it is drawn in right now. */
-.trail{position:absolute;inset:0;z-index:5;overflow:hidden;background:var(--green);color:#fff}
+.trail{position:absolute;inset:0;z-index:5;overflow:hidden;overflow:clip;background:var(--green);color:#fff}
 .r-rise{position:absolute;inset:0;touch-action:pan-y;-webkit-user-select:none;user-select:none;will-change:transform}
 .r-view{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
 .r-view>*{position:absolute;left:0;top:0;width:0;height:0}

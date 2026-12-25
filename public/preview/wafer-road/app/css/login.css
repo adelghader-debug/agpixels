@@ -1,8 +1,14 @@
-/* The opening and the sign-in: the road with the name in the sky, then the form on paper. */
+/* The opening and the sign-in: the road with logo and name in the sky, then the form on paper. */
 .l-scene{position:absolute;inset:0;transform-origin:0 0;transform:translateY(0);will-change:transform;pointer-events:none}
 .l-veil{position:absolute;inset:0;background:var(--green);opacity:0;will-change:opacity;pointer-events:none}   /* the green of the sky, it closes over the picture when Home has risen in front of it */
 .l-fig .r-land>i{height:240px}
 .door.wait :is(.l-sheet,.top){visibility:hidden}
+/* the logo: five round bars, each rises inside its own shape, the last one has a point */
+.l-mk{position:absolute;left:0;top:0;width:78.4px;height:84px;transform-origin:0 0;will-change:transform;pointer-events:none}
+.l-mk i{position:absolute;width:11.2px;border-radius:5.6px;overflow:hidden;isolation:isolate}
+.l-mk b{position:absolute;inset:0;border-radius:inherit}
+.l-mk i:last-child{border-radius:0 0 5.6px 5.6px}
+.l-mk i:last-child b{clip-path:polygon(0 12.5%,50% 0,100% 12.5%,100% 100%,0 100%)}
 .door .word b{font-size:54px}
 .door .word em{color:#fff;font-size:31px;margin-top:11px}
 .door .top{top:calc(var(--safe) + 6px);left:18px;right:18px}

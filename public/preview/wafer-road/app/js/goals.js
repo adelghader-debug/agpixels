@@ -66,8 +66,10 @@ function fill(m = '', dir = 0) {                                                
 }
 // the wallet has changed in a box in front of this page: the amounts to choose from, and a question about them, are those of now
 export const refill = () => { if (!R.on) return; if (mode === 'money') fill('money'); if (!R.talk) hush(); };
+// brings a small picture to the middle of its strip as far as that goes, and moves nothing but the strip (scrollIntoView() would push the whole page as well)
+export const amid = (c, now) => { const m = c.parentNode, a = m.getBoundingClientRect(), r = c.getBoundingClientRect(); m.scrollBy({ left: r.left + r.width / 2 - a.left - a.width / 2, behavior: now || reduced() ? 'auto' : 'smooth' }); };
 function lit(now) {                                                              // the small pictures: the one you are at stands out and is in view, and a pencil on it changes the picture
-  $$('.g-c', el.minis).forEach((c) => { const on = +c.dataset.i === R.at; c.classList.toggle('on', on); c.setAttribute('aria-current', on ? 'true' : 'false'); if (on && still(stay())) c.dataset.w = 'pics'; else delete c.dataset.w; if (!on) return; const a = el.minis.getBoundingClientRect(), r = c.getBoundingClientRect(), d = r.left + r.width / 2 - a.left - a.width / 2; el.minis.scrollBy({ left: d, behavior: now || reduced() ? 'auto' : 'smooth' }); });
+  $$('.g-c', el.minis).forEach((c) => { const on = +c.dataset.i === R.at; c.classList.toggle('on', on); c.setAttribute('aria-current', on ? 'true' : 'false'); if (on && still(stay())) c.dataset.w = 'pics'; else delete c.dataset.w; if (on) amid(c, now); });
 }
 export const stay = () => R.L[R.at], rest = () => { P.still = performance.now(); };
 

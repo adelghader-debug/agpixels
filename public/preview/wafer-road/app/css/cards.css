@@ -1,5 +1,5 @@
 /* Saved cards: solid colours, the five trees of the logo at the lower edge. */
-.wal,.door{position:absolute;inset:0;z-index:5;overflow:hidden;background:var(--green);color:#fff}
+.wal,.door{position:absolute;inset:0;z-index:5;overflow:hidden;overflow:clip;background:var(--green);color:#fff}
 .wal .stack{z-index:1;perspective:1100px}
 .wal .g-sheet{z-index:2}
 .card{width:var(--cw);height:calc(var(--cw)*.6316);border-radius:22px;box-shadow:0 16px 28px -14px rgba(30,70,10,.55),0 2px 7px rgba(30,70,10,.14);outline-offset:-5px!important}
