@@ -157,7 +157,7 @@ const ease = (q) => q * q * (3 - 2 * q), pace = (far) => clamp(1000 + 420 * far,
 const calm = (s) => { if (s?.g?.joy) { delete s.g.joy; s.e = 2; } };                 // whoever goes on finds it complete the next time
 function change(i) { if (i === R.at) return; calm(stay()); P.small = false; const dir = Math.sign(i - R.at); R.at = i; lit(); fill('', dir); post({ type: 'goal', v: i }); }
 export function walkTo(i, ms = 0) {                                               // the land moves, the person walks along
-  if (R.down && i !== R.wait) { const n = R.L.length, w0 = R.wait; R.down(); if (R.L.length < n) { if (i > w0) i--; R.down?.(); } }           // whatever was still on its way to its place is there now
+  if (R.down && (i !== R.wait || R.down.now)) { const n = R.L.length, w0 = R.wait; R.down(); if (R.L.length < n) { if (i > w0) i--; R.down?.(); } }           // whatever was still on its way to its place is there now
   i = clamp(i, 0, R.L.length - 1); hush(); going = i; const a = cam.p.c, far = Math.abs(i - a); ms ||= pace(far); change(i); if (reduced()) return soft(() => { cam.set({ c: i }); }).then(() => {}); if (far < 0.002) { cam.set({ c: i }); return Promise.resolve(); }
   return new Promise((ok) => { cam.hush(); cam.t.c = i; tween(ms, (q) => { cam.set({ c: a + (i - a) * ease(q) }); if (q === 1) ok(); }); });
 }
@@ -167,9 +167,9 @@ function hop(i, hard) {                                                         
   const p = $('.plane img', b); if (p) anim(p, [{ transform: 'none' }, { transform: 'translate(-5%,-12%) rotate(4deg)', offset: 0.4 }, { transform: 'none' }], { duration: 900, easing: EASE.io, fill: 'none' });
 }
 // another picture for a goal: the old thing goes, the new one lands. Without a picture the place is empty.
-export function put(i, p) {
+export function put(i, p, gently) {                                              // gently: it only fades in, at the edge of the picture
   const s = $(`.r-s[data-i="${i}"]`, el.low), b = $(`.r-th[data-i="${i}"]`, el.top), gone = (x) => x && anim(x, [{ opacity: 1 }, { opacity: 0 }], { duration: 130 }).finished.then(() => x.remove(), () => x.remove()); gone(s); if (b) { b.removeAttribute('data-i'); b.style.pointerEvents = 'none'; gone(b); } retag(i); if (!p) return;
-  el.low.insertAdjacentHTML('beforeend', shade(i, p)); el.top.insertAdjacentHTML('beforeend', stand(i, p)); const n = el.top.lastElementChild; anim(el.low.lastElementChild, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 150, fill: 'backwards' }); if (reduced()) return;
+  el.low.insertAdjacentHTML('beforeend', shade(i, p)); el.top.insertAdjacentHTML('beforeend', stand(i, p)); const n = el.top.lastElementChild; anim(el.low.lastElementChild, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 150, fill: 'backwards' }); if (reduced()) return; if (gently) return void anim(n, [{ opacity: 0 }, { opacity: 1 }], { duration: 360, fill: 'backwards' });
   $$('.r-b', n).forEach((x) => { const fly = x.classList.contains('plane'), from = fly ? [90 * R.sd, -30, 0.8] : [0, -64, 0.92], q = new Body({ x: from[0] * R.K, y: from[1] * R.K, s: from[2], o: 0 }, (v) => { x.style.transform = `translate3d(${v.x.toFixed(2)}px,${v.y.toFixed(2)}px,0) scale(${v.s.toFixed(4)})`; x.style.opacity = clamp(v.o, 0, 1).toFixed(3); }); q.fine = { s: 0.0008, o: 0.004 }; q.to({ x: 0, y: 0, s: 1, o: 1 }, { dur: fly ? 0.9 : 0.46, bounce: fly ? 0 : 0.34, delay: 60 }); });
 }
 export function retag(i) { const q = $(`.r-tag[data-i="${i}"]`, el.tags), s = R.L[i]; q?.remove(); el.tags.insertAdjacentHTML('beforeend', label(s, i)); if (R.bub?.box) aside(); }
@@ -195,9 +195,11 @@ function get(v, to) {                                                           
 // money that has just come into the wallet: shall it go to this goal? The last tap is yours
 const ready = (s, v) => { const n = Math.min(v, left(s.g), WALLET.now); asks(w().ready(money(v, 0)), key('pay', w().put(money(n, 0)), n), 'later'); };
 // another goal gets it, with the same tap: it is booked at once, then the person walks there and you see it arrive. Whoever goes elsewhere meanwhile finds it there. m: all there was; what the other goal does not take stays in the wallet
+// until somebody turns round on the way there, 3.4 s at most
+const turned = (i) => new Promise((ok) => { const end = performance.now() + 3400, f = () => (R.at !== i || performance.now() > end ? ok() : setTimeout(f, 90)); f(); });
 const pass = (g, v, from, m = 0) => {
   const was = (g.at = seen(g)), n = Math.min(v, left(g), WALLET.now), by = name(from), more = m > n ? money(m - n, 0) : ''; g.now = round(g.now + n); WALLET.now = round(WALLET.now - n);
-  return async (s0) => { const i = R.L.findIndex((x) => x.g === g), s = R.L[i]; if (!R.on || !s) return; if (here(s0)) await Promise.race([walkTo(i), new Promise((ok) => setTimeout(ok, 3400))]); if (stay() === s) hush(); flow(s, was, full(g) ? () => cheer(s) : () => { if (!here(s)) return; hop(R.at); says(w().brought(money(n, 0), by, more), 5600); }); };
+  return async (s0) => { const i = R.L.findIndex((x) => x.g === g), s = R.L[i]; if (!R.on || !s) return; if (here(s0)) await Promise.race([walkTo(i), turned(i)]); if (stay() === s) hush(); flow(s, was, full(g) ? () => cheer(s) : () => { if (!here(s)) return; hop(R.at); says(w().brought(money(n, 0), by, more), 5600); }); };
 };
 const ended = (s) => { const g = s.g, k = GOALS.indexOf(g); if (s.done) return; s.done = true; if (k < 0) return; Object.assign(g, { on: 'today', kept: true, gave: g.hold ? 0 : g.auto, auto: 0, hold: false }); GOALS.splice(k, 1); DONE.unshift(g); };           // its money is still there: kept
 // complete: the gold runs through to the goal, the goal jumps, the person waves. All of it belongs to this goal: who has walked on already only finds the tick
@@ -208,9 +210,13 @@ function cheer(s, again) {
 }
 // a goal is deleted: it fades, its gold runs back, its money goes to the wallet, and the next one comes to this place
 async function erase(s, sure, to) {                                                // to: another goal gets the money, sure: how much of it (true: all)
-  const g = s.g; if (!sure && !(await dock.ask({ h: w().dropQ, p: w().dropP(name(g), g.now > 0 ? money(g.now, 0) : ''), ok: w().del, no: t().cards.cancel }))) return; if (stay() !== s || !still(s)) return; const i = R.at, m = g.now, e0 = s.e, stood = R.d, k = keyed(document.activeElement); hush(); P.still = performance.now() + 400; s.f = null; GOALS.splice(GOALS.indexOf(g), 1); WALLET.now = round(WALLET.now + m); const on = to && pass(to, sure === true ? m : Math.min(sure, m), g, m); R.wait = i; put(i);
-  const next = () => { R.L.splice(i, 1); const n = R.L[i], e1 = ends(n), off = !!on && n.g !== to; if (!reduced()) n.e = 0; paintGoals(); if (k) into(); const o = stood - foot(i), down = (R.down = () => { R.down = null; if (R.wait !== i || !R.on) return; R.wait = null; if (!off) n.e = e1; draw(); if (n.free) retag(i); else put(i, n.g.pic); if (!off) setTimeout(() => { if (on) return on(n); if (here(n)) says(w().dropped(m > 0 ? money(m, 0) : ''), 4600); }, 420); });
-    if (off) { if (!reduced()) { me.set({ o }); P.seen = R.d; } on(n); if (R.down === down) down(); if (reduced()) return; const far = Math.abs(R.at - i), end = (R.down = () => { if (R.down === end) R.down = null; n.e = e1; draw(); }); return tween(pace(far), (q) => { n.e = e1 * ease(Math.min(1, q / 0.6)); me.set({ o: o * (1 - ease(q)) }); if (q === 1 && R.down === end) end(); }, true); }          // its money goes to another goal: straight there, and the next one closes up behind you
+  const g = s.g; if (!sure && !(await dock.ask({ h: w().dropQ, p: w().dropP(name(g), g.now > 0 ? money(g.now, 0) : ''), ok: w().del, no: t().cards.cancel }))) return; if (stay() !== s || !still(s)) return; if (R.down?.now) R.down(); const i = R.at, m = g.now, e0 = s.e, stood = R.d, k = keyed(document.activeElement); hush(); P.still = performance.now() + 400; s.f = null; GOALS.splice(GOALS.indexOf(g), 1); WALLET.now = round(WALLET.now + m); const on = to && pass(to, sure === true ? m : Math.min(sure, m), g, m); R.wait = i; put(i);
+  const next = () => { R.L.splice(i, 1); const n = R.L[i], e1 = ends(n), off = !!on && n.g !== to; if (!reduced()) n.e = 0; paintGoals(); if (k) into(); const o = stood - foot(i), down = (R.down = () => { R.down = null; if (R.wait !== i || !R.on) return; R.wait = null; if (!off) n.e = e1; draw(); if (n.free) retag(i); else put(i, n.g.pic, off); if (!off) setTimeout(() => { if (on) return on(n); if (here(n)) says(w().dropped(m > 0 ? money(m, 0) : ''), 4600); }, 420); });
+    if (off) {                                                                   // its money goes to another goal: straight there. The place behind you stays empty until you have left it, then the next one closes up
+      if (reduced()) { on(n); if (R.down === down) down(); return; } me.set({ o }); P.seen = R.d; R.down = null; on(n);
+      const fills = () => { if (R.wait === i && R.L[i] === n) down(); else draw(); }, end = (R.down = () => { if (R.down === end) R.down = null; n.e = e1; fills(); }); end.now = true;
+      return tween(pace(Math.abs(R.at - i)), (q) => { n.e = e1 * ease(Math.min(1, q / 0.6)); me.set({ o: o * (1 - ease(q)) }); if (q > 0.9 && R.wait === i) fills(); if (q === 1 && R.down === end) end(); }, true);
+    }
     if (reduced()) return down(); me.set({ o }); P.seen = R.d; going = i; tween(clamp(600 + Math.abs(o) * 7, 700, 1500), (q) => { n.e = e1 * ease(Math.min(1, q / 0.75)); me.set({ o: o * (1 - ease(q)) }); if (q === 1) R.down?.(); }, true); };
   R.down = next; if (reduced()) return next(); tween(340, (q) => { s.e = e0 * (1 - q) ** 2; draw(); if (q === 1 && R.down === next) next(); }, true);
 }
