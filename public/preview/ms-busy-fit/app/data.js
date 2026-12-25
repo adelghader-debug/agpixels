@@ -1,24 +1,17 @@
 // Everything the sample shows. The people and the numbers are made up.
 export const LB = 0.45359237;
 
-// plate pictures: width, height, plate size and thickness, in points
-export const SIZE = {
-  'd150-lit': [94, 160, 150, 26], 'd112-lit': [82, 122, 112, 26], 'd112-dim': [82, 122, 112, 26], 'd48-lit': [52, 58, 48, 20], 'd48-dim': [52, 58, 48, 20],
-  'd164-now': [100, 174, 164, 26], 'd164-lit': [100, 174, 164, 26], 'd132-dim': [88, 142, 132, 26], 'd132-lit': [88, 142, 132, 26], 'd150-dim': [94, 160, 150, 26], 'd164-dim': [100, 174, 164, 26],
-  w45: [114, 196, 186, 32], w35: [102, 176, 166, 28], w25: [92, 154, 144, 25], w10: [74, 120, 110, 19], w5: [60, 94, 84, 15], w2: [50, 72, 62, 12],
-};
-
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-// the week on the bar: plate size follows the minutes
+// this week; on Today a hill is as high as the workout is long
 export const WEEK = [
-  { date: 14, day: 'Monday', head: ['Upper Body', 'Sculpt'], n: 6, min: 45, img: 'd150-lit', is: 'done', list: 'upper', sum: { min: 47, sets: 19, vol: 9840 } },
-  { date: 15, day: 'Tuesday', head: ['Incline', 'Walk'], min: 30, img: 'd112-lit', is: 'done', sum: { min: 31 } },
-  { date: 16, day: 'Wednesday', head: ['Rest', 'day'], img: 'd48-lit', is: 'rest', past: true },
-  { date: 17, day: 'Thursday', head: ['Lower Body', 'Strength'], n: 5, min: 50, img: 'd164-now', is: 'today', list: 'lower' },
-  { date: 18, day: 'Friday', head: ['Full Body', 'Power'], n: 5, min: 40, img: 'd132-dim', is: 'next', list: 'full' },
-  { date: 19, day: 'Saturday', head: ['Incline', 'Walk'], min: 30, img: 'd112-dim', is: 'next' },
-  { date: 20, day: 'Sunday', head: ['Rest', 'day'], img: 'd48-dim', is: 'rest' },
+  { date: 14, day: 'Monday', head: ['Upper Body', 'Sculpt'], n: 6, min: 45, is: 'done', list: 'upper', sum: { min: 47, sets: 19, vol: 9840 } },
+  { date: 15, day: 'Tuesday', head: ['Incline', 'Walk'], min: 30, is: 'done', sum: { min: 31 } },
+  { date: 16, day: 'Wednesday', head: ['Rest', 'day'], is: 'rest', past: true },
+  { date: 17, day: 'Thursday', head: ['Lower Body', 'Strength'], n: 5, min: 50, is: 'today', list: 'lower' },
+  { date: 18, day: 'Friday', head: ['Full Body', 'Power'], n: 5, min: 40, is: 'next', list: 'full' },
+  { date: 19, day: 'Saturday', head: ['Incline', 'Walk'], min: 30, is: 'next' },
+  { date: 20, day: 'Sunday', head: ['Rest', 'day'], is: 'rest' },
 ];
 
 // weights are in pounds; the app shows kilograms as soon as the client switches
@@ -68,23 +61,23 @@ export const GUIDE = ['Anchor every meal with 30 g or more of protein and put mo
 export const AISLES = { Produce: 'Strawberries, Avocado, Cucumber, Apple, Onion, Fresh rosemary, Potatoes, Lemon, Zucchini, Parsley, Arugula, Cherry tomatoes, Broccoli, Bell pepper, Banana', 'Meat and seafood': 'Ahi tuna, Chicken thighs, Salmon, Lean steak, Chicken breast', 'Dairy and eggs': 'Eggs, Egg whites, Greek yogurt, Milk, Butter, Feta', Frozen: 'Frozen acai' };
 
 // weekly weigh-ins, in kilograms
-export const WEIGHTS = [['Oct 28', 63.5], ['Nov 4', 63.2], ['Nov 11', 62.8], ['Nov 18', 62.6], ['Nov 25', 62.2], ['Dec 2', 61.9], ['Dec 9', 61.6], ['Dec 16', 61.3]];
+export const WEIGHTS = [['Oct 28', 63.5], ['Nov 4', 63.4], ['Nov 11', 62.9], ['Nov 18', 62.7], ['Nov 25', 62.6], ['Dec 2', 62.0], ['Dec 9', 61.5], ['Dec 16', 61.3]];
 // tape measurements, in centimetres, one a fortnight
 export const TAPE = [['Chest', [88.6, 88.4, 88.2, 88.0]], ['Waist', [74.2, 73.1, 72.3, 71.4]], ['Hips', [99.6, 98.9, 98.4, 97.8]], ['Left bicep', [28.2, 28.4, 28.7, 29.0]], ['Left thigh', [55.4, 55.6, 55.9, 56.2]]];
 export const PERWEEK = [4, 5, 4, 5, 5, 4, 5, 2];
 export const PAIN = [['Left knee', 4, 'Dec 4'], ['Lower back', 2, 'Nov 12']];
 export const HEALTH = { steps: 5240, kcal: 286, sleep: '7h 20m', week: [['F', 8890], ['S', 6920], ['S', 9760], ['M', 8412], ['T', 10236], ['W', 7185], ['T', 5240]] };
 
-// 33 badges, as in the app: number on the plate, name, what it takes, how far, goal
-const B = (n, t, d, at, of, lit = `${n}`) => ({ n, t, d, at, of, img: at >= of ? `bd-${lit}` : `bd-${lit}x` });
+// 33 badges, as in the app: number, name, what it takes, how far, goal
+const B = (n, t, d, at, of) => ({ n, t, d, at, of });
 export const BADGES = (() => { const w = 34, h = 128, m = 184, kg = 104600; return [
-  B(1, 'First Rep', '1 workout', w, 1), B(10, 'Getting Going', '10 workouts', w, 10), B(25, 'Committed', '25 workouts', w, 25, '25p'), B(50, 'Halfway Hero', '50 workouts', w, 50), B(100, 'Century Club', '100 workouts', w, 100), B(200, 'Iron Will', '200 workouts', w, 200), B(365, 'Relentless', '365 workouts', w, 365),
+  B(1, 'First Rep', '1 workout', w, 1), B(10, 'Getting Going', '10 workouts', w, 10), B(25, 'Committed', '25 workouts', w, 25), B(50, 'Halfway Hero', '50 workouts', w, 50), B(100, 'Century Club', '100 workouts', w, 100), B(200, 'Iron Will', '200 workouts', w, 200), B(365, 'Relentless', '365 workouts', w, 365),
   B(7, 'Habit Starter', '7 habit check-ins', h, 7), B(30, 'Habit Hero', '30 habit check-ins', h, 30), B(50, 'Habit Builder', '50 habit check-ins', h, 50), B(200, 'Habit Master', '200 habit check-ins', h, 200), B(500, 'Habit Legend', '500 habit check-ins', h, 500),
-  B(1, 'First Bite', '1 meal logged', m, 1), B(25, 'Meal Logger', '25 meals logged', m, 25, '25p'), B(100, 'Nutrition Pro', '100 meals logged', m, 100),
+  B(1, 'First Bite', '1 meal logged', m, 1), B(25, 'Meal Logger', '25 meals logged', m, 25), B(100, 'Nutrition Pro', '100 meals logged', m, 100),
   B(7, 'Hydration Habit', '7 days in a row', 7, 7), B(30, 'Hydration Hero', '30 days in a row', 5, 30), B(7, 'Step Streak', '7 days in a row', 3, 7), B(30, 'Step Master', '30 days in a row', 3, 30), B(4, 'Monthly Mover', '4 weeks in a row', 7, 4), B(12, 'Quarter Crusher', '12 weeks in a row', 7, 12),
   B(10, 'Bronze Contributor', '10 posts or comments', 4, 10), B(50, 'Silver Contributor', '50 posts or comments', 4, 50), B(200, 'Gold Contributor', '200 posts or comments', 4, 200),
   B(1, 'Champion', '1 challenge won', 0, 1), B(3, 'Dominator', '3 challenges won', 0, 3), B(10, 'Legend', '10 challenges won', 0, 10),
-  B(100, 'Monkey Muscle', '100 kg lifted', kg, 100), B(1000, 'Gorilla Gains', '1,000 kg lifted', kg, 1000, '1K'), B(5000, 'Giraffe Strength', '5,000 kg lifted', kg, 5000, '5K'), B(12000, 'Bus Mover', '12,000 kg lifted', kg, 12000, '12K'), B(40000, 'Semi Strength', '40,000 kg lifted', kg, 40000, '40K'), B(150000, 'Whale Lifter', '150,000 kg lifted', kg, 150000, '150K'),
+  B(100, 'Monkey Muscle', '100 kg lifted', kg, 100), B(1000, 'Gorilla Gains', '1,000 kg lifted', kg, 1000), B(5000, 'Giraffe Strength', '5,000 kg lifted', kg, 5000), B(12000, 'Bus Mover', '12,000 kg lifted', kg, 12000), B(40000, 'Semi Strength', '40,000 kg lifted', kg, 40000), B(150000, 'Whale Lifter', '150,000 kg lifted', kg, 150000),
 ]; })();
 export const LIFTED = 104600;
 

@@ -1,8 +1,9 @@
 // The sample plays itself: a finger moves over the screen and taps, the way a person would. A real touch takes over at once.
 import { $, $$, calm } from './stage.js';
 import { S, app, views, tell, clamp } from './core.js';
-import { fresh, enter } from './run.js';
-import { WK, ring, digits, sets, exercise, resume } from './train.js';
+import { fresh, enter, follow } from './run.js';
+import { WK, skim, sets, exercise, resume } from './train.js';
+import { G } from './progress.js';
 
 const hand = document.createElement('i'); hand.className = 'finger'; app.append(hand);
 let run = 0, at = { x: 195, y: 760 }, held = null;
@@ -38,16 +39,16 @@ function acting(me) {
 
 const SCENES = {
   async today({ nap, drag, tap, swipe, see }) {
-    fresh('today'); enter(); await nap(1650);
+    fresh('today'); enter(); await nap(1500);
     const d = $('#today .days'), [, y] = mid(d), x = (i) => 45 + 50 * i; await drag(d, [x(3), y - 30], [[x(0), y - 30, 800, 480], [x(4), y - 30, 860, 480], [x(3), y - 30, 320]], 360);
     await see('#today .also', 210, 320); await tap('#today .also [data-act=eat]', 1050); await see('#today [data-rows]', 170, 280); await tap('#today .water [data-act=ml][data-x="1"]', 420); await tap('#today .water [data-act=ml][data-x="1"]', 520); await tap('#today [data-act=habit][data-x="2"]', 800, -90);
     await see('#today .road', 250, 900); await see('#today .shelf', 330, 900); await swipe(-9000, 500);
   },
   async workout({ nap, tap, frames }) {
     fresh('today'); await nap(450); await tap('#today [data-act=start]', 1700); await tap('#workout [data-act=kg][data-x="1"]', 1050); await tap('#workout [data-act=set]', 2900); await tap('#workout .feel [data-x=right]', 260); show(false);
-    const r = WK.rest; clearTimeout(WK.tt); const all = (r.end - Date.now()) / 1000; await frames(1500, (t) => { const left = all * (1 - soft(t)); $('.left', ring.el).innerHTML = digits(Math.ceil(left)); ring.part(left / r.all, 0); }); resume(); await nap(560);
+    const all = (WK.rest.end - Date.now()) / 1000; await frames(1700, (t) => skim(all * (1 - soft(t)))); resume(); await nap(900);
     const tick = async (keep = 0) => { const l = WK.log[WK.i].sets; for (const s of l.slice(0, l.length - keep)) { if (s.done) continue; s.done = true; WK.s = Math.min(l.indexOf(s) + 1, l.length - 1); sets(); await nap(115); } };
-    await tick(); await nap(180); for (let i = 1; i < 5; i++) { if (i === 3) { WK.log[3].sets.forEach((s) => { s.done = true; }); continue; } WK.late = 60; exercise(i); WK.late = 0; await nap(i === 1 ? 950 : 640); if (i === 4) { await tap('#workout [data-act=kg][data-x="1"]', 520); show(false); } await tick(i === 4 ? 1 : 0); await nap(i === 4 ? 60 : 300); }
+    await tick(); await nap(180); for (let i = 1; i < 5; i++) { if (i === 3) { WK.log[3].sets.forEach((s) => { s.done = true; }); continue; } exercise(i, 'next'); await nap(i === 1 ? 950 : 760); if (i === 4) { await tap('#workout [data-act=kg][data-x="1"]', 520); show(false); } await tick(i === 4 ? 1 : 0); await nap(i === 4 ? 60 : 300); }
     WK.mins = 52; await tap('#workout [data-act=set]', 0); show(false); await nap(3700);
   },
   async nutrition({ nap, tap, drag, swipe, see }) {
@@ -56,12 +57,18 @@ const SCENES = {
     await tap('#nutrition .top [data-go=grocery]', 850); await tap('#grocery .aisles .buy', 240, -90); await tap('#grocery .aisles .buy:nth-child(2)', 240, -90); await tap('#grocery .aisles .buy:nth-child(3)', 900, -90);
   },
   async progress({ nap, drag, tap, swipe, see }) {
-    fresh('progress'); await nap(650); const dots = $$('.curve circle'), p = (i) => mid(dots[i], 6, -26), n = dots.length - 1; await drag($('.curve'), p(n), [[...p(4), 720, 220], [...p(0), 820, 440], [...p(n), 1200]], 380);
+    fresh('progress'); await nap(650); const p = (i) => [G.P[i][0] + 3, G.P[i][1] + 40], n = G.P.length - 1; await drag($('.curve'), p(n), [[...p(4), 720, 220], [...p(0), 820, 440], [...p(n), 1200]], 380);
     await see('#progress .bars', 330, 850); await see('#progress [data-tape]', 200, 300); await tap('#progress [data-open=tape][data-x="1"]', 1500, -80); await tap('.veil', 420, 0, -330); await see('#progress .poses', 330, 900); await swipe(-9000, 400);
   },
   async calendar({ nap, tap, drag, swipe }) {
     fresh('calendar'); await nap(700); await tap('#calendar [data-x="2026-12-15"]', 700); await tap('#calendar .seg [data-x=week]', 900); show(false); await swipe(210, 260); const g = $('#calendar .card[data-s="2026-12-18"] .grip'), to = $('#calendar .slotday[data-s="2026-12-20"]'), [x, y] = mid(g), [, y2] = mid(to); await drag(g, [x, y], [[x - 2, y2 + 4, 900, 260]], 1300);
     await swipe(-9000, 260); await tap('#calendar .seg [data-x=month]', 1000); await tap('#calendar .top [data-x="1"]', 800); await tap('#calendar .top [data-x="-1"]', 700);
+  },
+  async habits({ nap, tap }) {
+    fresh('habits'); await nap(1100); await tap('#habits [data-act=habit][data-x="0"]', 1000, -60); for (let i = 0; i < 5; i++) await tap('#habits .water [data-act=ml][data-x="1"]', i === 4 ? 1300 : 150); await tap('#habits [data-act=habit][data-x="2"]', 600, -60); show(false); await nap(2300);
+  },
+  async water({ nap, tap, drag }) {
+    fresh('water'); await nap(1100); await tap('#water .pour [data-x="1"]', 1500); const h = $('#water .hold'), [x, y] = mid(h); await drag(h, [x, y], [[x + 6, y + 96, 900, 260], [x - 4, y - 30, 900, 200], [x, y - 128, 1000, 300]], 500); show(false); await nap(2600);
   },
   async community({ nap, tap, swipe, see }) { fresh('community'); await nap(750); await see('#community .poll', 330, 380); await tap('#community .poll button', 1000, -90); await tap($$('#community [data-act=react]')[1], 480); await tap($$('#community [data-act=emo]')[1], 850); await swipe(430, 800); await tap($$('#community [data-open=talk]')[2], 1500); await tap('.veil', 420, 0, -340); await swipe(-9000, 400); },
   async chat({ nap, tap }) {
@@ -76,7 +83,7 @@ export async function play(name) {
 function stop(end, name, sec) { run++; show(false); hand.classList.remove('down'); $$('.press').forEach((e) => e.classList.remove('press')); if (held) { held = null; dispatchEvent(new PointerEvent('pointercancel')); } app.classList.remove('demo'); if (end !== undefined) tell({ type: 'done', scene: name, sec }); }
 ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((n) => addEventListener(n, (e) => { if (e.isTrusted && app.classList.contains('demo')) stop(false); }, { capture: true, passive: true }));
 addEventListener('message', (e) => {
-  if (e.origin !== location.origin || !e.data) return; const m = e.data; if (m.type === 'play') play(m.scene); if (m.type === 'stop') stop(); if (m.type === 'enter') { S.live = true; enter(); }
+  if (e.origin !== location.origin || !e.data) return; const m = e.data; if (m.type === 'play') play(m.scene); if (m.type === 'stop') stop(); if (m.type === 'follow') follow(); if (m.type === 'enter') { S.live = true; enter(m.from, m.at); }
   if (m.type === 'tap') { stop(false); const a = app.getBoundingClientRect(), t = document.elementFromPoint(m.x + a.left, m.y + a.top), el = t?.closest('button,input,textarea,summary'), c = t?.closest('.curve'); if (el) { el.click(); if (el.matches('input,textarea')) el.focus(); } else if (c) { fire(c, 'pointerdown', m.x, m.y); fire(c, 'pointerup', m.x, m.y); } }
 });
 if (calm.matches) hand.style.transition = 'none';
