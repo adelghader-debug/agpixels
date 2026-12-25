@@ -18,7 +18,7 @@ function lay() {
 }
 const form = () => {
   const l = t().login, mail = (S.who === 'man' ? 'fahad' : 'sara') + '@example.com'; return `<form class="l-form" autocomplete="off" novalidate><h1>${l.h}</h1><p class="sub">${l.sub}</p><div class="seg"><button type="button" class="on" aria-pressed="true">${l.in}</button><button type="button" data-act="soon">${l.up}</button></div>
-    <label class="fld">${icon('mail')}<span>${l.email}</span><input type="text" inputmode="email" value="${mail}" spellcheck="false" autocapitalize="off"></label><label class="fld">${icon('lock')}<span>${l.pass}</span><input class="has-eye secret" type="text" value="wafer-demo" spellcheck="false" autocapitalize="off"><button type="button" class="eye" data-act="eye" aria-label="${l.show}">${icon('eye')}</button></label>
+    <label class="fld">${icon('mail')}<span>${l.email}</span><input type="text" inputmode="email" value="${mail}" spellcheck="false" autocapitalize="off"></label><div class="fld">${icon('lock')}<span>${l.pass}</span><b class="has-eye secret" data-act="pass" tabindex="0" role="textbox" aria-label="${l.pass}">wafer-demo</b><button type="button" class="eye" data-act="eye" aria-label="${l.show}">${icon('eye')}</button></div>
     <div class="fgt"><button type="button" class="link" data-act="soon">${l.forgot}</button></div><button type="submit" class="btn btn-p go"><span class="pr"></span><span class="lb">${l.go}</span></button><div class="minis"><button type="button" class="link" data-act="soon">${l.verify}</button><button type="button" class="link" data-act="soon">${l.help}</button></div></form>`;
 };
 function paint(up) {                                                             // everything in its place, no motion. up: the sign-in is there
@@ -106,5 +106,7 @@ export function sinkLogin(ms, ease) {
   setTimeout(() => { if (S.screen !== 'login') foot('cream'); }, 260); behind('login', 2440, () => { el = {}; }); return G.H - G.land - 60 * k;          // the sheet of Home comes into view only then
 }
 export function resizeLogin() { if (S.busy) return; paint(reduced() || M.up); loadLogin(); }                              // turned, resized or in the other language: all of it in its new place, and who is walking walks on
-export function touchLogin() { E.door.addEventListener('submit', (e) => { e.preventDefault(); signIn(); }); }
-export const loginActs = { eye: (b) => { const hid = $('input', b.parentNode).classList.toggle('secret'); b.innerHTML = icon(hid ? 'eye' : 'eye-off'); b.setAttribute('aria-pressed', !hid); } };
+// The password is a word shown as dots and no field, as long as nobody touches it: Safari asks everybody who comes back to save what stands in a password field, even a made-up one. Whoever touches it gets the field
+const field = (b) => { const i = document.createElement('input'); i.type = 'text'; i.className = b.className; i.value = b.textContent; i.spellcheck = false; i.setAttribute('autocapitalize', 'off'); i.setAttribute('aria-label', t().login.pass); b.replaceWith(i); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+export function touchLogin() { E.door.addEventListener('submit', (e) => { e.preventDefault(); signIn(); }); E.door.addEventListener('focusin', (e) => { if (e.target.matches('b.has-eye')) field(e.target); }); }
+export const loginActs = { pass: (b) => b.focus(), eye: (b) => { const hid = $('.has-eye', b.parentNode).classList.toggle('secret'); b.innerHTML = icon(hid ? 'eye' : 'eye-off'); b.setAttribute('aria-pressed', !hid); } };

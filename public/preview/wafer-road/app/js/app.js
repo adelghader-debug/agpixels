@@ -139,7 +139,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.pick >= 0 && !d
 
 export { wallet }; export const dock = new Dock(); landTouch(); touchGoals(); touchTalk(); touchLogin();
 let rs = 0; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (app.clientWidth === G.W && app.clientHeight === G.H) return; anew(); dock.paint(dock.k, true); }, 120); });
-addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; const m = e.data; if (m.type === 'set') { if (m.lang) setLang(m.lang); } if (m.type === 'play') play(m.scene); if (m.type === 'stop') play(null); if (m.type === 'tap') { play(null); document.elementFromPoint(m.x, m.y)?.closest('button,input,label,.tag')?.click(); } if (m.type === 'enter') enterHome(); });
+addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data) return; const m = e.data; if (m.type === 'set') { if (m.lang) setLang(m.lang); } if (m.type === 'play') play(m.scene); if (m.type === 'stop') play(null); if (m.type === 'tap') { play(null); document.elementFromPoint(m.x, m.y)?.closest('button,input,label,.tag,.has-eye')?.click(); } if (m.type === 'enter') enterHome(); });
 
 // ── start ──
 const kept = [], load = (...n) => Promise.all(n.map((x) => { const i = Object.assign(new Image(), { src: `img/land/${x}.webp` }); kept.push(i); return i.decode().catch(() => {}); }));

@@ -46,6 +46,7 @@
 .l-form .fld>span{position:absolute;inset-inline-start:46px;top:9px;margin:0;font-size:12px;line-height:16px;pointer-events:none}
 .l-form .fld>.i{bottom:19px;pointer-events:none}
 .l-form .fld input{height:58px;padding:21px 0 4px;padding-inline:46px 16px;border-radius:inherit;background:none;box-shadow:none;line-height:24px}
+.l-form .fld b{display:block;height:58px;padding:25.5px 0 8.5px;padding-inline:46px 16px;font-size:16px;font-weight:500;line-height:24px;white-space:nowrap;overflow:hidden;cursor:text;outline:0}   /* the password while nobody touches it: a word, in the same place as in the field. No unicode-bidi here: with plaintext, Safari exchanges the spacing of the two sides in Arabic */
 .l-form .fld .has-eye{padding-inline-end:54px}
 .l-form .fld .eye{bottom:7px;inset-inline-end:5px}
 .fgt{display:flex;justify-content:flex-end}
