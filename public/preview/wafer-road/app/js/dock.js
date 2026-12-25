@@ -80,7 +80,7 @@ export class Dock {
       const a = document.activeElement, old = $('.box:not(.gone)', this.glass), own = this.k === 'own', f = this.gone; this.gone = null; if (own) f?.(); else { this.from = a; this.settle(); } hush(); document.getElementById('app').classList.add('boxed'); this.back(true);
       const b = this.insert('own', html), key = keyed(a); b.setAttribute('aria-label', $('h3', b)?.textContent || ''); this.k = 'own'; this.gone = gone; this.tabs.inert = true; this.tabs.style.cssText = 'opacity:0;pointer-events:none;transition:opacity .14s'; if (!own) $('#pill').style.cssText += ';opacity:0;transition:opacity .14s';
       if (old) { old.classList.add('gone'); anim(old, [{ opacity: 1 }, { opacity: 0 }], { duration: 110 }).finished.then(() => old.remove(), () => old.remove()); anim(b, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 80, fill: 'backwards' }); } else arrive([...b.children], { y: 14, gap: 34, delay: 60 });
-      this.tuck(this.boxH); this.h.to({ h: this.boxH, y: 0 }, { dur: 0.42, bounce: old ? 0.08 : 0.14 }); if (key) $('button:not([disabled])', b)?.focus({ preventScroll: true });
+      this.tuck(this.boxH); this.h.to({ h: this.boxH, y: 0 }, { dur: 0.42, bounce: old ? 0.08 : 0.14 }); if (key) ($('[aria-pressed=true]', b) || $('button:not([disabled])', b))?.focus({ preventScroll: true });
       const t0 = performance.now(); b.addEventListener('click', (e) => { const x = e.target.closest('button'); if (x && !b.classList.contains('gone') && !(e.detail && performance.now() - t0 < 320)) on?.(x, b); });
     });
   }

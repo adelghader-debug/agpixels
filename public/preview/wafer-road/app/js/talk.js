@@ -4,7 +4,7 @@ import { S, G, E, t, dock, post, visit, wallet } from './app.js';
 import { GOALS, DONE, WALLET, COLLECT, free, date, late, saved, ever, mark } from './copy.js';
 import { ZOOM } from './way.js';
 import { $, $$, icon, money, fmt, EASE, anim, reduced, keyed } from './core.js';
-import { wish, mean, sure, both, look, called, clip, plainly, past as gone, source } from './read.js';
+import { wish, mean, sure, both, look, called, clip, plainly, past as gone, source, heard, moves, nobody, alone, leaves, quits, rather, barely, sole, ontop, toward, unnamed, anygoal, ofit, goesback, thatmoney, plain, JOINT } from './read.js';
 import { R, closer, stoop, grid, name, esc, left, wave, speak, hush, setShare, bring, dress, rest, amounts, lead, renew, setHold, soon } from './goals.js';
 import { addMoney, walletBox } from './money.js';
 
@@ -60,7 +60,7 @@ function offer(L) {
   const h = bar.offsetHeight; chips.innerHTML = L.map((x, i) => { const [s, to, main] = Array.isArray(x) ? x : [x]; return `<button class="btn ${main === 3 ? 'btn-r' : main ? 'btn-p' : 'btn-q'}" data-say="${esc(s)}"${to ? ` data-to="${to}"` : ''} type="button">${main === 1 ? icon('plus') : ''}${esc(s)}</button>`; }).join(''); chips.scrollLeft = 0; if (bar.offsetHeight !== h) layTalk('', bar.offsetHeight - h);
   if (!reduced()) $$('.btn', chips).forEach((x, i) => anim(x, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 40, fill: 'backwards' }));
 }
-const can = (g) => (!g ? [[T().can[1], 'new']] : g.hold ? [[t().way.resume, 'go'], [T().can[1], 'new']] : [...(late(g) ? [[T().other[1], 'ewhen']] : []), [T().can[0], 'raise'], [T().can[1], 'new']]);
+const can = (g) => (!g ? [[T().can[1], 'new']] : g.hold ? [[t().way.resume, 'go'], [T().can[1], 'new']] : [...(late(g) ? [[T().other[1], 'ewhen']] : WALLET.now >= 1 ? [[T().can[2], 'put']] : []), [T().can[0], 'raise'], [T().can[1], 'new']]);
 
 // ── putting a goal together: it only asks for what is still missing ──
 const share = () => Math.min(D?.pc ?? 10, free()), plate = (pic, title, ...rows) => `<div class="t-card"><img src="img/land/isle-${pic}.webp" alt=""><div><b>${title}</b>${rows.map((x) => `<span>${x}</span>`).join('')}</div></div>`;
@@ -86,32 +86,40 @@ async function make() { const g = { en: D.name, ar: D.name, now: 0, of: D.of, pi
 
 // ── a goal that is already there ──
 // Its pause, its share, its amount, its date and its name change at once. Where money moves or a goal ends it says what will happen, and the last tap is yours
+let onto = null, rich = false, asked;                                                   // onto: [from, to], from one goal to another with one yes. rich: "my savings" were named, so it takes a word why the wallet holds less. asked: the amount that was named, also when less than that can move
 const rests = (g) => say(T().rests(name(g)), { ...onward(g), yes: D ? '' : 'go' });
+const lockNote = (g, v = 1) => (g?.lock && v < left(g) ? T().locksIn(name(g)) : '');           // a locked goal keeps what it gets: that belongs to the question, not behind it
 const jobs = {
   take(g, v) {
-    const l = T(), w = t().way, n = name(g); if (g.lock) return say(l.lock(n), onward(g)); if (!(g.now > 0)) return say(l.nothing(n), onward(g)); const x = Math.min(v || 0, g.now);
-    if (x) return say(x === g.now ? l.takeAll(money(x, 0), n) : l.takeV(money(x, 0), n), { next: [[w.takeB(fmt(x, 0)), 'get:' + x, 2], [l.other[0], 'take']], yes: 'get:' + x, as: 'take' });
-    return say(l.take(money(g.now, 0), n), { next: amounts(g.now, true).map((y) => [y === g.now ? w.all : fmt(y, 0), 'get:' + y]), as: 'take' });
+    asked = v; if (mode !== 'take' || onto?.[0] !== g) onto = null; const l = T(), w = t().way, n = name(g), to = onto && name(onto[1]), top = to ? Math.min(g.now, left(onto[1])) : g.now, small = to && (v || 0) > top && top < g.now ? l.noMore(to) : ''; if (g.lock) return say(l.lock(n), onward(g)); if (!(g.now > 0)) return say(l.nothing(n), onward(g)); const x = Math.min(v || 0, top);
+    if (x) return say(to ? (x === g.now ? l.moveAll : l.moveV)(money(x, 0), n, to) : x === g.now ? l.takeAll(money(x, 0), n) : l.takeV(money(x, 0), n), { small: small || lockNote(to && onto[1], x), next: [[to ? l.moveB(fmt(x, 0)) : w.takeB(fmt(x, 0)), 'get:' + x, 2], [l.other[0], 'take']], yes: 'get:' + x, as: 'take' });
+    return say(to ? l.moveQ(money(g.now, 0), n, to) : l.take(money(g.now, 0), n), { small: lockNote(to && onto[1]), next: amounts(top, true).map((y) => [y === g.now ? w.all : fmt(y, 0), 'get:' + y]), as: 'take' });
   },
   put(g, v) {                                                                    // never more than the wallet holds, never more than the goal still needs
-    const l = T(), w = t().way, n = name(g), m = Math.floor(WALLET.now), most = Math.min(left(g), m), x = Math.min(v || 0, most), byCard = [w.card, 'card']; if (g.hold) return rests(g); if (m < 1) return say(l.purse0, { next: [[...byCard, 2], [l.can[1], 'new']], yes: 'card', as: 'put' });
-    const small = v > x && x === left(g) ? w.left.replace('{m}', money(x, 0)) : ''; if (x) return say(v > x && !small ? l.putAll(money(x, 0), n) : l.putV(money(x, 0), n), { small, next: [[w.put(fmt(x, 0)), 'pay:' + x, 2], v > x && !small ? byCard : [l.other[0], 'put']], yes: 'pay:' + x, as: 'put' });
-    return say(l.put(money(m, 0), n), { next: amounts(most).map((y) => [fmt(y, 0), 'pay:' + y]), as: 'put' });
+    asked = v; const l = T(), w = t().way, n = name(g), m = Math.floor(WALLET.now), most = Math.min(left(g), m), x = Math.min(v || 0, most), byCard = [w.card, 'card'], why = rich && (v || 1) > m && !WALLET.held && GOALS.some((y) => y.now > 0) ? l.inGoals(m < 1) : ''; if (g.hold) return rests(g); if (m < 1) return say(l.purse0, { small: why, next: [[...byCard, 2], [l.can[1], 'new']], yes: 'card', as: 'put' });
+    const small = v > x && x === left(g) ? w.left.replace('{m}', money(x, 0)) : ''; if (x) return say(v > x && !small ? l.putAll(money(x, 0), n) : l.putV(money(x, 0), n), { small: [small || why, lockNote(g, x)].filter(Boolean).join(' '), next: [[w.put(fmt(x, 0)), 'pay:' + x, 2], v > x && !small ? byCard : [l.other[0], 'put']], yes: 'pay:' + x, as: 'put' });
+    return say(l.put(money(m, 0), n), { small: lockNote(g), next: amounts(most).map((y) => [fmt(y, 0), 'pay:' + y]), as: 'put' });
   },
   hold(g) { if (g.hold) return rests(g); setHold(g, true); return say(T().paused(name(g)), onward(g)); },
   go(g) { if (!g.hold) return steps.keep(); const less = setHold(g, false); return say(T().again(name(g)), { ...(less ? { small: T().auto(g.auto) } : {}), ...onward(g) }); },
-  drop(g) { const l = T(), n = name(g); return g.lock ? say(l.lock(n), onward(g)) : say(l.drop(n, g.now > 0 ? money(g.now, 0) : ''), { next: [[t().way.del, 'erase', 3], [l.keep, 'keep']], yes: 'erase', as: 'drop' }); },
+  to(g, v) { const [a, how] = given; if (how === 'drop') return work('drop', a, { to: g, v }); onto = [a, g]; if (!left(a)) return over(a, { out: true, to: true }); mode = 'take'; return work('take', a, v); },
+  drop(g, d) { onto = d && d.to !== g && g.now > 0 ? [g, d.to, d.v] : null; const l = T(), n = name(g), to = onto?.[1], part = to ? Math.min(onto[2] || g.now, g.now, left(to)) : 0; return g.lock ? say(l.lock(n), onward(g)) : say(to ? l.dropTo(n, money(g.now, 0), name(to), part < g.now ? money(part, 0) : '') : l.drop(n, g.now > 0 ? money(g.now, 0) : ''), { small: to && part < Math.min(onto[2] || g.now, g.now) ? l.noMore(name(to)) : lockNote(to, part), next: [[t().way.del, 'erase', 3], ...(!to && g.now > 0 && GOALS.some((x) => x !== g && left(x) && fits.to(x)) ? [[l.elsewhere, 'other']] : []), [l.keep, 'keep']], yes: 'erase', as: 'drop' }); },
   left: (g) => say(T().left(name(g), money(g.now, 0), money(g.of, 0), money(left(g), 0)), onward(g)),
   share: (g, x) => (typeof x === 'number' ? give(g, x) : raise(g, x)),              // x: how much, or true = less than now
   edit(g, v) { return v ? alter(g, v) : say(T().fix2(name(g)), { next: [[T().other[0], 'ecost'], [T().other[1], 'ewhen'], [T().other[2], 'elook']], as: 'edit' }); },
 };
 // which goal is meant? With only one that fits there is nothing to ask. of: only those were named. v: how much, 'half' is half of what can be moved
-const fits = { take: (g) => g.now > 0 && !g.lock, put: (g) => !g.hold, hold: (g) => !g.hold, go: (g) => g.hold, drop: (g) => !g.lock, share: (g, x) => !g.hold && (x !== true || g.auto > 0), edit: () => true, left: () => true };
+const fits = { take: (g) => g.now > 0 && !g.lock, put: (g) => !g.hold, hold: (g) => !g.hold, go: (g) => g.hold, drop: (g) => !g.lock, share: (g, x) => !g.hold && (x !== true || g.auto > 0), edit: () => true, left: () => true, to: (g) => !g.hold };
 function work(what, g, v, of = GOALS) {
   const out = what === 'take', over1 = out && of === GOALS ? still() : []; if (!GOALS.length && !over1.length) return out ? cash() : none();
-  if (!g) { const L = [...over1, ...of.filter((x) => left(x) && fits[what](x, v))]; if (!L.length && of === GOALS) return out ? cash() : help(); if (L.length > 1) { todo = [what, v, L]; return say(T().which, { next: L.map((x) => x[S.lang]), as: 'which' }); } g = L[0] || of[0]; }
+  if (!g) { const L = [...over1, ...of.filter((x) => left(x) && fits[what](x, v))]; if (!L.length && of === GOALS) return out ? cash() : help(); if (L.length > 1) { todo = [what, v, L]; return say(what === 'to' ? T().toWhich : T().which, { next: L.map((x) => x[S.lang]), as: 'which' }); } g = L[0] || of[0]; }
   if (out && !left(g)) return over(g, { out: true });
-  if (v === 'half') v = Math.round((what === 'put' ? Math.min(left(g), WALLET.now) : g.now) / 2); about = g; return jobs[what](g, v);
+  if (v === 'half' && what !== 'to') v = Math.round((what === 'put' ? Math.min(left(g), WALLET.now) : g.now) / 2); about = g; return jobs[what](g, v);
+}
+// "to another goal", and not which one: it is asked. given: the goal the money comes from, and whether it is deleted
+let given = null;
+function whereto(how, from, v) {
+  const L = GOALS.filter((x) => x !== from && left(x) && fits.to(x)); if (left(from) ? !fits[how](from) : !from.kept) return left(from) ? work(how, from) : over(from, { out: true }); given = [from, how]; return L.length ? work('to', null, v, L) : help();
 }
 const sizes = (g) => [0.9, 1.25, 1.5].map((k) => { const v = g.of * k, p = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; }).filter((v) => v > g.now && v !== g.of && !(g.lock && v < g.of)).map((v) => fmt(v, 0));
 // said as what it shall be, or by how much more or less: "raise it by 1,000", and "raise it 1,000" when that is less than it is anyway
@@ -130,13 +138,17 @@ const sent = (L = [...DONE.filter((x) => x.out && x.out < 3).map((x) => [x.now, 
 const track = (y, g) => { const o = onward(g); return say(T().onway(y.m), { ...o, small: o.small || y.at }); };
 // a goal that is complete still has its money: to the wallet or to the bank
 function over(g, q) {
+  if (!q.to) onto = null;
   const w = t().way, l = T(), m = money(g.now, 0), ask = q.state || q.lost || q.next || (q.wh && (q.cash || q.bank)), off = q.quit || q.off || q.bye || (g.out === 1 && q.purse && !ask); if (g.out === 3 && (q.out || ask)) return say(t().pay.out(m), onward(null));
   if (g.out && g.out < 3 && (q.out || off || ask)) { if (!off || D) return track(sent([[g.now, g.out]]), null); ended = g; return g.out > 1 ? say(l.fixed, onward(null)) : say(l.onway(m), { next: [[w.stop, 'undo', 2]], yes: 'undo' }); }
   if (!(q.out || ask) || !g.kept || D) return say(l.done(name(g)), onward(null)); ended = g; const a = [w.purse, 'purse'], b = [w.bank, 'bank'];
+  if (onto && !q.bank) { const to = name(onto[1]), x = Math.min(g.now, left(onto[1])); return say((x === g.now ? l.moveAll : l.moveV)(money(x, 0), name(g), to), { small: x < g.now ? l.noMore(to, true) : lockNote(onto[1], x), next: [[l.moveB(fmt(x, 0)), 'purse', 2], [w.purse, 'purse:0']], yes: 'purse' }); }
   return q.bank ? say(l.bankAll(m, name(g)), { next: [[...b, 2], a], yes: 'bank' }) : say(l.takeAll(m, name(g)), { next: [[...a, 2], b], yes: 'purse' });
 }
+let ours = 0;                                                                    // 1: the total was just told, 2: this is the sentence behind it. "Move 200 of it" means the savings then
+const balance = () => (ours = 1, T().total(money(saved(), 0)) + (WALLET.now >= 1 ? ' ' + T().purse(money(Math.floor(WALLET.now), 0)) : ''));          // everything there is, and what of it can be moved
 const still = () => DONE.filter((g) => g.kept && !g.out);                          // completed goals that still have their money
-const purse = (fill) => { const v = WALLET.now, some = v >= 1, add = [t().add, 'top', some && !fill ? 0 : 2]; return say(some ? T().purse(money(v, v % 1 ? 2 : 0)) : T().purse0, D ? onward(null) : { next: some && !fill && GOALS.some((g) => !g.hold) ? [[t().pay.use, 'put'], add] : [add, [T().can[1], 'new']] }); };
+const purse = (fill) => { ours = 1; const v = WALLET.now, some = v >= 1, add = [t().add, 'top', some && !fill ? 0 : 2]; return say(some ? T().purse(money(v, v % 1 ? 2 : 0)) : T().purse0, D ? onward(null) : { next: some && !fill && GOALS.some((g) => !g.hold) ? [[t().pay.use, 'put'], add] : [add, [T().can[1], 'new']] }); };
 
 // somebody needs money: what the wallet has, and the goals. v: how much was asked for, it is remembered for the goal
 function cash(v) {
@@ -148,7 +160,7 @@ function fact(k, x, v) {
   const l = T(), w = t().way, any = GOALS.some((g) => fits.take(g)), out = [w.take, 'take']; if (k === 'need') return cash(v); if (x) about = x;
   if (k === 'ready') return DONE.length ? say(l.ready(DONE.length, DONE.slice(0, 2).map(name)), onward(about)) : closest(); if (k === 'mile') { const v = mark(); return say(v ? l.mile(money(v, 0), money(Math.ceil(v - ever()), 0)) : l.mile0, onward(about)); }
   if (k === 'long') { const y = sent(); return y?.n > 1 ? track(y, about) : say(y ? l.onway(y.m) + ' ' + l.long[2] : l.long[0] + ' ' + l.long[1], onward(about)); }
-  if (k === 'undo') return say(w.undoP, onward(about)); if (k === 'undel') return say(l.facts.drop, onward(null)); if (k === 'short') return say(l.facts.short, D ? onward(null) : { next: [[t().add, 'top', 2], [l.can[1], 'new']] }); if (k === 'send') return say(l.long[1], D ? onward(null) : { next: [...(WALLET.now >= 1 || WALLET.held ? [[w.bank, 'wallet', 2]] : []), ...can(about)] }); if (k === 'out') about = null;
+  if (k === 'undo') return say(w.undoP, onward(about)); if (k === 'undel') return say(l.facts.drop, onward(null)); if (k === 'short') return say(l.facts.short, D ? onward(null) : { next: [[t().add, 'top', 2], [l.can[1], 'new']] }); if (k === 'send') return say(l.long[1], D ? onward(null) : { next: [...(WALLET.now >= 1 || WALLET.held ? [[w.bank, 'wallet', 2]] : []), ...can(about).slice(-2)] }); if (k === 'out') about = null;
   if (k === 'tight') { const y = D ? null : about; if (y ? y.hold : !GOALS.some((g) => left(g) && !g.hold)) return y ? say(l.facts.hold, onward(y)) : purse(); return say(l.tight(y ? name(y) : ''), D ? onward(null) : { next: [[w.pause, 'hold', 2], ...((y ? fits.take(y) : any) ? [out] : []), [l.can[1], 'new']], yes: 'hold' }); }
   return say(l.facts[k], D || !/^(?:out|hold)$/.test(k) || (k === 'hold' && about?.hold) ? onward(about) : { next: [...(k === 'hold' ? [[w.pause, 'hold']] : any ? [out] : []), [l.can[1], 'new']] });
 }
@@ -156,7 +168,7 @@ function fact(k, x, v) {
 // is it in time? What was planned is its date. One that has passed gets a new one, as on the road
 function plan(g) {
   if (!g) return none(); about = g; const l = T(), n = name(g); if (late(g) && !D) return passed(g.by, soon(), n);
-  return g.by ? say(l.plan(n, date(g.by, S.lang), money(left(g), 0)), onward(g)) : say(l.nodue(n), D ? onward(g) : { next: [[l.dated, 'ewhen'], ...can(g)] });
+  return g.by ? say(l.plan(n, date(g.by, S.lang), money(left(g), 0)), onward(g)) : say(l.nodue(n), D ? onward(g) : { next: [[l.dated, 'ewhen'], ...can(g).slice(-2)] });
 }
 
 // ── answering ──
@@ -172,9 +184,9 @@ const steps = {                                                                 
   then: () => { if (!D) return due(about, dated); D.by = dated; D.gone = null; return next(); },
   // the goal one speaks of: ask for what is new, then do it
   ecost: () => say(T().cost2, { next: sizes(about), as: 'ecost' }), ewhen: () => say(T().when, { next: T().whens, as: 'ewhen' }), elook: () => say(T().look, { more: grid(about.pic), as: 'pic' }), etitle: () => say(T().name2, { as: 'etitle' }),
-  take: (v) => work('take', about, v), put: () => work('put', about), hold: () => work('hold', about), go: () => work('go', about), edit: () => work('edit', about), keep: () => say(T().goal(name(about), money(left(about), 0)), onward(about)),
+  take: (v) => work('take', about, v), put: () => work('put', about), hold: () => work('hold', about), go: () => work('go', about), edit: () => work('edit', about), other: () => whereto('drop', about), keep: () => say(T().goal(name(about), money(left(about), 0)), onward(about)),
   // your tap: the talk closes and it happens on the road, where one can see it
-  pay: (v) => lead(about, 'pay', v), get: (v) => lead(about, 'get', v), erase: () => lead(about, 'drop', true), card: () => lead(about, 'card'), purse: () => lead(ended, 'purse'), bank: () => lead(ended, 'bank'), undo: () => lead(ended, 'undo'),
+  pay: (v) => lead(about, 'pay', v), get: (v) => lead(about, 'get', v, onto?.[1]), erase: () => (onto?.[0] === about ? lead(about, 'drop', onto[2] || true, onto[1]) : lead(about, 'drop', true)), card: (v) => lead(about, 'card', v), purse: (v) => lead(ended, 'purse', undefined, v !== 0 && onto?.[0] === ended ? onto[1] : undefined), bank: () => lead(ended, 'bank'), undo: () => lead(ended, 'undo'),
   top: () => closeTalk().then(() => addMoney()), cards: () => closeTalk().then(() => visit('cards')), wallet: () => closeTalk().then(() => walletBox(!WALLET.step)),
 };
 const step = (to) => { const [k, v] = to.split(':'); return steps[k](v === undefined ? undefined : +v); };
@@ -189,28 +201,58 @@ function aside(text, q, g, past) {
   if (!g && (q.wh || !q.pic) && (q.list || q.sum || q.how || (q.near && (q.wh || TIP.test(text))))) return 'ask'; if (it && q.drop) return 'ask'; if (it && (((q.raise || q.rest) && !q.wh) || (q.turn && (!mine || OF.test(text))))) return 'do';
   return (q.wh || (q.ask && it && mode !== 'look')) && !(mine && part) ? 'ask' : '';
 }
-function answer(text) {                                                            // past: something is asked of a goal that is already complete. at: the completed goal one stands at, as long as one speaks of no other
-  const q = wish(text), many1 = text.trim().split(/\s+/).length, few = q.nah === 1 || q.aye || many1 < 4, src = source(text); if (q.top && sure(text, GOALS)) q.raise = true;                // the car comes first: a higher share
-  if (!q.out && !q.pays && !q.make && !q.a && !q.buy && (q.of || q.few) && src && /(?:^|\s)(?:from|out of|من)\s/i.test(text) && (sure(src, GOALS) || sure(src, DONE))) q.out = true;      // "500 from the car"
+// money on the move: where it comes from and where it goes decide, not the verb. "From my savings to the car" goes into the goal, from one goal to another it takes one yes, and from outside it comes by card
+const AWAY = /(?:^|\s)(?:from|out of|من)\s/i, THERE = /(?:^|\s)(?:to|into|onto|on|for)\s|(?:^|\s)(?:[إا]ل[ىي]|عل[ىي])\s|(?:^|\s)ل(?=\p{L}{3})/iu;
+function carry({ from, to, of }, q) {
+  if (from === 'goals') { const a = GOALS.filter((x) => fits.take(x)).sort((x, y) => y.now - x.now)[0], b = GOALS.filter((x) => x !== a && left(x) && !x.hold).sort((x, y) => left(y) - left(x))[0]; return a && b ? say(T().across, D ? onward(null) : { next: [T().eg2(fmt(Math.min(200, Math.floor(a.now), left(b)), 0), name(a), name(b))] }) : help(); }
+  if (from === 'this') { from = ours === 2 ? 'purse' : about; if (!from) return work('take', null, q.of || q.few); if (from === to) from = 'purse'; }
+  if (D?.name) return say(T().then, onward(null)); if (to?.of && !left(to)) return over(to, {}); const g = to?.of ? to : to === 'purse' || to === 'some' ? null : about, v = q.pc ? Math.round(((from?.of ? from.now : WALLET.now) * q.pc) / 100) : q.of || q.few || (q.all || q.rest ? Infinity : undefined), as = from && mode === 'put' && g === about ? asked || +onYes.split(':')[1] || undefined : undefined; D = todo = null;
+  if (from?.of && to === 'purse') { onto = null; about = from; if (!left(from)) return over(from, { ...q, out: true, bank: false }); mode = ''; return work('take', from, v ?? (q.half ? 'half' : undefined)); }
+  if (to === 'purse' || (from === 'card' && !g)) return purse(true); if (from === 'card') { about = g; return g.hold ? rests(g) : steps.card(v === Infinity ? undefined : v); }
+  if (from?.of && to === 'some') return whereto('take', from, v ?? (q.half ? 'half' : undefined));
+  if (from?.of) { if (to.hold) { about = to; return rests(to); } onto = [from, to]; if (!left(from)) return over(from, { out: true, to: true }); mode = 'take'; return work('take', from, v ?? (q.half ? 'half' : undefined)); }
+  return work('put', g, v ?? (q.half ? Math.round(WALLET.now / 2) : as), of);
+}
+const BACK = /\b(?:back|out|withdraw|cash)\b|(?:^|\s)و?(?:[أاإ]?رجّ?ع|[اأ]?سترج|[اأ]?سحب|طلّ?ع)/iu, TAKES = /\b(?:take|get|need)\b|(?:^|\s)[اأ]?خذ/iu;
+function answer(said) {
+  const but = D || /^e?title$/.test(mode) ? null : rather(said, GOALS); if (but) { said = but.text; about = but.on || about; if (!but.sum && mode === 'drop') { mode = onYes = ''; } }          // "don't delete the car, pause it"
+  const so = !D && about && /^(?:put|take)$/.test(mode), base = so && (+onYes.split(':')[1] || (asked < Infinity ? asked : 0)) || 0, by = base ? ontop(said, GOALS) : 0, just = !so ? null : by ? String(Math.max(0, base + by)) : sole(said, GOALS); if (just === '0') return work(mode, about); if (just) said = just;          // "change it to 100" while 200 are asked about
+  const bare = just || D || /^(?:e?title|ecost|ewhen|edit|take|raise)$/.test(mode) ? null : barely(said, GOALS); if (bare && (!bare.loose || bare.v <= Math.max(left(bare.on), WALLET.now))) said = bare.text;
+  if (!D && /^(?:put|take|drop)$/.test(mode)) said = plain(said); if (!D && ours === 1) said = thatmoney(said);
+                                                             // past: something is asked of a goal that is already complete. at: the completed goal one stands at, as long as one speaks of no other
+  let text = /^e?title$/.test(mode) ? said : heard(D ? said : quits(said, GOALS), GOALS), q = wish(text); const two = D || /^e?title$/.test(mode) ? null : leaves(text, GOALS); if (two && !two.to) q = wish(text = two.first); const mv0 = /^e?title$/.test(mode) || q.fact ? null : moves(text, q, GOALS, DONE), mv = D?.name && !mv0?.to?.of && !mv0?.from?.of ? null : mv0; if (!mv && (q.make || q.a || q.buy) && !/^e?title$/.test(mode) && alone(text) !== text) q = wish(text = alone(text)); if (!D && (nobody(text) || (anygoal(text) && !q.make && !q.fact && (q.drop || q.hold || q.halt || q.out || q.raise || q.turn || q.edit || q.go)))) about = null;
+  ours = ours === 1 ? 2 : 0; if (!D && q.out && ofit(text)) { if (mode === 'put') q.out = false; else if (ours) q.mine = true; }
+  const many1 = text.trim().split(/\s+/).length, few = q.nah === 1 || q.aye || many1 < 4, src = source(text); if (q.top && sure(text, GOALS)) q.raise = true;                // the car comes first: a higher share
+  if (!q.out && !q.pays && !q.make && !q.a && !q.buy && (q.of || q.few || goesback(text)) && src && /(?:^|\s)(?:from|out of|من)\s/i.test(text) && (sure(src, GOALS) || sure(src, DONE))) q.out = true;      // "500 from the car"
   if (!D && mode === 'which' && todo?.[0] === 'take' && q.purse && !q.pays && !q.wh) q.out = q.mine = true;                                    // not from a goal, "from my wallet"
   const l = T(), from = (q.out && src) || text, g = mean(from, GOALS, DONE) || (from !== text ? mean(text, GOALS, DONE) : null), old = !q.make && (g ? !left(g) && g : sure(from, DONE) || ((from !== text || !(D || q.a || q.buy)) && mean(from, DONE))), past = old && ((!q.of && (q.wh || q.left || q.raise || q.turn || q.drop || q.hold || q.halt || q.bye || q.nay || q.dear || q.done || q.lost || q.state)) || (!q.of && (q.ask || q.next || ((q.purse || q.bank) && !q.mine) || ((old.kept || old.out) && few && !q.a && !q.buy))) || (q.pay && q.num) || q.out || (q.quit && old.out) || (q.set && q.of && !q.wish)) ? old : null;
+  if (onto && !mv && q.out && (BACK.test(text) || (g && TAKES.test(text)))) onto = null;                                                  // "get my money back": the goal it was to go on to is off
   if (!D && /^(?:undo|wallet)$/.test(onYes) && q.off && !q.nay && few && !g) return step(onYes);                                         // "cancel", as the button says
   // yes to what was asked, but not when another thing is named: "ok, delete it" is no yes to taking money out
   const odd = (q.drop && onYes !== 'erase') || (q.hold && onYes !== 'hold') || (q.out && !/^(?:get|take|purse|bank|undo|wallet)/.test(onYes)) || (q.pays && !/^(?:pay|put|card|top|purse|bank)/.test(onYes)) || (q.bank && onYes === 'purse') || (q.purse && !q.mine && onYes === 'bank');
   if (!D && onYes && few && !g && !q.of && q.by === undefined && !q.gone) { if (q.yes && !q.no && !odd) return step(onYes); if ((q.no || q.stop) && about) return mode === 'gone' ? steps.ewhen() : steps.keep(); }
+  if (two?.to || (!D && onYes === 'erase' && about && many1 < 9 && !(q.drop || q.wh || q.hold || q.halt || q.raise || q.edit || q.turn || q.left || q.list || q.out || q.of || q.few || q.nay))) {      // a goal goes: where to with its money? Said at once, or when it is asked
+    const to = two ? two.to : toward(text, GOALS) || (unnamed(text) ? 'some' : null), on = two ? two.on || about : about; if (to === 'some') return on ? whereto('drop', on, two?.v) : work('drop', null); if (to && on !== to) { if (to.hold && on && !on.lock) { about = to; return rests(to); } return work('drop', on, { to, v: two?.v }); }
+    if (!two && q.purse && !q.mine && !g) return work('drop', about);
+  }
+  if (!D && JOINT.test(text)) return help();
+  if (!D && mode === 'which' && todo?.[0] === 'to' && g && todo[2].includes(g) && !(q.wh || q.drop || q.hold || q.halt || q.raise || q.edit)) { const v = q.of || q.few || todo[1]; todo = null; return work('to', g, v); }
+  rich = text !== said && /savings|balance|مدخر|ادخار|رصيد/i.test(said); if (mv?.get) q.out = q.mine = true; else if (mv && !(mv.bare && mode === 'take')) return mv.to === 'this' && !about && stood ? over(stood, {}) : carry(mv, q);
+  if (!D && !g && nobody(text) && !(q.out || q.pays || q.drop || q.hold || q.halt || q.go || q.turn || q.edit || q.raise)) return work('left', null);
   const apart = q.hold || q.halt || q.drop || q.edit || q.turn || q.due || q.when || q.list || q.sum || q.go || q.card || q.lock || q.near || q.left || q.bye || q.nay || q.how || q.hint || q.wh || q.ask || q.fact || q.make || q.a || q.buy;      // a wish of its own, no answer to what was asked
   if (!D && !g && !q.fact && q.long && (mode === 'take' || mode === 'cash')) return fact('long', about);
   if (!D && about && (mode === 'take' || mode === 'put') && few && !g && !q.of && !q.few && q.edit && PART[0][1].test(text)) return work(mode, about);      // "another amount"
   if (!D && about && (mode === 'take' || mode === 'put') && !apart) {               // one part of what was asked is to be different: another goal, the card, more or less
-    const n = q.all ? Infinity : q.of || q.few || +onYes.split(':')[1] || undefined; if (mode === 'put' && !g && q.bycard) return steps.card();
+    const n = q.all ? Infinity : q.of || q.few || asked || +onYes.split(':')[1] || undefined, away = AWAY.test(text), move = (a, b) => { if (b.hold) { about = b; return rests(b); } onto = [a, b]; mode = 'take'; return work('take', a, n); }; if (mode === 'put' && !g && q.bycard) return steps.card();
+    if (g && g !== about && left(g) && !q.raise && many1 < 7) { if (mode === 'put' && away) return move(g, about); if (mode === 'take' && !away && THERE.test(text)) return move(about, g); if (mode === 'take' && onto && onto[1] !== g) return move(g, onto[1]); }      // "no, to the house", "no, from the trip"
     if (g && g !== about && left(g) && !q.raise && !(mode === 'take' ? q.pays : q.out) && (!(q.out || q.pays) || /\b(?:instead|rather|it|that)\b|بدل|احسن|أحسن/i.test(text)) && many1 < 7) return work(mode, g, n); if (!g && few && (q.raise || q.less) && q.pc === undefined && !q.of && !q.few) return work(mode, about);
   }
   if (!D && mode === 'cash' && todo && !apart && !q.raise && !q.pays && !q.thing && !(q.no && !g && !q.of && !q.few)) {   // somebody needs money: from which goal, and how much?
     const n = q.all ? Infinity : q.of || q.few || todo[1]; if (g && left(g) && many1 < 7) return work('take', g, n); if (!g && !q.bank && !q.purse && !q.own && (q.out || (n && few && n > WALLET.now))) return work('take', null, n); if (!g && n && few && !q.own && !q.bank && !q.purse) return cash(n);
   }
   if (!D && ended && /^(?:purse|bank)$/.test(onYes) && !g && !q.ask && !q.wh) {     // to the wallet or to the bank? "To my bank" is the same as the button. A completed goal gives all of it at once: "only 500" and "no, to my wallet" ask again
-    if ((q.bank || (q.purse && !q.mine)) && !q.of) return q.no ? over(ended, { out: true, bank: q.bank }) : steps[q.bank ? 'bank' : 'purse']();
-    if ((q.of || q.few || q.half) && !q.a && !q.buy && !q.pic && few) return over(ended, { out: true, bank: onYes === 'bank' });
+    if ((q.bank || (q.purse && !q.mine)) && !q.of) return q.no ? over(ended, { out: true, bank: q.bank, to: onto?.[0] === ended && !q.bank }) : steps[q.bank ? 'bank' : 'purse'](0);
+    if ((q.of || q.few || q.half) && !q.a && !q.buy && !q.pic && few) return over(ended, { out: true, bank: onYes === 'bank', to: onto?.[0] === ended && onYes !== 'bank' });
   }
   if (!D && q.nah === 2 && !g && !stood) return !about ? help() : onYes && onYes !== 'erase' ? steps.keep() : work('drop', about);      // "I don't want it": the goal one speaks of, or what was just asked
   const off = D ? aside(text, q, g, past) : ''; if (off && (off === 'do' || !D.name)) { D = null; mode = ''; }
@@ -253,6 +295,7 @@ function answer(text) {                                                         
   if (here && idle && !g && !q.of) { if (q.undo && here.hold) return work('go', here); if (q.endit) return work('drop', here); if (q.next && late(here)) return plan(here); if (q.been && !q.ask && !q.wh) return here.hold ? rests(here) : say(l.moving(name(here)), onward(here)); }
   if (!D && idle && !g && q.stop) return fact('tight', about); if (!D && !g && q.hold && q.which && (q.wh || q.ask)) { const L = GOALS.filter((x) => x.hold); if (L.length === 1) about = L[0]; return L.length > 1 ? work('go') : L.length ? rests(L[0]) : say(l.moving(''), onward(about)); }          // nothing is asked at the moment: "stop" is about saving, "undo" about the pause, "close it" about the goal
   if (q.split && (q.of || q.few) && !D && !q.make && (many.length > 1 || q.every || q.list)) return work('put', null, undefined, many.length > 1 ? many : undefined);
+  if (!D && q.still && !q.fact && (q.still === 1 ? to || here : true) && (q.hold || q.halt || q.go || ((q.edit || q.turn || q.set || (q.still === 1 && (q.raise || q.less || q.give))) && (q.still === 1 || q.pc === undefined) && (q.pc !== undefined || q.by !== undefined || q.of || q.few || called(text))))) { const x = to || here; if (!x) return help(); about = x; return q.still === 1 ? say(l.stays(name(x)), onward(x)) : (q.hold || q.halt) && !x.hold ? say(l.facts.hold, { next: [[t().way.pause, 'hold', 2], ...can(x).slice(-2)] }) : x.hold && (q.go || q.halt || q.hold) ? rests(x) : work('left', x); }      // nobody told it to
   if (!D && q.nay) { const x = to || here; if (!x) return help(); about = x; return say(l.stays(name(x)), onward(x)); }
   if (!D && q.bye && !q.of && q.by === undefined && (to || (here && (q.bye === 2 || (q.this && idle))))) return work('drop', to || here);
   if (!D && q.dear && !q.of && !q.wh && !q.ask && (it || (here && !g))) { about = it || here; return steps.ecost(); }
@@ -264,17 +307,17 @@ function answer(text) {                                                         
     if (mode === 'ewhen') { const y = q.by === undefined && !q.gone ? year(text) : undefined, by = q.by !== undefined ? q.by : q.idk ? null : wish('in ' + text).by ?? (y && !gone(y) ? y : undefined); if (by !== undefined) return due(about, by); if (q.gone || y) return passed(q.gone || y); return q.no ? steps.keep() : steps.ewhen(); }
     if (mode === 'etitle') { const n = called(text) || clip(text); return n && !q.no ? call(about, n) : steps.keep(); }
     if (mode === 'edit') { if (q.no) return steps.keep(); if (!q.own || PART.some(([, r]) => r.test(text))) return alter(about, { text, q }); }
-    if ((mode === 'take' || mode === 'put') && (v || q.half) && !q.pc && !(q.own && (q.a || q.buy)) && !(mode === 'take' && q.adds)) return work(mode, about, q.half ? 'half' : v);
+    if ((mode === 'take' || mode === 'put') && (v || q.half) && !q.pc && !(q.own && (q.a || q.buy)) && !(mode === 'take' && q.adds) && !(q.set && /\btarget\b|هدف/i.test(text))) return work(mode, about, q.half ? 'half' : v);
   }
   if (q.give && !to) return cash(v);
   if (mode === 'raise' && about && !asks && (q.pc !== undefined || (q.of && q.of <= 100))) return give(g || about, q.pc ?? q.of);
-  const bad = COLLECT.bad || COLLECT.top; if (q.card || (q.retry && !g && (bad || q.wh || q.ask)) || (bad && !g && !q.of && (q.failed || q.charged || q.fear || (q.cards && (q.wh || q.ask))))) return say(COLLECT.bad ? (wallet.get(wallet.def)?.l4 === COLLECT.bad ? l.card : l.cardOn) : COLLECT.top ? l.cardTop : q.fact || q.retry || /insufficient|enough|كاف|كفي|رصيد|\bif\b|لو|اذا/i.test(text) ? l.facts.card : l.cardOk, D ? onward(null) : { next: [...(COLLECT.bad && wallet.get(wallet.def)?.l4 === COLLECT.bad ? [[t().change, 'cards', 2]] : COLLECT.top ? [[t().add, 'top', 2]] : []), ...can(about)] });
+  const bad = COLLECT.bad || COLLECT.top; if (q.card || (q.retry && !g && (bad || q.wh || q.ask)) || (bad && !g && !q.of && (q.failed || q.charged || q.fear || (q.cards && (q.wh || q.ask))))) return say(COLLECT.bad ? (wallet.get(wallet.def)?.l4 === COLLECT.bad ? l.card : l.cardOn) : COLLECT.top ? l.cardTop : q.fact || q.retry || /insufficient|enough|كاف|كفي|رصيد|\bif\b|لو|اذا/i.test(text) ? l.facts.card : l.cardOk, D ? onward(null) : { next: ((b) => (b.length ? [...b, ...can(about).slice(-2)] : can(about)))(COLLECT.bad && wallet.get(wallet.def)?.l4 === COLLECT.bad ? [[t().change, 'cards', 2]] : COLLECT.top ? [[t().add, 'top', 2]] : []) });
   if (q.cards && !g && !q.of && !q.make && !q.out) return say(l.cards, D ? onward(null) : { next: [[t().nav.cards, 'cards', 2]], yes: 'cards' });
   if ((q.out || q.bank || q.req || (idle && !about && (q.off || q.undo) && sent())) && (q.quit || q.off || q.revert || (q.halt && sent())) && !D && !g) {      // a request to the bank can be cancelled until it is approved
     const x = DONE.find((y) => y.out === 1), own = WALLET.held && WALLET.step < 2; ended = x || null; if (x || own) return say(l.onway(money(x ? x.now : WALLET.held, 0)), { next: [[t().way.stop, x ? 'undo' : 'wallet', 2]], yes: x ? 'undo' : 'wallet' }); return say(WALLET.held || DONE.some((y) => y.out === 2) ? l.fixed : l.noway, onward(about));
   }
   if ((q.state || q.lost || (q.bank && (q.wh || q.ask)) || (q.stands && !D && !about && (q.wh || q.ask || few) && sent())) && !q.of && !g) {                    // where is it, how far is it, when will it be there? Without a request: where the money is
-    const y = sent(), x = DONE.find((z) => z.out === 3); if (y) return track(y, about); if (q.lost) return say(l.total(money(saved(), 0)) + (WALLET.now >= 1 ? ' ' + l.purse(money(Math.floor(WALLET.now), 0)) : ''), onward(about)); if (q.state) return say(x ? t().pay.out(money(x.now, 0)) : l.noway, onward(about));
+    const y = sent(), x = DONE.find((z) => z.out === 3); if (y) return track(y, about); if (q.lost) return say(balance(), onward(about)); if (q.state) return say(x ? t().pay.out(money(x.now, 0)) : l.noway, onward(about));
   }
   const key = it || (g || q.a || q.buy || text.trim().split(/\s+/).length > 5 ? null : here || GOALS.find((x) => x.lock)); if (q.lock && key && !D && !q.make && !q.of && !q.out && !q.drop) { about = key; return key.lock ? say(l.lock(name(key)), onward(key)) : q.ask || !it ? say(l.open(name(key)), onward(key)) : steps.keep(); }
   if (((q.out && (q.bank || q.mine)) || (q.bank && !q.mine && (q.pays || q.wh))) && !g) return (WALLET.now < 1 || v > WALLET.now) && !WALLET.held ? cash(v === Infinity ? 0 : v) : say(WALLET.now >= 1 ? l.purse(money(WALLET.now, 0)) : l.purse0, D ? onward(null) : { next: [[t().way.bank, 'wallet', 2], ...can(null)] });
@@ -283,9 +326,9 @@ function answer(text) {                                                         
   }
   const fin = it && q.fin && !it.hold && !q.wh && !q.ask && !q.of && q.by === undefined && !q.raise, put = q.pc === undefined && (!q.rest || q.purse) && !q.where && !q.make && (fin || (q.purse && it && !q.wh && !q.ask) || q.put || (q.add && !g) || (q.pay && (q.num || q.few || q.cash) && (it || (g && !q.a && !q.buy) || (here && !q.own))) || (q.pays && it && v) || (q.into && here && !g && !q.own)), stop = q.hold || (q.halt && (it || q.all)), later = q.later && (it || here) && !q.of && !q.make;
   const sized = q.of > 100 && !q.make && !q.wh && (q.set ? it || (!q.pic && !q.own) : (it || (here && !q.own && /target|هدف|المبلغ/i.test(text))) && PART[0][1].test(text) && !q.wish);          // it shall cost something else: "change it to 5,000", "the car costs 9,000"
-  const job = q.make ? '' : q.out ? 'take' : stop ? 'hold' : q.go && !q.of && GOALS.some((x) => x.hold) ? 'go' : (q.drop || (q.off && it)) && !q.of ? 'drop' : put ? 'put' : sized || (later && q.by === undefined && !q.gone) ? 'edit' : q.edit && !q.raise && (!q.of || (here && !q.own) || PART.some(([, r]) => r.test(text))) ? 'edit' : '';
+  const job = q.make ? '' : q.out ? 'take' : stop ? 'hold' : q.go && !q.of && GOALS.some((x) => x.hold) ? 'go' : (q.drop || (q.off && it)) && (!q.of || (it && q.drop && !/(?:^|\s)(?:from|of|من)\s/i.test(text))) ? 'drop' : put ? 'put' : sized || (later && q.by === undefined && !q.gone) ? 'edit' : q.edit && !q.raise && (!q.of || (here && !q.own) || PART.some(([, r]) => r.test(text))) ? 'edit' : '';
   if (job) {                                                                       // all: all goals, many: several of them. One after the other, so the question is which one
-    const all = q.every > (job === 'hold' || job === 'go' || job === 'drop' ? 0 : 1), x = many.length > 1 && job !== 'edit' ? null : g || (all ? null : about); if (D && job !== 'hold' && job !== 'go') return say(l.then, onward(null)); if (job === 'hold' && q.been && !q.ask && x && !x.hold) return say(l.moving(name(x)), onward(x)); if (job === 'hold' && q.wh && x && !x.hold) { about = x; return say(l.facts.hold, D ? onward(x) : { next: [[t().way.pause, 'hold', 2], ...can(x)] }); }
+    const all = q.every > (job === 'hold' || job === 'go' || job === 'drop' ? 0 : 1), x = many.length > 1 && job !== 'edit' ? null : g || (all ? null : about); if (D && job !== 'hold' && job !== 'go') return say(l.then, onward(null)); if (job === 'hold' && q.been && !q.ask && x && !x.hold) return say(l.moving(name(x)), onward(x)); if (job === 'go' && q.doubt) { about = x?.hold ? x : GOALS.find((y) => y.hold); return rests(about); } if (job === 'hold' && (q.wh || q.doubt) && x && !x.hold) { about = x; return say(l.facts.hold, D ? onward(x) : { next: [[t().way.pause, 'hold', 2], ...can(x).slice(-2)] }); }
     return work(job, job === 'go' && !x?.hold ? null : x, job === 'edit' ? { text, q } : q.half && !q.of && job === 'take' ? 'half' : q.half && !q.of && job === 'put' ? (q.purse ? Math.round(WALLET.now / 2) : 'half') : fin && !v ? Infinity : v, many.length > 1 ? many : undefined);
   }
   if ((q.due || (q.when && (q.wh || q.ask))) && !q.make && !q.of && q.by === undefined && !q.gone && !q.bank && !q.how) {          // which one is late, and what that means: the one that is late, wherever one stands
@@ -297,7 +340,7 @@ function answer(text) {                                                         
   if (!q.make && !q.of && !q.pic && !q.thing && !g && text.trim().split(/\s+/).length < 6) {      // a kind word gets one back
     if (q.salam) return say(l.salam, onward(about)); if (q.thx) return say(l.thx, onward(about)); if (q.hi) return say(l.hi, onward(about));
   }
-  if (q.sum && !g && !q.make && !q.of) return say(l.total(money(saved(), 0)), onward(about));
+  if (q.sum && !g && !q.make && !q.of && !q.near && !(q.this && here && !q.purse && !q.which)) return say(balance(), onward(about));
   if (q.where && !g && !q.make) return closest();
   if (q.how && !g && !q.make && !q.of && q.pc === undefined) return say(t().cards.howT, onward(about));
   if (!D && q.hint && !g && !q.of && !q.pic && q.by === undefined) return steps.new();

@@ -88,7 +88,7 @@ const goal = (i) => $(`.thing[data-g="${i}"]`, E.land), scenes = {
   async drop(run) { await stand(run, 'cap'); await tap(run, '[data-w=etc]'); await run.wait(1300); await tap(run, box('[data-b=drop]'), quick); await run.wait(2300); await tapped(run, box('[data-a="1"]'), quick); await run.wait(5400); },
   // the same in a talk: one sentence, one tap
   async ask(run) {
-    await stand(run, 'gift'); await tapped(run, '.r-me', { dy: -2 }); await answered(run); await run.wait(900); await tapped(run, '.t-form input', { click: false }); await type(run, $('.t-form input'), S.lang === 'ar' ? 'اسحب 500 من هدف السيارة' : 'Take 500 out of my car'); await run.wait(350); await tapped(run, '.t-send', { travel: 420 }); await run.wait(500); await until(run, () => $('[data-to="get:500"]', E.trail)); await run.wait(2100); await tapped(run, '[data-to="get:500"]'); await until(run, () => !R.talk && R.bub); await run.wait(3600);
+    await stand(run, 'gift'); await tapped(run, '.r-me', { dy: -2 }); await answered(run); await run.wait(900); await tapped(run, '.t-form input', { click: false }); await type(run, $('.t-form input'), S.lang === 'ar' ? 'حوّل 200 من مدخراتي لهدف السيارة' : 'Move 200 from my savings to the car'); await run.wait(350); await tapped(run, '.t-send', { travel: 420 }); await run.wait(500); await until(run, () => $('[data-to="pay:200"]', E.trail)); await run.wait(2100); await tapped(run, '[data-to="pay:200"]'); await until(run, () => !R.talk && R.bub); await run.wait(3600);
   },
 
   // the opening, then signing in, up to Home
