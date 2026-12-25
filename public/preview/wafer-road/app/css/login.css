@@ -1,14 +1,16 @@
-/* The opening and the sign-in: plain green, the trees of the logo on the meadow, the form on paper. */
+/* The opening and the sign-in: the road with the name in the sky, then the form on paper. */
 .l-scene{position:absolute;inset:0;transform-origin:0 0;will-change:transform;pointer-events:none}
-.l-scene>.r-view.l-land>i{left:calc(-60*var(--k)*1px);top:calc(290*var(--k)*1px);width:calc(520*var(--k)*1px);height:900px;background:linear-gradient(180deg,rgba(93,174,49,0),#5dae31 calc(38*var(--k)*1px))}      /* below the picture the meadow goes on in one colour */
-.l-t{transform-origin:50% 100%;will-change:transform}
-.door.logo :is(.l-land,.l-shade,.l-fig,.l-sheet,.top){visibility:hidden}
-.door .word em{color:#fff}
+.l-fig .r-land>i{height:240px}
+.door.wait :is(.l-sheet,.top){visibility:hidden}
+.door .word b{font-size:54px}
+.door .word em{color:#fff;font-size:31px;margin-top:11px}
 .door .top{top:calc(var(--safe) + 6px);left:18px;right:18px}
-.door .lang{height:40px;border-radius:20px;padding:0 14px 0 12px;background:var(--see);box-shadow:inset 0 0 0 1px var(--rim);color:#fff}
+.over .scroll{z-index:1}
+.over .hero{background:none}
+.door .lang{height:40px;border-radius:20px;padding:0 14px 0 12px;background:rgba(30,80,14,.56);box-shadow:inset 0 0 0 1px var(--rim);color:#fff}
 .door .lang .i{width:18px;height:18px}
 .door :is(.word,.top,.hey) :focus-visible{outline-color:#fff}
-@media (hover:hover) and (pointer:fine){.door .lang:hover{background:rgba(255,255,255,.22)}}
+@media (hover:hover) and (pointer:fine){.door .lang:hover{background:rgba(30,80,14,.68)}}
 .hey{left:24px;right:24px;top:calc(var(--safe) + 13%)}
 .hey h1{font-size:30px}
 .hey p{color:#fff;font-size:16.5px;font-weight:600}

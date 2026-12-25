@@ -18,7 +18,7 @@ let cam, me, near, pan, tw = 0, mw = 0, going = null, el = {}, kept = null;
 
 // ── the road ──
 const mid = (i) => (i + 0.5) * STEP, share = (s) => (s.free ? SPARE : s.done ? 1 : part(s.g)), foot = (i) => mid(i) - BACK + RUN * share(R.L[i]);
-const roadY = (x) => { const f = ((((x % PER) + PER) % PER) / PER) * (ROAD.length - 1), n = Math.floor(f); return ROAD[n] + ((ROAD[n + 1] ?? ROAD[n]) - ROAD[n]) * (f - n); }, high = (d) => roadY(R.sd * (d + R.slip * STEP));      // high: the road at a distance from the start
+export const roadY = (x) => { const f = ((((x % PER) + PER) % PER) / PER) * (ROAD.length - 1), n = Math.floor(f); return ROAD[n] + ((ROAD[n + 1] ?? ROAD[n]) - ROAD[n]) * (f - n); }, high = (d) => roadY(R.sd * (d + R.slip * STEP));      // high: the road at a distance from the start
 const still = (s) => !!s?.g && !s.done && !full(s.g), ends = (s) => (s.free ? 0 : s.done || full(s.g) ? 2 : s.g.now > 0 ? 1 : 0);                                                     // still: one is still saving for it. ends, and e of a stop: how far the gold goes: 0 there is none, 1 up to the person, 2 through to the goal
 const stops = () => { GOALS.forEach((g) => { delete g.at; delete g.v; }); R.L = [...[...DONE].reverse().map((g) => ({ g, done: true })), ...[...GOALS].sort((a, b) => part(b) - part(a)).map((g) => ({ g })), { free: true }]; R.L.forEach((s) => { s.e = ends(s); }); R.first = DONE.length; };
 const spot = (c) => { const n = R.L.length; if (n < 2) return foot(0) + c * STEP; const i = clamp(Math.floor(c), 0, n - 2), a = foot(i), b = foot(i + 1), f = c - i; return a + (b - a) * f; };                                        // between two goals the person walks from one standing place to the next, exactly as far as the land has moved
@@ -26,8 +26,8 @@ const spot = (c) => { const n = R.L.length; if (n < 2) return foot(0) + c * STEP
 // ── the pictures ──
 const PARTS = { trip: [['case'], ['plane', 16, -74]] }, parts = (p) => PARTS[p] || [[p]], TOP = { trip: [0, -92], camp: [-37, -103], umrah: [26, -138] };
 export const box = (x, y, w, h) => `--x:${+x.toFixed(2)};--y:${+y.toFixed(2)};--w:${+w.toFixed(2)};--h:${+h.toFixed(2)}`, pic = (n) => `src="img/way/${n}.webp" alt="" draggable="false" decoding="sync"`;
-const around = (p) => { const b = parts(p).map(([n, x = 0, y = 0]) => { const q = BOX[n]; return [q[0] + x, q[1] + y, q[0] + x + q[2], q[1] + y + q[3]]; }), l = Math.min(...b.map((q) => q[0])), o = Math.min(...b.map((q) => q[1])); return [l, o, Math.max(...b.map((q) => q[2])) - l, Math.max(...b.map((q) => q[3])) - o]; };
-const things = (p) => { const [x, y] = around(p); return parts(p).map(([n, dx = 0, dy = 0]) => { const q = BOX[n]; return `<span class="r-b ${n}" style="${box(q[0] + dx - x, q[1] + dy - y, q[2], q[3])}"><img ${pic(n)}></span>`; }).join(''); };
+export const around = (p) => { const b = parts(p).map(([n, x = 0, y = 0]) => { const q = BOX[n]; return [q[0] + x, q[1] + y, q[0] + x + q[2], q[1] + y + q[3]]; }), l = Math.min(...b.map((q) => q[0])), o = Math.min(...b.map((q) => q[1])); return [l, o, Math.max(...b.map((q) => q[2])) - l, Math.max(...b.map((q) => q[3])) - o]; };
+export const things = (p) => { const [x, y] = around(p); return parts(p).map(([n, dx = 0, dy = 0]) => { const q = BOX[n]; return `<span class="r-b ${n}" style="${box(q[0] + dx - x, q[1] + dy - y, q[2], q[3])}"><img ${pic(n)}></span>`; }).join(''); };
 const shade = (i, p) => { const n = parts(p)[0][0] + '-s', q = BOX[n]; return `<img class="r-s" data-i="${i}" ${pic(n)} style="${box(R.sd * mid(i) + q[0], q[1], q[2], q[3])}">`; };
 const stand = (i, p) => { const [x, y, w, h] = around(p); return `<button class="r-th ${p}" data-i="${i}" tabindex="-1" aria-hidden="true" style="${box(R.sd * mid(i) + x, y, w, h)}">${things(p)}</button>`; };
 const sign = (s) => (s.free ? icon('plus') : s.done || seen(s.g) >= s.g.of ? `<i class="tick">${icon('check')}</i>` : `${s.g.hold ? icon('pause') : ''}<span>${pct(s.g)}%</span>`);

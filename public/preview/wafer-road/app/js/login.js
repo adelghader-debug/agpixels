@@ -1,64 +1,86 @@
-// The opening. On plain green the five trees of the logo grow, the name follows. Then the meadow and the sign-in rise, and the person walks in and waves. After signing in they walk on, and Home opens.
-import { S, G, E, t, rtl, dock, layer, unlayer, post, enterHome, homeReady } from './app.js';
-import { BOX, TREES, CYCLE } from './way.js';
-import { $, $$, icon, clamp, Body, Run, STOP, quiet, EASE, anim, arrive, reduced } from './core.js';
-import { box, person, pic } from './goals.js';
+// The opening. It is the road of the goals page: the land rises, somebody is already walking there, and the gold follows them past a trip and a car to a house, while the name stands in the sky. Then the sign-in comes up and lifts the picture, and in front of the house they turn round and wave. After signing in they walk on, and Home opens.
+import { S, G, E, t, rtl, dock, layer, unlayer, behind, post, enterHome, homeReady } from './app.js';
+import { BOX, PER, FAR, CYCLE } from './way.js';
+import { $, $$, icon, clamp, Body, Run, quiet, EASE, anim, arrive, reduced } from './core.js';
+import { around, box, person, pic, roadY, things } from './goals.js';
 
-const WAVES = [0, 1, 2, 3, 2, 4, 2, 3, 2, 4, 2, 1, 0], STAND = 88, GROVE = 262;        // on a 393 wide phone: where the person stands and where the middle of the trees is. In Arabic the two change sides.
-let el = {}, L = {}, M = {}, run = null, grove, cam, loading = {}; const foot = (v) => post({ type: 'foot', v });          // what the lower edge of the screen shows right now
-const fresh = () => { run?.stop(); return (run = new Run()); }, X = (x) => (rtl() ? 393 - x : x), P = (x, y, s) => `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})`;
-export const loadLogin = () => (loading[S.who] ||= Promise.all(['open', ...[1, 2, 3, 4, 5].flatMap((i) => [`t${i}`, `t${i}-s`]), ...['-0', '-w', '-s', rtl() ? '-l' : '-r'].map((x) => S.who + x)].map((n) => { const i = new Image(); i.src = `img/way/${n}.webp`; (loading.kept ||= []).push(i); return i.decode().catch(() => {}); })));
+const WAVES = [0, 1, 2, 3, 2, 4, 2, 3, 2, 4, 2, 1, 0], WAY = [['trip', 165], ['car', 495], ['home', 825]], FROM = 11, END = 651, SPEED = 250, BRAKE = 420, FOLLOW = 0.25, HILLS = 0.6, PIECE = 332, SMALL = 22 / 54;          // along the road, in points of a 393 wide phone: what they pass, where they come into view, where they stand at the end. How fast they walk and how soon they stop, how much of their way the picture goes with them when they leave, how small the hills far behind are, how long one piece of the gold is, how small the name gets in the corner
+let el = {}, L = {}, M = {}, cam, run = null, loop = 0; const loading = {}, kept = [], foot = (v) => post({ type: 'foot', v });          // foot: what the lower edge of the screen shows right now
+const fresh = () => { run?.stop(); return (run = new Run()); }, dir = () => (rtl() ? -1 : 1), side = () => (rtl() ? 'l' : 'r'), mod = (v, m) => ((v % m) + m) % m;
+export const loadLogin = () => (loading[S.who + side()] ||= Promise.all(['land', 'far', 'gold', 'case', 'case-s', 'plane', 'car', 'car-s', 'home', 'home-s', ...['-0', '-w', '-m', '-s', '-' + side()].map((x) => S.who + x)].map((n) => { const i = new Image(); i.src = `img/way/${n}.webp`; kept.push(i); return i.decode().catch(() => {}); })));
 
 // ── where everything is ──
+// 0: the land fills the screen up to its lower edge and the name has the sky. 1: the sign-in is there, a low phone gives it the room it needs and the picture above gets smaller, so that name and language still stand over the hills
 function lay() {
-  const W = G.W, H = G.H, k = W / 393, want = 384 * k, head = G.safe + 58, all = H - 466 >= want * 0.77, top = Math.round(Math.min(want, H - (all ? 466 : 385))), s = k * clamp((top - head) / (want - head), 0.3, 1), sl = Math.max(s, W / 516);          // a low phone gives the form the room it needs, the picture above gets smaller; the meadow is always as wide as the screen
-  const q = Math.min(1.3 * k, (H * 0.42) / 177), foot = (H - 177 * q - 106) / 2 + 173 * q - 8; L = { k, s, sl, top, x: W / 2 - 196.5 * sl, y: top - 90 * sl + 45 * (sl - s), q: q / s, foot, name: foot + 4 * q + 28 }; L.gx = L.x + X(GROVE) * sl; L.gy = L.y - 2 * sl; G.hero = top; E.door.style.setProperty('--gt', top + 'px'); E.door.classList.toggle('tight', !all);
+  const W = G.W, H = G.H, k = W / 393, all = H - 466 >= 296 * k, top = Math.round(Math.min(384 * k, H - (all ? 466 : 385))), s1 = k * clamp((top - G.safe - 56) / (274 * k), 0.3, 1), s0 = Math.min((0.26 * H + 4) / 174, 1.5 * k), g0 = H + 4 - 174 * s0, sky = g0 - 205 * s0 - G.safe, half = W / 2 / Math.min(s0, s1), h1 = W / 2 / s1, view = h1 < 225 ? 583 + h1 : Math.min(749, 479 + h1), z = Math.min(1, k, (sky * 0.42) / 96);          // view: what is in the middle of the screen at the end. The car they have passed is well in view then or gone, never a thin slice of it
+  L = { W, top, s0, s1, K: s0, g0, g1: top - 84 * s1, half, view, z, name: G.safe + sky * 0.48 - 48 * z, from: FROM + 30 - half, out: END + (((view - END) * s1 + W / 2) / s0 + 6 - 60 * FOLLOW) / (1 - FOLLOW) }; G.hero = top; E.door.style.setProperty('--gt', top + 'px'); E.door.classList.toggle('tight', !all);
 }
 const form = () => {
   const l = t().login, mail = (S.who === 'man' ? 'fahad' : 'sara') + '@example.com'; return `<form class="l-form" autocomplete="off" novalidate><h1>${l.h}</h1><p class="sub">${l.sub}</p><div class="seg"><button type="button" class="on" aria-pressed="true">${l.in}</button><button type="button" data-act="soon">${l.up}</button></div>
     <label class="fld">${icon('mail')}<span>${l.email}</span><input type="text" inputmode="email" value="${mail}" spellcheck="false" autocapitalize="off"></label><label class="fld">${icon('lock')}<span>${l.pass}</span><input class="has-eye secret" type="text" value="wafer-demo" spellcheck="false" autocapitalize="off"><button type="button" class="eye" data-act="eye" aria-label="${l.show}">${icon('eye')}</button></label>
     <div class="fgt"><button type="button" class="link" data-act="soon">${l.forgot}</button></div><button type="submit" class="btn btn-p go"><span class="pr"></span><span class="lb">${l.go}</span></button><div class="minis"><button type="button" class="link" data-act="soon">${l.verify}</button><button type="button" class="link" data-act="soon">${l.help}</button></div></form>`;
 };
-function paint(logo) {                                                           // everything in its place, no motion. logo: only the trees and the name in the middle of the screen
-  lay(); const K = (v) => `--k:${v.toFixed(4)}`, at = (x, y) => `left:${x.toFixed(2)}px;top:${y.toFixed(2)}px`, order = [0, 1, 2, 3, 4].sort((a, b) => TREES[a][1] - TREES[b][1]), tree = (i, sh = '') => { const b = BOX[`t${i + 1}${sh}`]; return `<img class="l-t" data-i="${i}" ${pic(`t${i + 1}${sh}`)} style="${box(TREES[i][0] + b[0], TREES[i][1] + b[1], b[2], b[3])}">`; };
-  E.door.classList.toggle('logo', !!logo); E.door.innerHTML = `<div class="l-scene" dir="ltr"><div class="r-view l-land" style="${K(L.sl)};${at(L.x, L.y)}"><img ${pic('open')} style="${box(...BOX.open)}"><i></i></div><div class="r-view l-shade" style="${K(L.s)};${at(L.gx, L.gy)}">${order.map((i) => tree(i, '-s')).join('')}</div><div class="r-view l-trees" style="${K(L.s)};${at(L.gx, L.gy)}">${order.map((i) => tree(i)).join('')}</div>
-    <div class="r-view l-fig" style="${K(L.s)};${at(0, L.y + 54 * L.sl)}"><img class="r-ps" ${pic(S.who + '-s')} style="${box(...BOX[S.who + '-s'])}"><span class="r-me" data-pose="">${person()}</span></div></div><div class="word" role="img" aria-label="Wafer وافر"><b>${[...'WAFER'].map((c) => `<span>${c}</span>`).join('')}</b><em>وافر</em></div><div class="top"><button class="round lang" data-act="lang">${icon('languages')}${S.lang === 'en' ? 'العربية' : 'English'}</button></div><section class="g-sheet l-sheet"><div class="g-in">${form()}</div></section>`;
-  const f = (s) => $(s, E.door); el = { scene: f('.l-scene'), land: f('.l-land'), shade: f('.l-shade'), trees: f('.l-trees'), fig: f('.l-fig'), me: f('.r-me'), word: f('.word'), top: f('.top'), sheet: f('.l-sheet'), form: f('.l-form') };
-  grove = new Body(logo ? { x: G.W / 2 - L.gx, y: L.foot - L.gy, s: L.q } : { x: 0, y: 0, s: 1 }, (p) => { if (el.trees) el.trees.style.transform = P(p.x, p.y, p.s); }); grove.fine = { s: 0.0006 }; cam = new Body({ y: 0, s: 1, d: 0 }, (p) => { if (!el.scene) return; el.scene.style.transform = P((G.W / 2) * (1 - p.s), p.y + L.y * (1 - p.s), p.s); el.sheet.style.transform = p.d ? `translate3d(0,${p.d.toFixed(2)}px,0)` : ''; }); cam.fine = { s: 0.0006 };          // y s: the picture comes down and closer, d: the sheet goes down
-  M = { x: STAND, key: '', face: '' }; put(); word(!logo);
+function paint(up) {                                                             // everything in its place, no motion. up: the sign-in is there
+  lay(); const sd = dir(), many = (m) => Math.ceil((2 * L.half + 40) / m) + 1, along = (n, f) => { const [, y, w, h] = BOX[n].map((v) => v * f); return Array.from({ length: many(w) }, (_, i) => `<img ${pic(n)} style="${box(w * i, y, w, h)}">`).join(''); }, [, gy, , gh] = BOX.gold, starts = Array.from({ length: Math.ceil((L.out + 100 - L.from) / (PIECE - 2)) }, (_, i) => L.from + i * (PIECE - 2));
+  const gold = (a) => { const x = sd > 0 ? a : -a - PIECE; return `<i class="r-g" data-a="${a}" style="${box(x, gy, PIECE, gh)};--o:${mod(x, PER).toFixed(2)}"></i>`; }, shade = ([p, x]) => { const n = (p === 'trip' ? 'case' : p) + '-s', b = BOX[n]; return `<img ${pic(n)} style="${box(sd * x + b[0], b[1], b[2], b[3])}">`; }, stand = ([p, x]) => { const [a, b, w, h] = around(p); return `<span class="l-th ${p}" style="${box(sd * x + a, b, w, h)}">${things(p)}</span>`; };
+  E.door.classList.toggle('wait', !up); E.door.innerHTML = `<div class="l-scene" aria-hidden="true"><div class="r-view l-fig" dir="ltr" style="--fy:-118"><div class="r-far">${along('far', HILLS)}</div><div class="r-land">${along('land', 1)}<i style="--n:${many(PER)}"></i></div><div class="r-low">${starts.map(gold).join('')}${WAY.map(shade).join('')}</div><img class="r-ps" ${pic(S.who + '-s')} style="${box(...BOX[S.who + '-s'])}"><div class="r-top">${WAY.map(stand).join('')}</div><span class="r-me" data-pose="">${person()}</span></div></div>
+    <div class="word" role="img" aria-label="Wafer وافر"><b>${[...'WAFER'].map((c) => `<span>${c}</span>`).join('')}</b><em>وافر</em></div><div class="top"><button class="round lang" data-act="lang">${icon('languages')}${S.lang === 'en' ? 'العربية' : 'English'}</button></div><section class="g-sheet l-sheet"><div class="g-in">${form()}</div></section>`;
+  const f = (s) => $(s, E.door); el = { scene: f('.l-scene'), view: f('.l-fig'), far: f('.r-far'), land: f('.r-land'), low: f('.r-low'), gold: $$('.r-g', E.door), shade: f('.r-ps'), goals: f('.r-top'), me: f('.r-me'), word: f('.word'), bar: f('.top'), sheet: f('.l-sheet'), form: f('.l-form') }; el.gold.forEach((g) => { g.a = +g.dataset.a; }); L.nw = el.word.offsetWidth; if (!M.here) el.scene.style.visibility = 'hidden';
+  M.key = M.eyes = null; look(M.d < M.to ? side() : '', 0); eyes(-1); if (!cam) { cam = new Body({ u: 0, n: 0 }, draw); cam.fine = { u: 0.0004, n: 0.0004 }; } size(up ? L.s1 : L.s0); cam.set({ u: up ? 1 : 0, n: up ? 1 : 0 });
 }
-function word(corner) {                                                          // the name: large under the trees, small in the corner
-  const w = el.word, W = w.offsetWidth, s = corner ? 0.5 : 1; w.style.transform = corner ? `translate3d(${rtl() ? G.W - 22 - W * s : 22}px,${G.safe + 5}px,0) scale(${s})` : `translate3d(${(G.W - W) / 2}px,${L.name}px,0)`;
+// the size the land is laid out in: while the picture gets smaller or larger it is only scaled, once it stands it is painted in its real size and is sharp
+function size(K) { L.K = K; el.view.style.setProperty('--k', K.toFixed(4)); draw(); }
+
+// what is in the middle of the screen when they have come this far and the picture has this size: at first the land moves on with them, before the house it runs a little ahead and stops softly. When they walk on after signing in it follows them only a little, so they leave the picture
+const where = (d, s) => { const o = d - END, last = (L.view - END) * L.s1; if (o > 0) return END + last / s + FOLLOW * (o < 120 ? (o * o) / 240 : o - 60); const q = clamp(1 + o / 220, 0, 1), h = q * q * (3 - 2 * q); return d + (50 * L.s0 * (1 - h) + last * h) / s + 220 * q * q * (1 - q); };
+const T = (x, y = 0, s = 1) => `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)${s === 1 ? '' : ` scale(${s.toFixed(5)})`}`;
+// u: 0 the land alone, 1 with the sign-in. n: the name, 0 in the sky, 1 in the corner
+function draw({ u, n } = cam.p) {
+  if (!el.view) return; const { K, W } = L, sd = dir(), s = L.s0 + (L.s1 - L.s0) * u, c = where(M.d, s), lo = -(W / 2 / s + 20) * K, wrap = (v, m) => mod(v - lo, m) - m + lo, x = -sd * c * K, x0 = (W - L.nw * L.z) / 2, x1 = rtl() ? W - 22 - L.nw * SMALL : 22;
+  el.view.style.transform = T(W / 2, L.g0 + (L.g1 - L.g0) * u, s / K); el.land.style.transform = T(wrap(x, PER * K)); el.far.style.transform = T(wrap((-215 - sd * (c - L.view) * 0.3) * K, FAR * HILLS * K)); el.low.style.transform = el.goals.style.transform = T(x); el.me.style.transform = el.shade.style.transform = T(x + sd * M.d * K, roadY(sd * M.d) * K); gild();          // the five trees far behind stand in the middle at the end, between name and language
+  el.sheet.style.transform = u === 1 ? '' : T(0, (1 - u) * (G.H - L.top + 40)); el.word.style.transform = T(x0 + (x1 - x0) * n, L.name + (G.safe + 5 - L.name) * n, L.z + (SMALL - L.z) * n); el.word.style.willChange = n === 1 ? 'auto' : '';
+}
+// the gold lies behind them as far as they have come, and its end is round. It is laid in pieces, so only the last one has to be painted anew
+function gild() {
+  const sd = dir(), [, y, , h] = BOX.gold, c = M.d - 6, m = roadY(sd * c);
+  for (const g of el.gold) {
+    const a = g.a, kind = c + 15 <= a ? 0 : c >= a + PIECE ? 2 : 1; if (g.kind === kind && kind !== 1) continue; if (g.kind !== kind) { g.kind = kind; g.style.opacity = kind ? 1 : 0; g.style.clipPath = ''; } if (kind !== 1) continue;
+    const q = (d, v) => `${(((sd > 0 ? d - a : a + PIECE - d) / PIECE) * 100).toFixed(3)}% ${(((v - y) / h) * 100).toFixed(2)}%`, o = [q(a, y - 6), q(c, y - 6)]; for (let i = -6; i <= 6; i++) { const r = (i / 12) * Math.PI; o.push(q(c + 15 * Math.cos(r), m + 26 * Math.sin(r))); } g.style.clipPath = `polygon(${[...o, q(c, y + h + 6), q(a, y + h + 6)].join(',')})`;
+  }
 }
 
 // ── the person ──
-const put = () => { el.fig.style.transform = `translate3d(${(L.x + X(M.x) * L.sl).toFixed(2)}px,0,0)`; }, side = () => (rtl() ? 'l' : 'r');
-function pose(p, n) { const key = p + n; if (M.key === key) return; M.key = key; el.me.dataset.pose = p; if (p) $(p === 'v' ? '.r-v img' : `.r-w.${p} img`, el.me).style.transform = `translate3d(${((-n * 100) / (p === 'v' ? 5 : 14)).toFixed(4)}%,0,0)`; }
-const face = (n) => { const m = $('.r-m', el.me); m.style.opacity = n < 0 ? 0 : 1; if (n >= 0) m.firstElementChild.style.transform = `translate3d(${-n * 25}%,0,0)`; };
-const walk = (r, to, ms, ease) => new Promise((ok, no) => { const a = M.x, t0 = performance.now(), f = (n) => { if (r.off) { no(STOP); return; } const q = clamp((n - t0) / ms, 0, 1); M.x = a + (to - a) * ease(q); put(); pose(side(), Math.floor((Math.abs(M.x - a) / CYCLE) * 12) % 12); if (q < 1) requestAnimationFrame(f); else ok(); }; requestAnimationFrame(f); });
-async function stop(r) { for (const n of [12, 13]) { pose(side(), n); await r.wait(70); } pose('', 0); }
-async function wave(r) { await r.wait(160); for (const n of WAVES) { pose('v', n); await r.wait(88); } pose('', 0); }
-async function blink(r) { for (;;) { await r.wait(2400 + Math.random() * 2600); face(0); await r.wait(130); face(-1); } }
+function look(p, n) { const key = p + n; if (M.key === key) return; M.key = key; el.me.dataset.pose = p; if (p) $(p === 'v' ? '.r-v img' : `.r-w.${p} img`, el.me).style.transform = `translate3d(${((-n * 100) / (p === 'v' ? 5 : 14)).toFixed(4)}%,0,0)`; }
+function eyes(n) { if (M.eyes === n) return; M.eyes = n; const m = $('.r-m', el.me); m.style.opacity = n < 0 ? 0 : 1; if (n >= 0) m.firstElementChild.style.transform = `translate3d(${-n * 25}%,0,0)`; }
+// They walk until they are where they are going (M.to), turn round, wave once and blink now and then. Another place to go to counts at any moment, and they walk on from where they are
+function live() {
+  const id = ++loop; M.t = performance.now(); const f = (n) => {
+    if (id !== loop || !el.view) return; requestAnimationFrame(f); const s = clamp(n - M.t, 0, 50) / 1000; M.t = n;
+    if (M.d < M.to) {
+      M.wave = 0; eyes(-1); if (!M.on) { M.on = n; M.v = 0; } if (n - M.on < 90) { look(side(), n - M.on < 45 ? 13 : 12); return; }          // a short turn at the beginning and at the end
+      const rest = M.to - M.d; M.v = Math.min(M.v + 900 * s, SPEED, Math.sqrt(2 * BRAKE * rest) + 9); const by = Math.min(rest, M.v * s); M.way += by; M.d = rest - by < 0.2 ? M.to : M.d + by; if (M.d === M.to) { M.on = 0; M.stood = n; } draw(); look(side(), Math.floor((M.way / CYCLE) * 12) % 12); return;
+    }
+    if (n - M.stood < 140) { look(side(), n - M.stood < 70 ? 12 : 13); return; }
+    if (!M.met && M.to === END) { M.met = true; M.wave = n + 160; M.blink = n + 2300; if (M.up) size(L.s1); post({ type: 'settled' }); }
+    const w = M.wave ? Math.floor((n - M.wave) / 88) : 99; look(...(w >= 0 && w < WAVES.length ? ['v', WAVES[w]] : ['', 0])); if (n > M.blink + 130) M.blink = n + 2400 + Math.random() * 2600; eyes(n > M.blink ? 0 : -1);
+  }; requestAnimationFrame(f);
+}
 
 // ── the opening ──
 export async function enterLogin() {
-  const r = fresh(); layer('login'); paint(!reduced()); foot(reduced() ? 'cream' : 'green'); dock.hide(); post({ type: 'screen', v: 'login' }); await loadLogin(); if (r.off) return; if (reduced()) { post({ type: 'settled' }); return; }
-  await quiet((async () => {
-    const trees = $$('.l-t', el.trees).sort((a, b) => a.dataset.i - b.dataset.i), letters = [...$$('b span', el.word), $('em', el.word)]; let hurry; const now = new Promise((ok) => (hurry = ok)), wait = (ms) => Promise.race([r.wait(ms), now]); E.door.onpointerdown = () => hurry();          // a tap goes straight on to the sign-in
-    trees.forEach((x, i) => anim(x, [{ transform: 'scale(.62,.1)', opacity: 0, easing: 'cubic-bezier(.2,.75,.35,1)' }, { opacity: 1, offset: 0.16 }, { transform: 'scale(.94,1.075)', offset: 0.5, easing: 'ease-in-out' }, { transform: 'scale(1.03,.975)', offset: 0.76, easing: 'ease-in-out' }, { transform: 'none', opacity: 1 }], { duration: 760, delay: 180 + i * 105, easing: 'linear', fill: 'backwards' }));
-    letters.forEach((x, i) => anim(x, [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 860 + i * 45, fill: 'backwards' })); await wait(2380); E.door.onpointerdown = null; r.check(); [...trees, ...letters].forEach((x) => x.getAnimations().forEach((a) => a.finish())); await rise(r);
-  })());
+  const r = fresh(), calm = reduced(); loop++; layer('login'); M = calm ? { d: END, to: END, here: true, up: true } : { d: FROM, to: END, way: 0, v: SPEED, on: -1000, here: false, up: false }; paint(calm); foot(calm ? 'cream' : 'green'); dock.hide(); post({ type: 'screen', v: 'login' }); const there = loadLogin(); if (calm) { await there; if (!r.off) post({ type: 'settled' }); return; }
+  let hurry; const now = new Promise((ok) => (hurry = ok)); E.door.onpointerdown = () => hurry();                    // a tap goes straight on to the sign-in
+  [...$$('b span', el.word), $('em', el.word)].forEach((x, i) => anim(x, [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 250 + i * 45, fill: 'backwards' }));
+  const me = M, land = there.then(() => { if (me !== M || S.screen !== 'login') return; M.here = true; el.scene.style.visibility = ''; if (!M.up) foot('meadow'); anim(el.scene, [{ transform: `translateY(${(G.H - L.g0 + 250 * L.s0).toFixed(0)}px)` }, { transform: 'none' }], { duration: 900, easing: EASE.drawer, fill: 'backwards' }); live(); });          // the name may already be there while the pictures are still on their way
+  await quiet((async () => { await Promise.race([land.then(() => r.wait(1900)), now]); r.check(); rise(); })());
 }
-async function rise(r) {                                                          // the logo becomes part of the picture
-  const o = { fill: 'backwards' }; foot('cream'); E.door.classList.remove('logo'); anim(el.word, [{ opacity: 1 }, { opacity: 0 }], { duration: 120 }).finished.then((a) => { if (r.off) return; a.cancel(); word(true); anim(el.word, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 200, ...o }); }, () => {});
-  grove.to({ x: 0, y: 0, s: 1 }, { dur: 0.9, bounce: 0.12 }); anim(el.land, [{ transform: `translateY(${(G.H - L.y + 116 * L.sl).toFixed(0)}px)` }, { transform: 'none' }], { duration: 900, easing: EASE.drawer, ...o }); anim(el.shade, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 520, ...o });
-  anim(el.sheet, [{ transform: `translateY(${G.H - L.top + 40}px)` }, { transform: 'none' }], { duration: 760, delay: 90, easing: EASE.drawer, ...o }); arrive([...el.form.children], { delay: 260, gap: 42, y: 20 }); anim(el.top, [{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 420, ...o });
-  M.x = -64; put(); await r.wait(430); await walk(r, STAND, 980, (q) => (q < 0.6 ? q * 1.25 : 0.75 + 0.25 * (1 - (1 - (q - 0.6) / 0.4) ** 2))); await stop(r); post({ type: 'settled' }); await wave(r); await blink(r);
+function rise() {                                                                // the sign-in comes up and lifts the picture, and the name goes to the corner
+  E.door.onpointerdown = null; M.up = true; E.door.classList.remove('wait'); foot('cream'); cam.to({ u: 1, n: 1 }, { dur: 0.85 }); arrive([...el.form.children], { delay: 260, gap: 42, y: 20 }); anim(el.bar, [{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 420, fill: 'backwards' });
 }
 
-// ── signing in: three checks inside the button, then the sheet makes way and the person walks on ──
+// ── signing in: three checks inside the button, then the sheet makes way, the land fills the screen again and the person walks on ──
 export async function signIn() {
-  if (S.busy || S.screen !== 'login') return; S.busy = true; const r = fresh(), b = $('.go', el.form), l = t().login; E.door.onpointerdown = null; [el.form, el.top].forEach((x) => { x.style.pointerEvents = 'none'; }); document.activeElement?.blur?.(); M.x = STAND; put(); pose('', 0); face(-1);
+  if (S.busy || S.screen !== 'login') return; S.busy = true; const r = fresh(), b = $('.go', el.form), l = t().login; E.door.onpointerdown = null; [el.form, el.bar].forEach((x) => { x.style.pointerEvents = 'none'; }); document.activeElement?.blur?.(); if (!reduced()) size(L.s0);
   await quiet((async () => {
     anim($('.pr', b), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 1380, easing: 'cubic-bezier(.35,0,.25,1)' });
     for (const [i, s] of l.steps.entries()) {
@@ -66,12 +88,18 @@ export async function signIn() {
       anim(old, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-70%)', opacity: 0 }], { duration: 260 }).finished.then(() => old.remove(), () => {}); anim(n, [{ transform: 'translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: 40 }); await r.wait(i === 2 ? 520 : 440);
     }
     if (reduced()) { await homeReady(); r.check(); enterHome(); return; }
-    E.door.insertAdjacentHTML('beforeend', `<div class="hey"><h1>${l.back}</h1><p>${l.closer}</p></div>`); [el.word, el.top].forEach((x) => anim(x, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 }));
-    const c = Math.max(1.1 * L.k, L.s) / L.sl; cam.to({ y: G.H * 0.56 - L.y, s: c, d: G.H - L.top + 60 }, { dur: 0.95 }); arrive([...$('.hey', E.door).children], { delay: 300, gap: 90, y: 18, dur: 520 }); await r.wait(210); for (const n of [13, 12]) { pose(side(), n); await r.wait(50); } foot('meadow');
-    await walk(r, 480, 1750, (q) => (q < 0.2 ? q * q * 2.5 : q - 0.1) / 0.9); await homeReady(); r.check(); enterHome();
+    E.door.insertAdjacentHTML('beforeend', `<div class="hey"><h1>${l.back}</h1><p>${l.closer}</p></div>`); [el.word, el.bar].forEach((x) => anim(x, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 })); arrive([...$('.hey', E.door).children], { delay: 300, gap: 90, y: 18, dur: 520 });
+    M.up = false; cam.to({ u: 0 }, { dur: 0.95 }); await r.wait(180); foot('meadow'); M.to = L.out + 90; const late = performance.now() + 3000; while (M.d < L.out && performance.now() < late) await r.wait(50); await homeReady(); r.check(); enterHome();
   })()); S.busy = false;
 }
-export function quitLogin() { run?.stop(); foot('cream'); E.door.onpointerdown = null; unlayer('login', () => { el = {}; }); }
-export function resizeLogin() { if (S.busy) return; const r = fresh(); paint(); foot('cream'); loadLogin(); if (!reduced()) quiet(blink(r)); }
+const leaving = () => { run?.stop(); E.door.onpointerdown = null; };
+export function quitLogin() { leaving(); foot('cream'); unlayer('login', () => { el = {}; }); }
+// Home opens: its hill rises in front of this one, which sinks a little until nothing of it looks over the new one, and they walk on behind it. What comes back is how far down Home has to begin so that nothing of it is there yet
+export function sinkLogin(ms, ease) {
+  leaving(); const k = G.W / 393, by = clamp(G.land + 92 * k - (L.g0 - 227 * L.s0), 36, 140); anim($('.hey', E.door), [{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
+  anim(el.scene, [{ transform: 'none' }, { transform: `translateY(${by.toFixed(0)}px)` }], { duration: ms, easing: ease }); anim(el.scene, [{ opacity: 1 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: ms, easing: 'linear' });
+  setTimeout(() => { if (S.screen !== 'login') foot('cream'); }, 260); behind('login', ms + 20, () => { el = {}; }); return G.H - G.land - 60 * k;          // the sheet of Home comes into view only then
+}
+export function resizeLogin() { if (S.busy) return; paint(reduced() || M.up); loadLogin(); }                              // turned, resized or in the other language: all of it in its new place, and who is walking walks on
 export function touchLogin() { E.door.addEventListener('submit', (e) => { e.preventDefault(); signIn(); }); }
 export const loginActs = { eye: (b) => { const hid = $('input', b.parentNode).classList.toggle('secret'); b.innerHTML = icon(hid ? 'eye' : 'eye-off'); b.setAttribute('aria-pressed', !hid); } };

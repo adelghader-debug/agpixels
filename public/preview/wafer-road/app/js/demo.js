@@ -93,7 +93,7 @@ const goal = (i) => $(`.thing[data-g="${i}"]`, E.land), scenes = {
 
   // the opening, then signing in, up to Home
   async login(run) {
-    await loadLogin(); run.check(); begin(() => (S.screen === 'login' ? enterLogin() : visit('login'))); await run.wait(5300); await tap(run, '.l-form .go', { travel: 640 }); away(); await until(run, () => S.screen === 'home'); await run.wait(2300);
+    await loadLogin(); run.check(); begin(() => (S.screen === 'login' ? enterLogin() : visit('login'))); await run.wait(4250); await tap(run, '.l-form .go', { travel: 640 }); away(); await until(run, () => S.screen === 'home'); await run.wait(2500);
   },
   // the whole Home screen in one go: up the road, quickly past all the goals, one that is nearly reached, back to the completed ones, then left alone: on to the next goals by itself and round to the start, down the page and back
   async walk(run) {

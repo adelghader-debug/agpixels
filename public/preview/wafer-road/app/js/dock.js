@@ -43,7 +43,7 @@ export class Dock {
   }
   lit(k, now) { const w = (E.dock.clientWidth - 14) / 4, i = TABS.findIndex((x) => x[0] === k); $('#pill').style.width = w + 'px'; const x = 7 + (rtl() ? 3 - i : i) * w; now ? this.p.set({ x }) : this.p.to({ x }, { dur: 0.4, bounce: 0.16 }); $$('button', this.tabs).forEach((b) => { b.classList.toggle('on', b.dataset.tab === k); b.setAttribute('aria-expanded', this.k === b.dataset.tab); }); }
   mark(k) { this.cur = k; if (!this.k) this.lit(k); }
-  show() { if (!this.tabs.children.length) this.paint(); if (this.shown) return; this.shown = true; E.dock.style.visibility = ''; this.h.set({ h: 70, y: 130 }); this.h.to({ y: 0 }, { dur: 0.62, bounce: 0.16, delay: 260 }); }
+  show(wait = 0) { if (!this.tabs.children.length) this.paint(); if (this.shown) return; this.shown = true; E.dock.style.visibility = ''; this.h.set({ h: 70, y: 130 }); this.h.to({ y: 0 }, { dur: 0.62, bounce: 0.16, delay: 260 + wait }); }
   away(off) { if (!!this.off === off) return; this.off = off; E.dock.inert = off; this.h.to({ y: off ? 130 : 0 }, { dur: off ? 0.4 : 0.6, bounce: off ? 0 : 0.14, delay: off ? 0 : 160 }); }                       // while you talk to the person the bar is out of the way
   hide() { const f = this.gone; this.gone = null; f?.(); this.shown = false; this.k = null; E.dock.style.visibility = 'hidden'; document.getElementById('app').classList.remove('boxed'); this.back(false); this.paint(); $$('.box', this.glass).forEach((b) => b.remove()); this.h.set({ h: 70, y: 0 }); }
   insert(k, html) {

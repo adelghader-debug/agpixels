@@ -7,7 +7,7 @@ export const icon = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use 
 export const fmt = (v, d = 2) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 export const money = (v, d = 2) => `<span class="money" dir="ltr"><svg class="sar" aria-hidden="true"><use href="#sar"/></svg><span>${typeof v === 'number' ? fmt(v, d) : v}</span></span>`;
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-export const EASE = { out: 'cubic-bezier(.23,1,.32,1)', io: 'cubic-bezier(.77,0,.175,1)', drawer: 'cubic-bezier(.32,.72,0,1)' };
+export const EASE = { out: 'cubic-bezier(.23,1,.32,1)', io: 'cubic-bezier(.77,0,.175,1)', drawer: 'cubic-bezier(.32,.72,0,1)', rise: 'cubic-bezier(.35,.15,.2,1)' };
 
 // ── one clock for every spring ──
 const live = new Set(); let last = 0, raf = 0;

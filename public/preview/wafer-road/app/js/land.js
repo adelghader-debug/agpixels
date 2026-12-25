@@ -89,8 +89,8 @@ function fill(i, s) {
 }
 // opening: up the road at a steady pace, smaller with every step, then a turn towards you
 const FAR = ROAD.reduce((a, p, i) => { a.push(i ? a[i - 1] + (2 * STEP) / (p[2] + ROAD[i - 1][2]) : 0); return a; }, []), stepAt = (u) => { let i = 1; while (i < FAR.length - 1 && FAR[i] < u) i++; return FIRST + (i - 1 + (u - FAR[i - 1]) / (FAR[i] - FAR[i - 1])) * STEP; };
-function climb() {
-  const id = ++ride, t0 = performance.now(), way = WAY, f0 = (way - FIRST) / STEP, i = Math.floor(f0), end = FAR[i] + (FAR[i + 1] - FAR[i]) * (f0 - i); climbing = true; pose('go', 0);
+function climb(wait) {
+  const id = ++ride, t0 = performance.now() + wait, way = WAY, f0 = (way - FIRST) / STEP, i = Math.floor(f0), end = FAR[i] + (FAR[i + 1] - FAR[i]) * (f0 - i); climbing = true; pose('go', 0);
   const go = (s) => { const p = road(s); stand(p.x, p.y, p.w); fill(0, s); };
   const f = (n) => { if (id !== ride) return; const k = (n - t0) / CLIMB; if (k < 1) { const e = (k < 0.8 ? Math.max(0, k) : k - (k - 0.8) ** 2 / 0.4) / 0.9; go(stepAt(end * e)); pose('go', Math.floor(e * 4 * 8) % 8); } else { const j = Math.floor((n - t0 - CLIMB) / TURN); go(way); if (j > 3) { climbing = false; pose(''); setTimeout(() => tour(id), 480); return; } pose('go', 8 + j); } requestAnimationFrame(f); };
   go(FIRST); requestAnimationFrame(f);
@@ -190,16 +190,16 @@ export function gained() {
   thanks = setTimeout(() => { if (S.screen !== 'home' || !G2.some((g) => g.plus)) return; G2.forEach((g) => { delete g.plus; }); tagAll(false, (k) => G2.includes(ALL[k])); }, 2000);
 }
 // the day begins: the land rises, the trees of the logo grow, the goals arrive, and the person walks to where you are
-export function landEnter(down, dur) {                                               // it rises together with the sheet, so its lower edge never shows
-  S.page = 0; landPaint(); late = 0; if (reduced()) return mark('done'); mark('wait'); const up = (el, frames, o) => anim(el, frames, { fill: 'backwards', ...o }), first = of(0), sh = (k) => $('.gs' + k, E.land);
-  up($('#ground'), [{ transform: `translateY(${down.toFixed(1)}px)` }, { transform: 'none' }], { duration: dur, easing: EASE.drawer });
-  $$('.tree', E.land).forEach((el, i) => { const b = new Body({ y: 0.02, x: 0.7 }, (p) => { el.style.transform = `scale(${p.x.toFixed(4)},${p.y.toFixed(4)})`; }); b.fine = { x: 0.001, y: 0.001 }; b.to({ y: 1, x: 1 }, { dur: 0.52, bounce: 0.34, delay: 330 + i * 75 }); });
-  const pop = (el, from, o) => { const b = new Body({ ...from }, (p) => { el.style.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) scale(${p.s.toFixed(4)})`; el.style.opacity = clamp(p.o, 0, 1).toFixed(3); }); b.fine = { s: 0.0008, o: 0.004 }; b.to({ x: 0, y: 0, s: 1, o: 1 }, o); }, w = G.W;
+export function landEnter(down, dur, ease, wait) {                                               // it rises together with the sheet, so its lower edge never shows
+  S.page = 0; landPaint(); late = 0; if (reduced()) return mark('done'); mark('wait'); const up = (el, frames, o) => anim(el, frames, { fill: 'backwards', ...o, delay: (o.delay || 0) + wait }), first = of(0), sh = (k) => $('.gs' + k, E.land);
+  anim($('#ground'), [{ transform: `translateY(${down.toFixed(1)}px)` }, { transform: 'none' }], { fill: 'backwards', duration: dur, easing: ease });
+  $$('.tree', E.land).forEach((el, i) => { const b = new Body({ y: 0.02, x: 0.7 }, (p) => { el.style.transform = `scale(${p.x.toFixed(4)},${p.y.toFixed(4)})`; }); b.fine = { x: 0.001, y: 0.001 }; b.to({ y: 1, x: 1 }, { dur: 0.52, bounce: 0.34, delay: 330 + wait + i * 75 }); });
+  const pop = (el, from, o) => { const b = new Body({ ...from }, (p) => { el.style.transform = `translate3d(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px,0) scale(${p.s.toFixed(4)})`; el.style.opacity = clamp(p.o, 0, 1).toFixed(3); }); b.fine = { s: 0.0008, o: 0.004 }; b.to({ x: 0, y: 0, s: 1, o: 1 }, { ...o, delay: o.delay + wait }); }, w = G.W;
   first.forEach(([g, k], n) => {                                                    // a car drives in, a plane flies in, everything else lands in its place
     const el = $(`.thing[data-g="${k}"]`, E.land), x = [...el.children].filter((c) => !c.classList.contains('fly')), far = ART[k].side; if (g.pic === 'car') { [x[0], sh(k)].forEach((c) => up(c, [{ transform: `translateX(${-w * 0.24}px)` }, { transform: 'none' }], { duration: 1050, delay: 420, easing: 'cubic-bezier(.16,.84,.3,1)' })); return; }
     pop(x[0], far ? { x: 0, y: 6, s: 0.55, o: 0 } : { x: 0, y: -w * 0.07, s: 0.8, o: 0 }, far ? { dur: 0.5, bounce: 0.3, delay: 700 } : { dur: 0.46, bounce: 0.34, delay: 820 - n * 60 }); up(sh(k), [{ opacity: 0 }, { opacity: 1 }], far ? { duration: 600, delay: 620 } : { duration: 320, delay: 900 - n * 60 });
     const fly = $('.fly', el); if (fly) up(fly, [{ transform: `translate(${w * 0.42}px,${w * 0.15}px) rotate(-10deg) scale(.86)` }, { transform: 'none' }], { duration: 1500, delay: 620, easing: 'cubic-bezier(.16,.72,.24,1)' });
   });
-  climb(); of(0).forEach(([, k]) => up(label(k), [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], { duration: 380, delay: [1950, 1400, 1250][k] || 1250, easing: 'cubic-bezier(.3,1.5,.5,1)' })); if (!LAST && $('#plus:not(.off)')) up($('#plus'), [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], { duration: 380, delay: 1500, easing: 'cubic-bezier(.3,1.5,.5,1)' }); up(E.turn, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 2350 });
+  climb(wait); of(0).forEach(([, k]) => up(label(k), [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], { duration: 380, delay: [1950, 1400, 1250][k] || 1250, easing: 'cubic-bezier(.3,1.5,.5,1)' })); if (!LAST && $('#plus:not(.off)')) up($('#plus'), [{ opacity: 0, scale: '.7' }, { opacity: 1, scale: '1' }], { duration: 380, delay: 1500, easing: 'cubic-bezier(.3,1.5,.5,1)' }); up(E.turn, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 2350 });
 }
 export function landScroll(p) { if (p > 0.03) halt(); linger(); const g = $('#ground'), l = $('.tags', E.land); if (g) { g.style.translate = l.style.translate = `0 ${(-p * 22).toFixed(2)}px`; l.style.opacity = clamp(1 - (p - 0.12) * 3.2, 0, 1); } }
