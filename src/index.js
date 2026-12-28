@@ -277,6 +277,8 @@ async function handleContact(request, env, ctx) {
   const projectType = (data.project_type || "Not specified").trim();
   const source  = (data.source  || "contact").trim();
   const attribution = (data.attribution || "").toString().trim().slice(0, 400);
+  // Province or state, asked by the dog trainers "check my spot" form.
+  const region = (data.region || "").toString().trim().slice(0, 100);
 
   if (!name || !email) {
     return json({ success: false, message: "Name and email are required" }, 400);
@@ -285,6 +287,8 @@ async function handleContact(request, env, ctx) {
   if (email.length   > 200)    return json({ success: false, message: "Email too long"   }, 400);
   if (phone.length   > 50)     return json({ success: false, message: "Phone too long"   }, 400);
   if (message.length > 5000)   return json({ success: false, message: "Message too long" }, 400);
+
+  if (!message && region) message = `Checking if the dog trainer spot is open. Trains in: ${region}.`;
 
   // Mini-form (hero-mini) submits without a message field. Build a short
   // synthetic one so the notification email reads cleanly and Adel knows
@@ -499,6 +503,7 @@ function notificationEmail({ name, email, phone, projectType, message, source, a
     "google-ads-management": "Google Ads management page form",
     "dog-trainers-mini":     "Dog trainers page quick quote",
     "dog-trainers":          "Dog trainers page contact form",
+    "dog-trainers-spot":     "Dog trainers page, spot check (Google Ads results video)",
   };
   const sourceLabel = SOURCE_LABELS[safeSource] || `Contact form (${safeSource})`;
   const safeAttribution = escapeHtml(attribution || "");
