@@ -1,0 +1,12 @@
+// One small month calendar for every place that needs one: going to a day in the diary, setting up and changing a period, the cycle page.
+import { icon } from './core.js';
+export const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const NOW = '2026-12-17';
+export const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, dat = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }, plus = (s, n) => { const d = dat(s); d.setDate(d.getDate() + n); return iso(d); }, gap = (a, b) => Math.round((dat(b) - dat(a)) / 864e5);
+export const day = (s) => { const d = dat(s); return `${MON[d.getMonth()]} ${d.getDate()}`; }, long = (s) => `${WD[dat(s).getDay()]}, ${day(s)}`, short = (s) => { const d = dat(s); return `${MON[d.getMonth()].slice(0, 3)} ${d.getDate()}`; };
+// cell(date) says how a day looks: { c: classes, off: can't be picked, more: what goes inside, say: spoken words }
+export function month(at, act, cell, { turn = '' } = {}) {
+  const [y, m] = at.split('-').map(Number), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate(), lead = (first.getDay() + 6) % 7;
+  return `<div class="mc">${turn ? `<div class="mch"><button class="ib flat" data-act="${turn}" data-x="-1" aria-label="Month before">${icon('left')}</button><b>${MON[m - 1]} ${y}</b><button class="ib flat" data-act="${turn}" data-x="1" aria-label="Month after">${icon('right')}</button></div>` : `<div class="mch"><b>${MON[m - 1]} ${y}</b></div>`}<div class="mcg" aria-hidden="true">${'MTWTFSS'.split('').map((d) => `<small>${d}</small>`).join('')}</div><div class="mcg">${Array.from({ length: lead }, () => '<i></i>').join('')}${Array.from({ length: n }, (_, i) => { const s = `${y}-${String(m).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`, o = cell(s) || {}; return `<button data-act="${act}" data-x="${s}" class="${o.c || ''}${s === NOW ? ' now' : ''}" ${o.off ? 'disabled' : ''} aria-label="${long(s)}${o.say ? `, ${o.say}` : ''}"><span>${i + 1}</span>${o.more || ''}</button>`; }).join('')}</div></div>`;
+}
+export const turned = (at, x) => { const [y, m] = at.split('-').map(Number), d = new Date(y, m - 1 + +x, 1); return iso(d); };
