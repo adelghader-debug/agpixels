@@ -30,10 +30,10 @@ export function roll(el, text, up) { if (el.textContent === String(text)) return
 let turn = 0; export const fresh = (el) => el.style.setProperty('--turn', ++turn);
 export const anim = (el, frames, o) => { const a = el.animate(frames, o); ['finish', 'cancel'].forEach((n) => a.addEventListener(n, () => fresh(el))); return a; };
 export const move = (el, frames, o) => { if (el && !calm.matches) return anim(el, frames, typeof o === 'number' ? { duration: o, easing: EASE } : { easing: EASE, ...o }); };
-let toastT; export function toast(t) { const e = $('.toast'); e.textContent = t; e.classList.remove('act'); e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
+let toastT; export function toast(t, more) { const e = $('.toast'); e.innerHTML = `<i>${icon('check')}</i><span></span>`; $('span', e).textContent = t; e.classList.remove('act', 'plain'); if (more) { e.classList.add('act'); const m = document.createElement('button'); [m.textContent] = more; m.onclick = () => { hush(); more[1](); }; e.append(m); } e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
 export const hush = () => $('.toast').classList.remove('on');
 // a message that can be taken back for five seconds
-export function undo(t, fn, more) { const e = $('.toast'); toast(t); e.classList.add('act'); const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = () => { hush(); fn(); }; e.append(b); if (more) { const m = document.createElement('button'); [m.textContent] = more; m.onclick = () => { hush(); more[1](); }; e.append(m); } clearTimeout(toastT); toastT = setTimeout(hush, 5000); }
+export function undo(t, fn, more, under) { const e = $('.toast'); toast(t); e.classList.add('act'); const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = () => { hush(); fn(); }; e.append(b); if (more) { const m = document.createElement('button'); [m.textContent] = more; m.onclick = () => { hush(); more[1](); }; e.append(m); } if (under) { const m = document.createElement('button'); m.className = 'under'; [m.textContent] = under; m.onclick = () => { hush(); under[1](); }; e.append(m); } clearTimeout(toastT); toastT = setTimeout(hush, 5000); }
 
 /* screens */
 export function view(id, label, wall, floor, { cls = '', foot = '' } = {}) {
@@ -41,7 +41,7 @@ export function view(id, label, wall, floor, { cls = '', foot = '' } = {}) {
   v.innerHTML = `<div class="roll"><header class="hero"><div class="wall"></div><div class="prop" aria-hidden="true"></div>${wall}</header><div class="floor">${floor}</div></div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
   $('.views').append(v); views[id] = v; v.addEventListener('scroll', lid, { passive: true }); return v;
 }
-export const backBar = (title = '', end = '') => `<div class="top"><button class="ib" data-act="back" aria-label="Back">${icon('left')}</button><p class="tt">${title}</p>${end || '<i class="gap"></i>'}</div>`;
+export const backBar = (title = '', end = '', over = '') => `<div class="top"><button class="ib" data-act="back" aria-label="Back">${icon('left')}</button><p class="tt">${over ? `<small class="eye">${over}</small>` : ''}${title}</p>${end || '<i class="gap"></i>'}</div>`;
 export const isTab = (v) => TABS.includes(v);
 // behind the clock the phone shows the same wall and floor as the screen below it; Safari on the iPhone takes the colour above the page from the edge piece
 export const lid = () => { const v = views[S.view]; if (!v) return; $('.lid').classList.toggle('off', v.scrollTop < 1); $('.edge').classList.toggle('low', $('.hero', v).offsetHeight - v.scrollTop < 4); $('.lid').style.setProperty('--l', `${isTab(S.view) || v.scrollTop ? Math.max(0, $('.hero', v).offsetHeight - v.scrollTop) : 999}px`); if (v) $('.lid svg').style.transform = S.view === 'progress' ? `translateY(${$('.curve', v).offsetTop - v.scrollTop}px)` : 'translateY(999px)'; };
@@ -61,7 +61,7 @@ export function back() { const to = S.trail.pop() || 'today'; go(to, { back: tru
 if (!embed) addEventListener('popstate', () => { if (app.classList.contains('ask')) shut(); if (!isTab(S.view) && S.trail.length) back(); });
 ACT.back = () => { if (!embed && history.state?.d) history.back(); else back(); };
 ACT.shut = () => shut();
-ACT.say = (x) => toast(x || 'This opens in the real app.');
+ACT.say = (x) => { toast(x || 'This opens in the real app.'); $('.toast').classList.add('plain'); };
 
 /* pop-up sheets */
 const modal = $('.modal'), inner = $('.body', modal); let opener, gone;

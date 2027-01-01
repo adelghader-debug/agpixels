@@ -15,6 +15,7 @@ import './progress.js';
 import './calendar.js';
 import './people.js';
 import './more.js';
+import './tour.js';
 const KEEP = structuredClone({ WEEK, LOWER, BOARD: RACE.board });
 RESET.unshift(() => { WEEK.splice(0, 7, ...structuredClone(KEEP.WEEK)); LOWER.splice(0, 5, ...structuredClone(KEEP.LOWER)); RACE.board.splice(0, 6, ...structuredClone(KEEP.BOARD)); });
 // on a computer the phone keeps its proportions and shrinks to fit a low window
