@@ -1,0 +1,13 @@
+/* part i: the plate that turns while a list is loaded again, the page that follows the finger, and the phone's own keyboard */
+.xi-pull{position:absolute;left:50%;top:calc(max(var(--sat),10px) + 12px);z-index:19;width:40px;height:40px;margin-left:-20px;pointer-events:none}.xi-pull img{width:100%;animation:sp 1.1s linear infinite}
+.xi-off .hero{padding-top:calc(max(var(--sat),10px) + 9px + var(--xi-top,0px))}
+.view.xi-top{z-index:2;background:var(--floor);box-shadow:-18px 0 44px #000}.view.xi-under{visibility:visible;z-index:1}.view.xi-under .roll{opacity:.55}
+.xi-kb{display:none}.xi-typing .xi-kb{display:block;position:absolute;left:0;right:0;bottom:0;z-index:60;padding:8px 4px 24px;background:#2b2b2e}.xi-kb p{display:flex;justify-content:center;gap:5px;margin:0 0 9px}.xi-kb b{flex:0 1 32px;min-width:0;height:40px;display:grid;place-items:center;border-radius:6px;background:#6a6a6e;color:#fff;font-size:19px;font-weight:400}.xi-kb .w{flex-basis:42px;background:#47474a}.xi-kb .w2{flex-basis:86px;background:#47474a;font-size:15px}.xi-kb .sp{flex:1 1 auto;font-size:15px}
+.xi-typing .modal{bottom:var(--xi-kb,0px);max-height:calc(100% - var(--xi-kb,0px) - max(var(--sat),10px) - 12px)}.xi-typing .modal .body{padding-bottom:16px}.xi-typing .view.on{bottom:var(--xi-kb,0px)}
+.wki.xi-wk button{min-width:0}
+.poolr.xi-ex>.ic{margin-right:10px}
+@container(max-height:620px){.xi-typing .modal .stick{position:static}.xi-typing .xi-kb{padding:7px 4px 16px}.xi-kb p{margin-bottom:7px}.xi-kb b{height:37px}}
+@container(max-width:345px){.pma.xi-pma{padding-left:16px}.serve.xi-serve{gap:3px}.serve.xi-serve output{width:26px}.serve.xi-serve>span{font-size:15px}.serve.xi-serve .ib,.serve.xi-serve .rb{width:44px}.acts.pair.xi-sch{grid-template-columns:.75fr 1.25fr}.tgr.xi-tgr{gap:3px}.tgr.xi-tgr>span:first-child{font-size:15px}.tgr.xi-tgr .numb{width:84px}.tgr.xi-tgr .area.one{width:56px}.tgr.xi-tgr .rb{width:44px;height:44px}}
+
+/* a long step is never cut off in its box */
+.area.xi-step{field-sizing:content;min-height:72px}

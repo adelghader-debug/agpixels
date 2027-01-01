@@ -1,7 +1,7 @@
 // The Library: exercises, workouts, programs, forms, meals and the PDFs.
 import { $ } from './stage.js';
 import { S, RESET, icon, back } from './core.js';
-import { screen, paint, on, b_, l_, i_, r_, ico, who, chips, strip, segm, find, box, part, rep, win, close, rewin, wtop, sure, sk, wheel, none, oops, guard, Z, h_, panel, busy, spin, toast, bad, go, first, many, cap, play } from './kit.js';
+import { thumb, screen, paint, on, b_, l_, i_, r_, ico, who, chips, strip, segm, find, box, part, rep, win, close, rewin, wtop, sure, sk, wheel, none, oops, guard, Z, h_, panel, busy, spin, toast, bad, go, first, many, cap, play } from './kit.js';
 import { EXES, WORKOUTS, PROGRAMS, FORMS, BOOKS, ME, active } from './roster.js';
 import { MEALS } from './data.js';
 import { openExercise } from './exercise.js';
@@ -12,10 +12,10 @@ import { openEditor } from './workout.js';
 const Q = {}; const reset = () => Object.assign(Q, { at: 'workouts', q: '', tags: new Set(), sort: 'az', sel: null }); RESET.push(reset); reset();
 const TABS = [['exercises', 'Exercises'], ['workouts', 'Workouts'], ['programs', 'Programs'], ['forms', 'Forms'], ['meals', 'Meals'], ['info', 'Information']], ONE = { exercises: 'exercise', workouts: 'workout', programs: 'program', forms: 'form', meals: 'meal' }, SORT = [['az', 'Name (A → Z)'], ['za', 'Name (Z → A)'], ['new', 'Recently added'], ['up', 'Recently updated']];
 const all = () => ({ exercises: EXES, workouts: WORKOUTS, programs: PROGRAMS, forms: FORMS, meals: MEALX() }[Q.at].filter((x) => !x.arch && !x.own));
-const list = () => { const l = all().filter((x) => x.n.toLowerCase().includes(Q.q.toLowerCase()) && [...Q.tags].every((t) => x.tags?.includes(t))); if (Q.at !== 'exercises') return l; return [...l].sort((a, b) => ({ az: a.n.localeCompare(b.n), za: b.n.localeCompare(a.n), new: b.at - a.at, up: (b.up || b.at) - (a.up || a.at) }[Q.sort])); };
+const list = () => { const l = all().filter((x) => x.n.toLowerCase().includes(Q.q.toLowerCase()) && (!Q.tags.size || [...Q.tags].some((t) => x.tags?.includes(t)))); if (Q.at !== 'exercises') return l; return [...l].sort((a, b) => ({ az: a.n.localeCompare(b.n), za: b.n.localeCompare(a.n), new: b.at - a.at, up: (b.up || b.at) - (a.up || a.at) }[Q.sort])); };
 const few = (l = [], n) => (l.length ? `<span class="tgs">${l.slice(0, n).map((t) => `<i class="tg">${t}</i>`).join('')}${l.length > n ? `<i class="tg">+${l.length - n}</i>` : ''}</span>` : ''), two = (lead, t, s, more, fn, attr = '') => `<button class="row lib" ${on(fn, attr)}>${lead}<span class="tx"><b>${t}</b>${s ? `<small>${s}</small>` : ''}${more || ''}</span>`;
 const ROW = {
-  exercises: (x) => { const s = Q.sel, is = s?.has(x.id); return `<div class="row poolr">${x.video ? play(x.n) : ico(x.type === 'Cardio' ? 'run' : 'barbell')}${two('', x.n, [x.type, x.mus.join(', '), x.eq.join(', ')].filter(Boolean).join(' · '), few(x.tags, 4), () => { if (s) { if (is) s.delete(x.id); else s.add(x.id); paint(); } else openExercise(x.id); }, s ? `aria-pressed="${is}"` : '').replace('class="row lib"', 'class="hit"')}${s ? `<i class="cb">${icon('check')}</i>` : icon('right')}</button></div>`; },
+  exercises: (x) => { const s = Q.sel, is = s?.has(x.id); return `<div class="row poolr xi-ex">${thumb(x)}${two('', x.n, [x.type, x.mus.join(', '), x.eq.join(', ')].filter(Boolean).join(' · '), few(x.tags, 4), () => { if (s) { if (is) s.delete(x.id); else s.add(x.id); paint(); } else openExercise(x.id); }, s ? `aria-pressed="${is}"` : '').replace('class="row lib"', 'class="hit"')}${s ? `<i class="cb">${icon('check')}</i>` : icon('right')}</button></div>`; },
   workouts: (x) => `${two(ico('barbell'), x.n, `${x.min} min`, few(x.tags, 3), () => openEditor(x.id))}${icon('right')}</button>`, programs: (x) => `${two(ico('calendar-i'), x.n, x.d, `<small>${many(x.w, 'week')}</small>`, () => openProgram(x.id))}${icon('right')}</button>`,
   forms: (x) => `${two(ico('clipboard'), x.n, `${many(x.id === 'week' ? 6 : 4, 'question')}${x.d ? ` · ${x.d}` : ''}`, '', () => openForm(x.id))}${icon('right')}</button>`, meals: (x) => `${two(x.img ? `<img class="th" src="img/f-${x.img}.webp" alt="">` : ico('bowl'), x.n, x.kcal ? `${x.kcal} cal per serving` : 'No macros set', x.tags?.length ? few(x.tags, 3) : '', () => openMeal(x.id))}${icon('right')}</button>`,
 };

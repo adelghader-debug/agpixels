@@ -1,0 +1,19 @@
+/* Community, chats, groups and the small shared things: only what the new screens need */
+.acts>.xj-half{flex:1;display:flex}
+.btn.xj-grey{background:#3a2738;color:#b9a0b4}
+.pics6 .xj-pos{display:block;margin-top:6px;text-align:center;font-size:13.5px;color:var(--mut)}
+.xj-or{margin-top:16px}
+.xj-pull{display:grid;place-items:center;height:64px;margin-top:-6px}
+.ic.xj-k{margin:0 14px 0 4px}
+.spd.xj-spd{display:grid;place-items:center;padding:0}
+.cma.xj-cma button{padding:0 5px}.cma.xj-cma small{margin-right:3px}
+.app:has(.toast.on:not(.bad)) .xj-talk{padding-bottom:78px}
+.xj-ta::placeholder{white-space:nowrap}
+.xj-tags{max-height:min(38vh,330px);overflow-y:auto;scrollbar-width:none}
+.pics6 .xj-lead{top:auto;bottom:7px}
+.pics6>div:has(.xj-lead){display:grid;align-content:start}
+.pics6 .xj-lead{grid-area:1/1;align-self:end;justify-self:start;position:relative;left:7px;bottom:7px}
+.pics6>div:has(.xj-lead) img{grid-area:1/1}
+.xj-talk .bub a,.xj-top .bub a{overflow-wrap:anywhere}
+@container(max-width:345px){.xj-talk .vnb,.xj-top .vnb{gap:0}.xj-talk .vnb button,.xj-top .vnb button{padding:0 4px;min-width:36px}}
+@container(max-width:345px){.xj-talk .msg:has(.vn2),.xj-top .msg:has(.vn2){max-width:100%}.xj-talk .vn2,.xj-top .vn2{min-width:0}}

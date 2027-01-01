@@ -1,0 +1,22 @@
+/* food: the ticks in the rings */
+.rings3 .xf-tk{position:absolute;left:0;right:0;bottom:11px;display:none;place-items:center;color:var(--blush)}.rings3 .xf-tk svg{width:12px;height:12px}.rings3 .full .xf-tk{display:grid}.rings3 .full .rr:has(.xf-tk) b{top:-5px}.later .rings3 .xf-tk{display:none}.later .rings3 .full .rr:has(.xf-tk) b{top:0}
+.xf-kc{position:absolute;right:0;bottom:-6px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blush);color:var(--wine);box-shadow:0 0 0 4px #2c0e25}.xf-kc[hidden]{display:none}.xf-kc svg{width:15px;height:15px}
+/* food: guidelines and the jump to the supplements */
+.guide3.xf-guide{padding:16px 18px 6px!important;font-size:15.5px;line-height:1.45;color:var(--soft)}.guide3.xf-guide .cl{display:-webkit-box;margin-top:5px;padding:0;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.guide3.xf-guide.all .cl{display:grid}.guide3.xf-guide .lk{display:flex;margin:0 0 0 -10px;align-items:center;gap:7px}.guide3.xf-guide .lk[hidden]{display:none}.guide3.xf-guide:has(.lk[hidden]){padding-bottom:16px!important}.guide3.xf-guide .lk svg{width:13px;height:13px;transition:transform .2s}
+.lk.xf-jump{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0;padding:0 18px}.xf-jump[hidden]{display:none}.xf-jump small{flex:1;text-align:right;font-size:14.5px;font-weight:500;color:var(--mut)}.xf-jump svg{width:13px;height:13px}.xf-jump+[data-noplan]+[data-planhd] .planhd,.xf-jump~[data-planhd] .planhd{margin-top:22px}
+.floor .planhd>.eye{margin-bottom:2px}
+/* food: loading */
+.xf-sk{display:none}.xf-sk i{display:block;border-radius:8px;background:rgba(255,255,255,.11)}.xf-load .xf-sk{display:block;animation:xfp 1.4s ease-in-out infinite}.xf-load .fuel .say,.xf-load .fuel .lens>*,.xf-load .xf-kc,.xf-load .floor>*:not(.xf-skel),.xf-load .top .dd svg{visibility:hidden}.xf-load .floor>*:not(.xf-skel){display:none}
+.xf-load .rg{--p:0!important}.xf-sk0{position:absolute;left:0;top:26px}.xf-sk0 i+i{margin-top:12px}.xf-skel{margin-top:26px}.xf-skel>i{margin-top:34px}.xf-skel .xf-o{flex:none;width:58px;height:58px;border-radius:50%}.xf-s3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-items:center}.xf-s3 span{display:grid;justify-items:center;gap:10px}.xf-s3 .xf-o{width:74px;height:74px}.xf-skel .panel{display:grid;gap:11px;margin-top:14px;padding:18px!important}.xf-s3+.panel{margin-top:30px}.xf-sm{display:flex;align-items:center;gap:14px}.xf-sm span{display:grid;flex:1;gap:10px}.xf-sm+.xf-sm{margin-top:8px}
+@keyframes xfp{50%{opacity:.5}}@media(prefers-reduced-motion:reduce){.xf-load .xf-sk,.nop.xf-wait{animation:none}}
+/* food: pull to refresh. The wall grows, so there is never a line */
+#nutrition .hero{transition:padding-top .3s var(--slide)}#nutrition.xf-drag .hero{transition:none}#nutrition.xf-pl .hero{padding-top:calc(max(var(--sat),10px) + 9px + var(--xfp))}.xf-pull{position:absolute;left:50%;top:calc(max(var(--sat),10px) + 12px);margin-left:-15px;color:var(--blush);opacity:0;transition:opacity .2s}.xf-pull .spn{width:30px;height:30px}.xf-pl .xf-pull{opacity:1}.view:not(.xf-pl) .xf-pull{visibility:hidden}
+/* food: messages, recipe, swap */
+.toast i.xf-i{background:var(--red)}.toast i.xf-i~span{text-align:left}
+.xf-rs{padding:26px 0 30px}.xf-rs .btn,.xf-wide .btn{margin-top:14px}.xf-rs~*{display:none!important}.xf-wide{grid-column:1/-1}.xf-cur{margin-top:12px}
+.xf-strip{margin-top:14px;padding-top:0}.xf-strip .chips{margin-top:0!important}.xf-strip button[disabled]{opacity:.4}.xf-strip .chips .xf-now{position:relative}.xf-strip .xf-now:after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
+.nop.xf-wait{background:#2c1a29;animation:xfp 1.4s ease-in-out infinite}
+.toast.act:has(.xf-w){flex-wrap:nowrap;padding:9px 8px 9px 17px}.toast .xf-w{text-align:left}.tx small.xf-out{color:#ff9aa9}
+.xf-cards>button{align-self:start;text-align:left}.xf-cards .nop{aspect-ratio:1;border-radius:22px}
+.xf-jump small{white-space:nowrap}.xf-sk0 i:first-child{max-width:40vw}@media(max-width:359px){.xf-sk0 i:first-child{width:118px!important}}
+@media(max-width:380px){.xf-strip~.key{column-gap:8px}.xf-strip~.key .nd:not(:first-child){margin-left:6px}}

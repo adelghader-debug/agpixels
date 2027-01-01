@@ -1,0 +1,5 @@
+/* food: the confetti of a finished day stays above the window, so every number can be read */
+.rain.xk-top{bottom:auto;height:15%;overflow:visible}
+/* food: on a small phone "Finish day" must not land behind the bar with Log food */
+#nutrition [data-end]{scroll-margin-bottom:150px}
+.nb{white-space:nowrap}

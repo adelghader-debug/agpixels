@@ -1,8 +1,12 @@
 /**
  * AGPixels Worker
  * - Handles POST /api/contact: receives the contact form, sends two emails via Resend
+ * - Handles /api/review/*: answers on a numbered client preview (see review.js)
  * - All other paths: serves the static site from the assets binding
  */
+
+import { handleReview } from "./review.js";
+export { ReviewBoard } from "./review.js";
 
 const FROM_EMAIL = "AGPixels <noreply@agpixels.ca>";          // verified Resend sender — full SPF/DKIM/DMARC on agpixels.ca
 const TO_EMAIL   = "adel.ghader@gmail.com";                    // submission notifications go here
@@ -176,6 +180,11 @@ export default {
           } catch (e) { /* stats must never break the page */ }
         })());
       }
+    }
+
+    // Approve / comment answers on a client preview.
+    if (url.pathname.startsWith("/api/review/")) {
+      return withSecurityHeaders(await handleReview(request, env, url));
     }
 
     // Page views from script.js, forwarded to the Meta Conversions API.

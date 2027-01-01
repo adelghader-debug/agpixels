@@ -1,6 +1,6 @@
 // Every screen, numbered, how to get there, and which numbers of the master checklist it shows. The overview page and the checks use the same list.
 import { $, $$ } from './stage.js';
-import { S, ACT, OPEN, go, changed, shut } from './core.js';
+import { S, ACT, OPEN, go, changed, shut, toast } from './core.js';
 import { PLAN10 } from './data.js';
 import { UNIT, makeFood } from './foods.js';
 import { L, TODAY, ofFood, ofMeal, ofMine, ofQuick, dayLog, setPlan, setMeal, coachMeal } from './log.js';
@@ -13,9 +13,16 @@ import { setForm, NS } from './more.js';
 import { noTape } from './progress.js';
 import { tour, stops } from './tour.js';
 import { setEnter } from './enter.js';
-const at = (id, y) => { const e = typeof y === 'string' ? $(y, $(`#${id}`)) : null, v = $(`#${id}`); v.scrollTop = e ? e.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 96 : y || 0; };
-const see = (id, y) => { S.trail = ['today']; go(id, { still: true }); changed(); if (y) at(id, y); }, tab = (id, y) => { go(id, { still: true }); changed(); if (y) at(id, y); };
-const sheetTo = (y) => { const b = $('.modal .body'); b.scrollTop = typeof y === 'number' ? y : $(y, b).offsetTop - 60; }, tap = (s, n = 0) => $$(`.modal ${s}`)[n]?.click();
+import { at, see, tab, sheetTo, tap } from './to.js';
+import { MORE as XA } from './x-a.js';
+import { MORE as XB } from './x-b.js';
+import { MORE as XC } from './x-c.js';
+import { MORE as XD } from './x-d.js';
+import { MORE as XE } from './x-e.js';
+import { MORE as XF } from './x-f.js';
+import { MORE as XN } from './x-n.js';
+import { MORE as XL } from './x-l.js';
+import { MORE as XK } from './x-k.js';
 const F = (s, f, k = 0, n = 1, o = 'none', x) => ofFood(s, f, k, n, o, x);
 const lunchOn = () => { L.log[TODAY] = [ofMeal('Breakfast', 'crepes'), F('Breakfast', 'chai'), F('Lunch', 'roti', 1, 2), F('Lunch', 'moong'), F('Lunch', 'bhindi', 0, 1, 'tsp')]; };
 const wholeDay = () => { L.log[TODAY] = [ofMeal('Breakfast', 'crepes'), F('Breakfast', 'chai'), ofMeal('Lunch', 'poke'), F('Pre-workout', 'almonds'), F('Pre-workout', 'banana'), ofMeal('Dinner', 'chicken')]; };
@@ -73,7 +80,7 @@ export const LIST = [
     ['seen', 'Check the photo', 'The app guesses, she decides. Nothing is saved before she taps Save.', () => { setPlate({ slot: 'Lunch' }); S.trail = ['today', 'snap']; go('snap', { still: true }); ACT.shoot(); go('seen', { still: true }); }, []],
     ['replace', 'Change the food itself', 'When a guess or a tap was wrong, not only the amount.', () => { lunchOn(); tab('nutrition'); OPEN.item(dayLog().find((x) => x.food === 'moong').id); }, [92]],
     ['limit', 'A monthly limit', 'Only if you want one.', () => { L.limit = true; see('snap'); ACT.shoot(); }, [93]],
-    ['nophoto', 'A photo that did not upload', 'The food is saved, the photo is tried again.', () => { L.log[TODAY] = [ofMeal('Breakfast', 'crepes'), F('Lunch', 'curry', 0, 1, 'none', { nophoto: true }), F('Lunch', 'rice', 0, 1, 'none', { nophoto: true })]; tab('nutrition', '[data-slots]'); }, [94]],
+    ['nophoto', 'A photo that did not upload', 'The food is saved, the photo is tried again.', () => { L.log[TODAY] = [ofMeal('Breakfast', 'crepes'), F('Lunch', 'curry', 0, 1, 'none', { nophoto: true }), F('Lunch', 'rice', 0, 1, 'none', { nophoto: true })]; tab('nutrition'); ACT.unfold('Lunch'); at('nutrition', '.meal:has([data-n="Lunch"])'); }, [94]],
     ['night', 'After midnight', 'Between 12 and 3 am the app offers yesterday.', () => { L.night = true; setPlate({ slot: 'Dinner' }); see('add'); }, [97]],
   ]],
   ['Food', 'Her own meals', [
@@ -156,7 +163,7 @@ export const LIST = [
   ]],
   ['Cycle', 'Every day', [
     ['ctoday', 'On Today', 'The day of her cycle, and one tap when her period starts.', () => ctoday('day9'), [163]],
-    ['started', 'Period started, in one tap', 'It is logged for today at once. Undo, "Yesterday" and "How do you feel?" stand below.', () => { ctoday('premenstrual'); ACT.pstart(); }, [152, 158]],
+    ['started', 'Period started, in one tap', 'It is logged for today at once. Undo, "Yesterday" and "Add flow or symptoms" stand below.', () => { ctoday('premenstrual'); ACT.pstart(); }, [152, 158]],
     ['nothing', 'Nothing logged yet', 'No "Day 0", only the two things she can do.', () => ctoday('first'), [162]],
     ['feel', 'How do you feel?', 'One tap is mild, two moderate, three severe.', () => { ctoday('period'); OPEN.feel(); }, [159]],
     ['feel2', 'Energy and sleep', 'Two sliders that can be cleared again.', () => { ctoday('period'); OPEN.feel(); sheetTo('[data-r5=energy]'); }, [157, 161]],
@@ -168,7 +175,7 @@ export const LIST = [
     ['oldp', 'Add an old period', 'Also while one is going on.', () => { cyc('period'); OPEN.fixperiod('new'); }, [155]],
     ['oldflow', 'Flow on an old day', 'One light day, away from another period: the app asks before it counts as a period.', () => { cyc('day9'); OPEN.feel('2026-10-28'); tap('[data-act=flow]', 2); ACT.savefeel(); }, [154]],
     ['oldflow2', 'It became a period', 'Every day after it is worked out again.', () => { cyc('day9'); OPEN.feel('2026-10-28'); tap('[data-act=flow]', 2); ACT.savefeel(); ACT.isperiod('2026-10-28'); at('cycle', '.trip.avg'); }, [154]],
-    ['patterns', 'Patterns', 'Appears after three cycles.', () => cyc('day9', '.flowrow'), []],
+    ['patterns', 'Patterns', 'Appears after three cycles.', () => cyc('day9', 'section:has(img.sm)'), []],
     ['cday', 'One day', 'Edit it, ask her coach about it, or delete it.', () => { cyc('day9'); OPEN.cycday('2026-12-09'); }, [156, 170]],
     ['fix', 'Change a period', 'First day, last day, save. Everything is worked out again.', () => { cyc('day9'); OPEN.fixperiod('2026-12-09'); }, []],
     ['late', 'When it is late', 'One quiet line, a week after it was expected. "How do you feel?" stays.', () => ctoday('late'), [164]],
@@ -193,7 +200,7 @@ export const LIST = [
     ['cnone', 'Check-in, no period logged yet', 'It says so, without a day.', () => { scene('first'); see('form'); }, [162]],
     ['ccal', 'Calendar', 'Period days are tinted, expected days dotted.', () => { scene('both'); calOn('2026-12-14'); at('calendar', 0); }, [169]],
     ['ccalday', 'A day in the calendar', 'The phase says "estimated" here too.', () => { scene('both'); calOn('2026-12-14'); at('calendar', '.floor'); }, [169]],
-    ['why', 'Swapping an exercise', '"Period symptoms" joins the other reasons.', () => { scene('period'); changed(); $('#today [data-act=start]')?.click(); setTimeout(() => { OPEN.exswap(); tap('[data-x="Period symptoms"]'); }, 700); }, [181]],
+    ['why', 'Swapping an exercise', '"Period symptoms" joins the other reasons.', () => { scene('period'); changed(); ACT.start(); OPEN.exswap(); tap('[data-x="Period symptoms"]'); }, [181]],
     ['card', 'Ask the coach', 'The day waits above the text box. She can add words, take it off, and it goes when she sends it.', () => { cyc('period'); ACT.askcoach('2026-12-16'); }, [169, 176]],
     ['bell', 'The only alert', 'In her bell, exactly two days before, with its own picture. Never on the lock screen.', () => { scene('premenstrual'); tab('today'); OPEN.news(); }, [178, 180]],
     ['bell2', 'The alert when less sure', 'It names the days it could start around.', () => { scene('between'); tab('today'); OPEN.news(); }, [179]],
@@ -201,7 +208,7 @@ export const LIST = [
     ['looked', 'Who looked', 'Also from her cycle page.', () => { cyc('day9'); OPEN.looked(); }, [192]],
     ['wipe', 'Delete everything', 'She types DELETE. It is gone for good.', () => { scene('day9'); see('cset'); OPEN.wipe(); }, []],
     ['wiped', 'After deleting', 'Nothing is kept. She can start again from here or from Progress.', () => { scene('day9'); Object.assign(C, { on: false, asked: true, wiped: true, periods: [], logs: {} }); see('cset'); }, [189]],
-    ['restart', 'Start tracking, in Progress', 'It stays there while tracking is off.', () => { scene('day9'); Object.assign(C, { on: false, asked: true }); tab('progress', '[data-cyc]'); }, [187, 188, 195]],
+    ['restart', 'Start tracking, in Progress', 'It stays there while tracking is off.', () => { scene('day9'); Object.assign(C, { on: false, asked: true }); tab('progress', '[data-cyc2]'); }, [187, 188, 195]],
     ['feelhab', '"Log how you feel" ticks itself', 'A habit from her coach that follows her cycle log.', () => { scene('period'); see('habits'); }, [196]],
   ]],
   ['All', 'Put back from the app of today', [
@@ -222,7 +229,7 @@ export const LIST = [
     ['pain', 'Report pain', 'A small picture next to every place.', () => { tab('today'); OPEN.pain(); }, [346]],
     ['signout', 'Sign out', 'At the top of Progress, and it asks first.', () => { tab('progress'); OPEN.signout(); }, [350]],
     ['settings', 'Settings', 'A picture in front of every line.', () => see('settings'), [207]],
-    ['saved', 'Success in green', 'And the coach button with your photo or first letter, which she can drag.', () => { tab('community'); const c = $('.tabs .coach'); c.classList.add('free'); c.style.cssText = `left:14px;top:${S.H * 0.55}px`; $('.tabs').classList.add('solo'); $('#app').append(c); ACT.sync(); }, [209, 212, 349]],
+    ['saved', 'Success in green', 'And the coach button with your photo or first letter, which she can drag.', () => { tab('community'); const c = $('.tabs .coach'); c.classList.add('free'); c.style.cssText = `left:14px;top:${S.H * 0.55}px`; $('.tabs').classList.add('solo'); $('#app').append(c); toast('Activity synced'); }, [209, 212, 349]],
     ['chats', 'Messages', 'A small picture before "Voice note", "Photo" and "Video".', () => { tab('community'); $('#community .seg button:last-child').click(); }, [216]],
     ['likes', 'Reactions', 'A tap likes, holding opens the seven. The word stands next to your choice.', () => { tab('community'); ACT.emos('0'); }, [73, 217]],
     ['thumb', 'A liked comment', 'With a thumb.', () => { tab('community'); OPEN.talk('0'); tap('[data-act=likec]'); }, [218]],
@@ -266,6 +273,7 @@ export const LIST = [
     ['boot-slow', 'It takes too long', '', door('boot', { off: false }), []],
     ['boot-none', 'The account is not ready', '', door('boot', { off: 'none' }), []],
   ]],
+  ...XA, ...XB, ...XC, ...XD, ...XE, ...XF, ...XN, ...XL, ...XK,
 ];
 export const FLAT = LIST.flatMap(([part, group, l]) => l.map(([id, name, text, run, covers = []]) => ({ part, group, id, name, text, run, covers }))).map((s, i) => ({ ...s, n: i + 1 }));
 export function play(id) { const s = FLAT.find((x) => x.id === id || `${x.n}` === id); if (!s) return; fresh('today'); const live = S.live; S.live = false; s.run(); S.live = live; }

@@ -12,7 +12,7 @@ export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Sa
 
 // the week on the bar: plate size follows the minutes
 export const WEEK = [
-  { date: 14, day: 'Monday', head: ['Upper Body', 'Sculpt'], n: 6, min: 45, img: 'd150-lit', is: 'done', list: 'upper', sum: { min: 47, sets: 19, vol: 9840 } },
+  { date: 14, day: 'Monday', head: ['Upper Body', 'Sculpt'], n: 6, min: 45, img: 'd150-lit', is: 'done', list: 'upper', sum: { min: 47, sets: 19, vol: 10960 } },
   { date: 15, day: 'Tuesday', head: ['Incline', 'Walk'], min: 30, img: 'd112-lit', is: 'done', sum: { min: 31 } },
   { date: 16, day: 'Wednesday', head: ['Rest', 'day'], img: 'd48-lit', is: 'rest', past: true },
   { date: 17, day: 'Thursday', head: ['Lower Body', 'Strength'], n: 5, min: 50, img: 'd164-now', is: 'today', list: 'lower' },
@@ -26,7 +26,7 @@ export const LOWER = [
   { id: 'squat', name: 'Back Squat', kind: 'bar', gear: 'Barbell', sets: 4, reps: '6 to 8', r: 8, w: 105, rest: 150, last: [100, 8], best: 105, note: 'Three seconds down, then drive up.', swaps: ['Goblet Squat', 'Leg Press'] },
   { id: 'thrust', name: 'Hip Thrust', kind: 'bar', gear: 'Barbell', sets: 4, reps: '8 to 10', r: 10, w: 155, rest: 120, last: [150, 10], best: 155, note: 'Hold the top for a full second.', swaps: ['Glute Bridge', 'Cable Pull-through'] },
   { id: 'rdl', name: 'DB Romanian Deadlift', kind: 'db', gear: 'Dumbbells', sets: 3, reps: '8 to 10', r: 10, w: 45, rest: 90, last: [40, 10], best: 45, note: 'Hips back, stop when the hamstrings pull.', swaps: ['Barbell Romanian Deadlift', 'Good Morning'] },
-  { id: 'lunge', name: 'Walking Lunge', kind: 'db', gear: 'Dumbbells', sets: 3, reps: '10 each leg', r: 10, legs: 2, w: 20, rest: 90, last: [20, 10], best: 20, note: 'Light on purpose, for your knee.', swaps: ['Split Squat', 'Step-up'] },
+  { id: 'lunge', name: 'Walking Lunge', kind: 'db', gear: 'Dumbbells', sets: 3, reps: '10 each leg', r: 10, legs: 2, w: 20, rest: 90, last: [20, 10], best: 20, note: 'Light on purpose, for your knee.', swaps: [] },
   { id: 'curl', name: 'Lying Leg Curl', kind: 'stack', gear: 'Leg curl machine', sets: 3, reps: '12 to 15', r: 15, w: 60, rest: 60, last: [60, 12], best: 60, note: 'Slow on the way back.', swaps: ['Seated Leg Curl', 'Swiss Ball Curl'] },
 ];
 const row = (name, kind, sets, reps, w, r, how) => ({ name, kind, sets, reps, w, r, how });
@@ -93,7 +93,7 @@ export const AISLES = { Produce: 'Strawberries, Avocado, Cucumber, Apple, Onion,
 // weekly weigh-ins, in kilograms
 export const WEIGHTS = [['Oct 28', 63.5], ['Nov 4', 63.2], ['Nov 11', 62.8], ['Nov 18', 62.6], ['Nov 25', 62.2], ['Dec 2', 61.9], ['Dec 9', 61.6], ['Dec 16', 61.3]];
 // tape measurements, in centimetres, one a fortnight
-export const TAPE = [['Chest', [88.6, 88.4, 88.2, 88.0]], ['Waist', [74.2, 73.1, 72.3, 71.4]], ['Hips', [99.6, 98.9, 98.4, 97.8]], ['Left bicep', [28.2, 28.4, 28.7, 29.0]], ['Left thigh', [55.4, 55.6, 55.9, 56.2]]];
+export const TAPE = [['Chest', [88.6, 88.4, 88.2, 88.0]], ['Waist', [74.2, 73.1, 72.3, 71.4]], ['Hips', [99.6, 98.9, 98.4, 97.8]], ['Left bicep', [28.2, 28.4, 28.7, 29.0]], ['Right bicep', [28.6, 28.8, 29.0, 29.2]], ['Left thigh', [55.4, 55.6, 55.9, 56.2]], ['Right thigh', [55.9, 56.0, 56.3, 56.5]]];
 export const PERWEEK = [4, 5, 4, 5, 5, 4, 5, 2];
 export const PAIN = [['Left knee', 4, 'Dec 4'], ['Lower back', 2, 'Nov 12']];
 export const HEALTH = { steps: 5240, kcal: 286, sleep: '7h 20m', week: [['F', 8890], ['S', 6920], ['S', 9760], ['M', 8412], ['T', 10236], ['W', 7185], ['T', 5240]] };
@@ -126,7 +126,7 @@ export const FORM = [
 ];
 export const GUIDES = [['Eating Out Without Stress', 'What to order, and what to skip', '1.2 MB'], ['Stretching at Home', 'Ten minutes before bed', '2.4 MB'], ['Training While Travelling', 'Three workouts without equipment', '1.8 MB'], ['Your Grocery Basics', 'What to always have in the kitchen', '0.9 MB']];
 export const NEWS = [
-  { icon: 'fork', t: 'Have you logged lunch yet?', s: 'Tap to open it.', w: 'Today, 1:00 PM', act: 'data-act="toslot" data-x="Lunch"', food: true },
+  { icon: 'fork', t: 'Quick one: have you logged lunch yet?', s: 'Tap to add it.', w: 'Yesterday, 1:00 PM', act: 'data-act="toslot" data-x="Lunch"', food: true },
   { icon: 'fork', t: 'Your coach replied about your dinner', s: 'Great plate. Next time try 1 katori of curry.', w: '1 hour ago', act: 'data-act="reply2"', fresh: true },
   { icon: 'caldrop', t: 'Your period may start in about 2 days', s: 'Only you see this.', w: 'Today', act: 'data-go="cycle"', fresh: true, cycle: true },
   { icon: 'talk', t: 'New message from Taylor', s: "Love it. Squats are at 105 lb today. If set 3 moves fast, you've earned 110 on the last set.", w: '2 hours ago', go: 'chat', fresh: true },
@@ -138,7 +138,7 @@ export const NEWS = [
 ];
 
 export const CHAT = [
-  ['day', 'Monday'],
+  ['day', 'Monday, Dec 14'],
   ['t', 'Great walk this morning, Maya! Your pace is up almost a full minute per km since Foundation. 🙌', '6:05 PM', { re: ['❤️', 1] }],
   ['m', 'Thanks! Honestly felt easy today. Should I bump the incline next time?', '6:22 PM'],
   ['t', 'Yes, go to 10% and keep the same 30 minutes.', '6:38 PM', { quote: 'Should I bump the incline next time?' }],
@@ -147,11 +147,16 @@ export const CHAT = [
   ['m', 'Lunch is ready to go 💪', '7:55 AM', { photo: 'poke' }],
   ['t', "Love it. Squats are at 105 lb today. If set 3 moves fast, you've earned 110 on the last set. Last week of Build, let's finish it strong!", '8:10 AM'],
 ];
-export const GROUP = [['day', 'Today'], ['note', 'Priya completed Upper Body Sculpt!'], ['g', 'Twelve down. Who is coming with me on Saturday?', '7:12 AM', { who: 'Priya' }], ['g', 'Saturday walk for me too', '7:40 AM', { who: 'Chloe' }], ['m', 'Lower body today. I am catching up 😄', '7:58 AM']];
+export const GROUP = [
+  ['day', 'Yesterday'], ['note', 'Chloe completed Upper Body Sculpt!'], ['g', 'Dumbbell or kettlebell for the swings?', '6:10 PM', { who: 'Grace' }], ['g', 'Kettlebell if you have one. A dumbbell works too.', '6:31 PM', { who: 'Taylor' }],
+  ['day', 'Today'], ['note', 'Priya completed Upper Body Sculpt!'],
+  ['g', 'Twelve down. Who is coming with me on Saturday?', '7:12 AM', { who: 'Priya', re: [['❤️', 3, true], ['👍', 2, false]], thr: [['Dana', 'Me! Which entrance?', '7:20 AM'], ['Priya', 'The lake entrance, at nine', '7:24 AM', true], ['Maya', 'Count me in', '7:31 AM']] }],
+  ['g', 'The lake entrance, at nine', '7:24 AM', { who: 'Priya' }], ['g', 'Saturday walk for me too', '7:40 AM', { who: 'Chloe' }], ['g', '@Maya bring that playlist please', '7:41 AM', { who: 'Chloe' }], ['m', 'Lower body today. I am catching up 😄', '7:58 AM'],
+];
 export const GROUP2 = [['day', 'Yesterday'], ['g', 'Porridge and a walk before work. Who else is up?', '6:40 AM', { who: 'Chloe' }], ['g', '', '6:52 AM', { who: 'Dana', photo: 'acai' }]];
 export const POSTS = [
   { by: 'Jordan', role: 'Coach', when: '2 hours ago', recipe: 'poke', photo: 'poke', text: 'Meal-prep favourite 🥢 48 g of protein and ready in 15 minutes. Double the batch, it keeps for three days in the fridge.', likes: [['❤️', 7], ['👍', 5]], talk: [['Maya', 'This is on my plan for lunch today, so good!', '1 hour ago'], ['Jordan', 'Try it with a squeeze of lime on top 🍋', '1 hour ago']] },
   { by: 'Taylor', role: 'Coach', when: '5 hours ago', text: "What's your biggest win this week? 🏆", poll: [['Hit a new PR 💪', 4], ['Protein goal every day 🍗', 3], ["Didn't miss a single workout", 3], ['Slept 7+ hours every night 😴', 1]], likes: [['👍', 9]], talk: [] },
-  { by: 'Priya', when: 'Yesterday', text: 'First time I made it to four workouts in one week. Thank you all for the push on Tuesday!', likes: [['❤️', 11], ['👍', 6], ['😮', 1]], talk: [['Taylor', 'So proud of you, Priya!', 'Yesterday'], ['Maya', 'Amazing! See you at five next week 🙌', 'Yesterday'], ['Chloe', 'Legend.', 'Yesterday']] },
-  { by: 'Taylor', role: 'Coach', when: '2 days ago', text: 'Welcome to our 4 new members this week 👋 Say hello below and tell us your #1 goal for the next 12 weeks!', likes: [['❤️', 13], ['👍', 8]], talk: [['Maya', 'Welcome everyone! Week 8 for me. The first two weeks are the hardest, then it just clicks 🙌', '2 days ago']] },
+  { by: 'Priya', when: 'Yesterday', text: 'First time I made it to four workouts in one week. Thank you all for the push on Tuesday!', likes: [['❤️', 11], ['👍', 6], ['😮', 1]], talk: [['Taylor', 'So proud of you, Priya!', 'Yesterday', { n: 3, r: [['Priya', 'Thank you coach 💕', 'Yesterday'], ['Dana', 'She never skips!', 'Yesterday'], ['Priya', '@Dana only on Sundays', 'Yesterday'], ['Grace', 'Teach us your ways', 'Yesterday']] }], ['Maya', 'Amazing! See you at five next week 🙌', 'Yesterday'], ['Chloe', 'Legend.', 'Yesterday']] },
+  { by: 'Taylor', role: 'Coach', when: '2 days ago', text: 'Welcome to our 4 new members this week 👋 Say hello below and tell us your #1 goal for the next 12 weeks!', likes: [['❤️', 13], ['👍', 8]], early: [['Hana', 'Hi all! My goal is ten full push-ups.', '2 days ago'], ['Leila', 'Sleep before midnight. Wish me luck 😴', '2 days ago'], ['Taylor', 'Love these. Keep them coming!', '2 days ago']], talk: [['Maya', 'Welcome everyone! Week 8 for me. The first two weeks are the hardest, then it just clicks 🙌', '2 days ago']] },
 ];

@@ -1,0 +1,76 @@
+/* The states around the usual screens (x-a.js). Every name starts with xa- */
+/* something failed: red, white text, two lines */
+.toast.xa-bad{text-align:left}
+.xa-nh{display:flex;align-items:center;justify-content:space-between;min-height:46px}.xa-nh h2{font-size:26px}.xa-nh .ib{margin-right:-12px}
+.xa-x3{position:absolute;right:-7px;top:-5px;min-width:30px;margin:0!important;padding:3px 7px;border-radius:11px;background:#fff;color:var(--wine)!important;font-size:14px!important;line-height:1.2;font-weight:740;text-align:center}
+.xa-amt{margin-top:16px;text-align:center}
+
+/* starting */
+.xa-logo{position:absolute;inset:0;z-index:45;display:grid;place-content:center;justify-items:center;gap:34px;background:radial-gradient(120% 70% at 50% 44%,#47163a,#32112c 42%,#1c0c1c 72%,var(--floor));color:var(--blush)}.xa-logo img{width:118px}.xa-logo .spn{width:32px;height:32px}
+.xa-bk{margin:0 0 -14px -6px}.xa-own{margin-top:2px}.xa-own .lk{text-wrap:balance;white-space:normal;height:auto;padding:10px}
+
+/* no internet */
+.xa-off .hero,.xa-pulled .hero{padding-top:calc(max(var(--sat),10px) + 9px + var(--xa-top,0px))}
+.xa-off .unitseg,.xa-pulled .unitseg{translate:0 var(--xa-top,0px)}
+.xa-strip{position:absolute;left:12px;right:12px;top:calc(max(var(--sat),10px) + 2px);z-index:19;display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:18px;background:#54304c;box-shadow:0 10px 26px -10px #000;font-size:14.5px;line-height:1.32;color:#fff}.xa-strip svg{width:21px;height:21px;color:var(--blush)}.xa-strip b{font-weight:700}
+.xa-pull{position:absolute;left:50%;top:calc(max(var(--sat),10px) + 12px);z-index:19;width:40px;height:40px;margin-left:-20px;pointer-events:none}.xa-pull img{width:100%;animation:spn 1s linear infinite}
+.view.xa-top{z-index:2;background:var(--floor);box-shadow:-18px 0 44px #000}.view.xa-under{visibility:visible;z-index:1}.view.xa-under .roll{opacity:.55}
+
+/* loading */
+.xa-g{display:block;flex:none;max-width:100%;background:#4a3347;animation:xa-glow 1.5s ease-in-out infinite alternate}.xa-skf .xa-g{background:#3a2738}@keyframes xa-glow{from{opacity:.55}}
+.xa-sk{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:18px}.xa-gr{display:flex;align-items:center;gap:12px}.xa-gr span{display:grid;gap:9px;flex:1}.xa-sk .xa-gr{margin-top:8px}.xa-gr>.xa-g{flex:0 1 auto}.xa-gr>.xa-g[style*=px\;h]{flex:none}.xa-sk .xa-g7{gap:0;justify-content:space-between;margin:26px 0 30px}.xa-g7 .xa-g{width:min(42px,11cqw);height:auto;aspect-ratio:1;border-radius:50%}
+.xa-skf{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.xa-skf .panel{display:grid;gap:18px;padding:18px 16px!important}
+.xa-norig>.at,.xa-norig .prop{visibility:hidden!important}.xa-norig .prop *{visibility:hidden!important}
+.xa-wheel{display:grid;place-items:center;height:260px;color:var(--blush)}.xa-wheel .spn{width:34px;height:34px}.xa-wheel.xa-sm{justify-items:start;height:78px}
+.xa-wait1{display:flex;align-items:center;gap:13px;min-height:96px;font-size:17px;color:var(--soft)}.xa-wait1 .spn{color:var(--blush)}
+
+/* it did not load */
+.xa-fail{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:16px;border-radius:22px;background:rgba(18,6,16,.42);font-size:15.5px;line-height:1.38;color:var(--soft)}.xa-fail p{flex:1;min-width:0}.xa-fail .ic{background:rgba(255,255,255,.1)}.xa-fail .btn{flex:1 0 100%;height:48px}.xa-fail.xa-dk{background:var(--panel)}.xa-fail.xa-dk .ic{background:var(--on)}
+.xa-blank{max-width:330px;margin:clamp(20px,8cqh,76px) auto 0;padding-bottom:34px;text-align:center}.xa-blank h2{margin-top:20px;font-size:27px;line-height:1.1;font-stretch:107%;letter-spacing:-.025em}.xa-blank p{margin-top:9px;font-size:16px;line-height:1.45;color:var(--soft)}.xa-blank .btn{min-width:180px;margin-top:20px}
+.xa-plate{position:relative;display:block;width:124px;height:124px;margin:0 auto}.xa-plate img{width:100%;height:100%}.xa-plate svg{position:absolute;inset:0;margin:auto;width:32px;height:32px;padding:0;color:var(--blush)}.xa-plate:after{content:"";position:absolute;inset:34px;z-index:0;border-radius:50%;background:#1c0c1c}.xa-plate svg{z-index:1}
+.body .xa-blank{margin:10px auto 0}.body .xa-blank h2{font-size:23px}.xa-blank .face{width:84px;height:84px;margin:0 auto;font-size:36px}.xa-chat0{margin:0 auto auto}
+
+/* Today */
+.xa-disc{flex:none;width:48px;height:48px;margin:0 -2px}.floor>.xa-two{margin-top:20px}
+.xa-ch{display:flex;align-items:center;gap:12px;padding:14px 16px}.xa-ch+.xa-ch{box-shadow:0 -1px rgba(255,255,255,.07)}.xa-ch .tx small{font-size:14.5px;color:var(--mut)}.xa-thumb{position:relative;flex:none;width:64px;height:64px;border-radius:17px;overflow:hidden;background:linear-gradient(140deg,#8d2c70,#3b1230)}.xa-thumb img{position:absolute;left:-6px;top:12px;width:50px}.xa-thumb img+img{left:24px;top:20px}
+.xa-ch .xa-w{display:flex!important;align-items:center;gap:6px}.xa-w svg{width:16px;height:16px;flex:none}
+.xa-in{display:flex;align-items:center;gap:6px;flex:none;font-size:15px;font-weight:660;color:var(--blush)}.xa-in svg{width:16px;height:16px}.xa-ch .xa-w{color:#fff!important;font-weight:640}.xa-w svg{color:var(--blush)}
+
+/* outside the app */
+.xa-web{position:absolute;inset:0;z-index:48;display:flex;flex-direction:column;background:#e9e6ea;color:#241a22}.xa-bar{display:flex;align-items:center;gap:8px;flex:none;padding:calc(max(var(--sat),10px) + 4px) 14px 8px;background:#f7f5f8}.xa-bar button{min-width:58px;height:44px;font-size:17px;font-weight:600;color:#0a63d8}.xa-bar span{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-width:0;height:38px;padding:0 12px;border-radius:12px;background:#e6e2e8;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xa-bar span svg{flex:none;width:12px;height:12px}.xa-bar span b{min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis}.xa-bar i{width:58px}
+.xa-page{flex:1;overflow-y:auto;padding:16px 16px calc(26px + var(--sab));scrollbar-width:none;text-align:center}.xa-page em{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:12px;background:#d4cfd6;font-size:14px;font-weight:600}
+.xa-sheet,.xa-site{display:grid;gap:11px;padding:26px 24px 28px;border-radius:6px;background:#fff;box-shadow:0 2px 12px rgba(40,10,35,.16);text-align:left}.xa-sheet+.xa-sheet{margin-top:14px}.xa-sheet small{font-size:13px;font-weight:700;color:var(--plum)}.xa-sheet h2,.xa-site h2{font-size:27px;line-height:1.08;letter-spacing:-.02em}.xa-sheet p{margin-bottom:6px;font-size:16px;color:#6b5866}.xa-sheet i,.xa-site i{height:9px;border-radius:5px;background:#e7e0e6}.xa-sheet img,.xa-site img{width:100%;height:150px;margin:6px 0;border-radius:10px;object-fit:cover}.xa-site{box-shadow:none}.xa-site img{height:230px;object-fit:contain;background:#f3eef2}.xa-site h2:first-letter{text-transform:uppercase}
+.xa-dark .xa-page{display:grid;place-items:center;background:#1c1b20;color:#fff}.xa-call .face{width:112px;height:112px;margin:0 auto 20px;font-size:46px}.xa-call h2{font-size:24px}.xa-call p{margin-top:8px;font-size:16px;color:#c9c6cf}
+
+/* water */
+.xa-rain{z-index:44}.xa-rain.xa-over{z-index:52}.xa-rain.xa-still img{top:var(--at);transform:rotate(var(--sp));animation:none}
+.xa-typing .fade{display:none}.xa-typing #water .floor{padding-bottom:360px}.own.xa-on{outline:2px solid #fff}
+.xa-keys{position:absolute;inset:auto 0 0;z-index:25;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px 7px calc(10px + max(var(--sab),8px));background:#2b2a2e;border-radius:16px 16px 0 0}.xa-keys button{display:grid;place-items:center;height:47px;border-radius:9px;background:#5d5c62;font:400 24px/1 system-ui,sans-serif}.xa-keys button:last-child{background:none}.xa-keys svg{width:20px;height:20px}
+.xa-err{margin-top:10px;font-size:15px;line-height:1.35;font-weight:560;color:#ffb3bf}.xa-nm{margin-bottom:2px;font-size:16px;font-weight:640;color:var(--blush)}
+.xa-busy{opacity:1!important}.xa-busy .tx,.xa-busy .ic{opacity:.5}.xa-busy .spn{margin-right:8px;color:var(--blush)}
+
+#water .huge.xa-lg{font-size:clamp(38px,13.4cqw,54px)}
+/* a new badge */
+.xa-won{position:absolute;inset:0;z-index:51;display:grid;grid-template-rows:1fr auto;padding:calc(max(var(--sat),10px) + 12px) 24px calc(22px + max(var(--sab),12px));background:radial-gradient(110% 64% at 50% 34%,#5d1f4c,#3a1431 40%,#1c0c1c 74%,var(--floor));text-align:center}.xa-won>div:not(.rain){position:relative;z-index:1;grid-row:1;align-self:center}.xa-won>.btn{grid-row:2}.xa-won>.rain{z-index:0}
+.xa-nob .bdg.no img:not([src*='x.webp']){filter:brightness(.42) saturate(.75)}.xa-won .btn{position:relative;z-index:2}.xa-big{position:relative;display:block;width:clamp(150px,34cqh,232px);margin:0 auto 26px}.xa-big i{position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(rgba(255,180,220,.34),rgba(255,180,220,0) 68%)}.xa-big img{position:relative;width:100%}.xa-won h1{margin-top:6px;font-size:clamp(30px,10.6cqw,42px);line-height:1.05}.xa-won .lead0{color:var(--soft)}.phone .status{z-index:53}
+
+.xa-for{margin-top:5px}.xa-trk{width:62px;margin:7px auto 8px;background:#3d2838}
+/* a challenge */
+.xa-cover{position:relative;height:clamp(120px,21cqh,176px);margin:8px 0 18px;border-radius:24px;overflow:hidden;background:linear-gradient(150deg,#a53d83,#5d1149 48%,#2b0d25)}.xa-cover img{position:absolute;bottom:-12%;height:96%;width:auto}.xa-cover img:nth-child(1){left:9%}.xa-cover img:nth-child(2){left:30%;height:112%}.xa-cover img:nth-child(3){left:54%;height:84%}.xa-cover img:nth-child(4){left:73%;height:68%}
+.xa-pts{flex:none;font-size:16px;font-weight:680;color:var(--blush)}.xa-n{flex:none;width:20px;font-weight:680;color:var(--mut)}.xa-none{display:grid;justify-items:center;gap:10px;padding:26px 24px 28px;text-align:center;color:var(--soft)}.xa-none svg{width:32px;height:32px;color:var(--blush)}.xa-nowin{margin-top:18px;color:var(--soft)}#xarace section{margin-top:30px}#xarace .lead{margin-top:16px}#xarace .lead+.btn.xl,#xarace .lead+.won{margin-top:18px}#xarace .acts .btn{flex:1}.xa-win b{display:block;margin-top:1px;font-size:20px;font-weight:720;color:#fff}.xa-win p{flex:1}.xa-win .face{width:48px;height:48px}
+
+/* the phone around the app */
+.xa-banner{position:absolute;left:10px;right:10px;top:calc(max(var(--sat),10px) + 2px);z-index:49}.xa-banner button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 15px;border-radius:24px;background:#4b3f49;box-shadow:0 16px 40px -6px #000}.xa-banner .ap{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:var(--wine)}.xa-banner .ap svg{width:26px;height:26px}.xa-banner small{display:block;font-size:15px;color:#eadfe7}.xa-banner time{align-self:flex-start;font-size:13.5px;color:#d7c8d3}
+#xaicons .hero{flex:none!important;height:84px}.xa-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,3.4cqh,30px) 20px;padding-top:10px}.xa-icons>i{aspect-ratio:1;border-radius:24%;background:#2a2029}.xa-icons button{position:relative;z-index:1;display:grid;justify-items:center;gap:7px;width:100%;height:0;font-size:13px;text-align:center;white-space:nowrap}.xa-icons button>span{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:24%;background:var(--wall);box-shadow:0 8px 20px -8px #000}.xa-icons svg{width:56%;height:62%}.xa-icons .red{position:absolute;right:-9px;top:-9px;display:grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--red);color:#fff;font-size:15px;font-weight:700}
+#xadroid .wall,#xadroid .floor,#xadroid{background:#17161a}#xadroid .hero{display:block;flex:none!important;text-align:left}.xa-set{padding:6px 0 18px}.xa-set button{display:grid;place-items:center;width:46px;height:46px;margin-left:-12px}.xa-set svg{width:22px;height:22px}.xa-set h1{margin-top:20px;font-size:32px}.xa-set p{margin-top:6px;font-size:16px;color:#bdb8c4}.xa-sws{border-radius:26px;background:#232128}.xa-sws .row{min-height:84px;padding:14px 18px}
+.app.xa-and{--sab:48px!important}.xa-and .homebar{display:none!important}.xa-andbar{position:absolute;inset:auto 0 0;z-index:50;display:flex;align-items:center;justify-content:space-around;height:48px;padding:0 40px;background:#000}.xa-andbar i{width:17px;height:17px;border:2.2px solid #e9e4e8;border-radius:50%}.xa-andbar i:first-child{width:0;height:0;border:9px solid transparent;border-right:15px solid #e9e4e8;border-left:0;border-radius:0}.xa-andbar i:last-child{border-radius:3px}
+.xa-and .tabs{bottom:58px}.xa-and .fade{height:168px}
+
+/* the coach's button */
+.xa-wide{min-width:30px!important;right:-2px!important}.coach .xa-wide,.coach.free .xa-wide{right:-7px!important}.coach.xa-ph>b{position:absolute;inset:0}.coach.xa-ph .xa-face{width:100%;height:100%;border-radius:50%}
+.xa-msgs[data-view=community] .tabs{grid-template-columns:repeat(5,1fr)}.xa-msgs[data-view=community] .tabs .spot{width:calc((100% - 12px)/5)}.xa-msgs[data-view=community] .coach{display:none}
+
+/* links and emoji */
+.xa-url{text-decoration:underline;text-underline-offset:3px;font-weight:640;color:var(--blush);overflow-wrap:anywhere;cursor:pointer}.msg.m .xa-url{color:inherit}
+.xa-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:14px}.xa-tabs button{display:grid;place-items:center;height:48px;border-radius:15px;font-size:23px}.xa-tabs [aria-pressed=true]{background:#5b2450}.xa-em{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));margin:8px -6px 0}.xa-em button{display:grid;place-items:center;height:46px;font-size:27px}.xa-no{padding:34px 0;text-align:center}
+@container(max-width:345px){.xa-blank h2{font-size:24px}.xa-ch{gap:9px;padding:13px 12px}.xa-ch .hit{gap:10px}.xa-thumb{width:52px;height:52px}.xa-page{padding-left:12px;padding-right:12px}}

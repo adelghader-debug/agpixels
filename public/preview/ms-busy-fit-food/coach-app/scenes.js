@@ -34,6 +34,12 @@ const z = (o, then) => () => { Object.assign(Z, o); then(); paint(); badge(); },
 const fold = (t, ...more) => () => { openClient('Maya', 'profile'); tap(t); more.forEach((m) => tap(m)); see(t); }, meal1 = 'crepes';
 const staff = (n) => { ME.n = n; ME.role = n === 'Taylor Reid' ? 'Owner' : 'Coach'; }, plan1 = () => openPlan(by('Maya'), PLANS(by('Maya'))[0].id), chat = (id, ...t) => () => { openChat(id); tap(...t); };
 
+import { more as xG } from './x-g.js';
+import { more as xH } from './x-h.js';
+import { more as xI } from './x-i.js';
+import { more as xJ } from './x-j.js';
+import { more as xN } from './x-n.js';
+import { more as xM } from './x-m.js';
 export const LIST = [
   ['Start of the day', 'Home and notifications', [
     ['home', 'Home', 'Three plates for the day, what is new, the running challenge and her groups', G('home'), [219, 298]],
@@ -329,6 +335,7 @@ export const LIST = [
   ]],
 ];
 LIST.push(...moments({ spot, tap, type, hold, see }));
+[xG, xH, xI, xJ, xN, xM].forEach((f) => LIST.push(...f({ spot, tap, type, hold, see })));
 export const FLAT = LIST.flatMap(([part, group, l]) => l.map(([id, name, text, run, n]) => ({ part, group, id, name, text, run, n })));
 export const play = (id) => { const s = FLAT.find((x) => x.id === id); if (!s) return; seq += 1; const live = S.live; fresh('home'); S.live = false; try { s.run(); } finally { S.live = live; } };
 export { win, ACT_, CH, COM, open, openLib };

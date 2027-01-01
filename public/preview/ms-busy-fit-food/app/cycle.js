@@ -16,7 +16,7 @@ export const FLOW = [['none', 'None'], ['spotting', 'Spotting'], ['light', 'Ligh
 // builds a history backwards from the last period
 function past(last, lens, long = 5) { const l = [{ s: last, e: null }]; lens.forEach((n) => l.unshift({ s: plus(l[0].s, -n) })); l.forEach((p, i) => { p.e = plus(p.s, long - 1 - (i % 3 === 1 ? 1 : 0)); }); return l; }
 export function scene(name = 'day9') {
-  Object.assign(C, { on: true, asked: false, profile: 'regular', vis: 'summary', alert: true, health: true, typical: 28, long: 5, late: false, logs: {}, wiped: false, sex: 'Female', typed: [], again: false, android: false, closed: '' });
+  Object.assign(C, { on: true, asked: false, profile: 'regular', vis: 'summary', alert: true, health: true, typical: 28, long: 5, late: false, logs: {}, wiped: false, sex: 'Female', typed: [], again: false, android: false, closed: '', unseen: false });
   const H = [28, 29, 27, 28, 28, 28, 29, 28, 27];
   if (name === 'setup') Object.assign(C, { on: false, periods: [] });
   if (name === 'day9') C.periods = past('2026-12-09', H);
@@ -54,8 +54,8 @@ export const overdue = () => shows() && C.profile === 'regular' && backed() && N
 export const coming = () => { const s = sure(), n = next(); if (!last()) return 'Log your period to get started'; if (C.profile === 'none' || s === 'none') return ''; if (s === 'low') return 'Not enough data yet to predict'; const k = gap(NOW, n); if (k < -6) return 'Later than usual'; if (s === 'medium') return `Period could start between ${short(plus(n, -3))} and ${short(plus(n, 3))}`; return k <= 0 ? 'Period could start any day' : k === 1 ? 'Period likely tomorrow' : `Period likely in ${k} days`; };
 export const title = (d = NOW) => { const n = dayNo(d), p = phase(d); return !n ? 'No period logged yet' : p === 'unknown' ? `Day ${n} since last bleed` : `Day ${n}, ${PHASE[p][0].toLowerCase()}`; };
 export const guess = (d = NOW) => (['menstrual', 'unknown'].includes(phase(d)) ? '' : ', estimated'), titled = (d = NOW) => title(d) + guess(d);
-// what the bell says, exactly two days before, once a cycle. When the app is less sure it names the days
-export const alertText = () => { const s = sure(), n = next(); if (!C.alert || !n) return ''; if (s === 'high' && gap(NOW, n) === 2) return 'Your period may start in about 2 days'; return s === 'medium' && gap(NOW, plus(n, -3)) === 2 ? `Your period could start around ${short(plus(n, -3))} to ${short(plus(n, 3))}` : ''; };
+// what the bell says: it comes two days before, once a cycle, and stays until she logs her period or the days it named are over. When the app is less sure it names the days
+export const alertAge = () => (sure() === 'medium' ? 2 - gap(NOW, plus(next(), -3)) : 2 - gap(NOW, next())), alertText = () => { const s = sure(), n = next(); if (!C.alert || !n || !backed() || alertAge() < 0 || NOW > plus(n, s === 'high' ? C.long - 1 : 3)) return ''; return s === 'high' ? 'Your period may start in about 2 days' : `Your period could start around ${short(plus(n, -3))} to ${short(plus(n, 3))}`; };
 // what she logged stays when tracking is off, also without a period
 export const kept = () => C.periods.length > 0 || Object.keys(C.logs).length > 0;
 // flow on a day outside a period starts one there, also on an old day; right after a period it makes that one longer; close to another one it is only kept as flow

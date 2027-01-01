@@ -158,7 +158,7 @@ export const moments = ({ spot, tap, type, hold, see }) => {
       ['m-poste', 'A post is not sent', { post: true }, g('community'), ['New post', ['Post', 'Happy Thursday'], 'Post'], "Couldn't post"],
       ['m-postp', 'A post with a photo that fails', { post: 'photo' }, g('community'), ['New post', ['Post', 'Happy Thursday'], 'Photos', 'Post'], "One photo couldn't be sent"],
       ['m-cam', 'No camera access', { photo: true }, g('community'), ['New post', 'Camera'], 'Camera permission needed'],
-      ['m-film', 'A video is too long', { film: 'long' }, g('community'), ['New post', 'Video'], 'longer than 90 seconds'],
+      ['m-film', 'A video is too long', { film: 'long' }, g('community'), ['New post', 'Video'], '90 seconds or shorter'],
       ['m-comm', 'A comment is not posted', { talk: true }, g('community'), ['2', ['Add a comment', 'So good'], 'Post comment'], "Couldn't post"],
       ['m-comml', 'Comments are loading', { talkl: 'load' }, g('community'), ['2'], 'Comments'],
       ['m-races', 'Challenges are loading', { races: 'load' }, g('community'), ['Challenges'], 'Community'],

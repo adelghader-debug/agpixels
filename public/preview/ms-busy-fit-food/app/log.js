@@ -15,7 +15,7 @@ export const short = (n) => date(n).toLocaleDateString('en-US', { month: 'short'
 let P = null; export const SKIP = {};
 const read = (raw) => ({ ...raw, days: raw.days.map((d) => d.map(meal)) }), meal = ([name, ...g]) => ({ name, groups: g.map((x) => x.split('|').map((c) => { const [k, n = 1] = c.split('*'); return { k, n: +n }; })) });
 export const plan = () => P, setPlan = (raw) => { P = read(raw); };
-export const planIdx = (n) => (L.plan === 'full' && P && n >= P.start && n <= P.end ? (n - P.start) % P.days.length : -1);
+export const planIdx = (n) => ((L.plan === 'full' || (L.plan === 'ended' && n <= L.endon)) && P && n >= P.start && n <= P.end ? (n - P.start) % P.days.length : -1);
 // the meals of a date, with what the coach changed for that one date
 export function slotsOn(n) {
   const i = planIdx(n); if (i < 0) return []; const o = SKIP[n]; if (!o) return P.days[i]; if (o.made) return o.made;
@@ -40,8 +40,8 @@ export const info = (k) => { if (!`${k}`.startsWith('my:')) return MEALS[k]; con
 /* the target of a date: one for that date, else for a training day, else the usual one. A day that is over keeps the target it had */
 const four = ([p, c, f]) => ({ p, c, f, kcal: 4 * p + 4 * c + 9 * f });
 export const trains = (n) => (L.trains ? L.trains(n) : [0, 3, 4].includes(wkOf(n)));
-export function goal(n = TODAY) { if (L.nogoal) { const t = planned(n); return { kcal: t.kcal, p: t.p, c: t.c, f: t.f }; } const o = L.over[n]; return four(o || (n < TARGET.since ? TARGET.old : trains(n) ? TARGET.training : TARGET.base)); }
-export const why = (n = TODAY) => (L.plan === 'none' ? 'No target yet' : L.nogoal ? "Your day's plan is the goal" : L.over[n] ? `Adjusted for ${n === TODAY ? 'today' : 'this day'}` : n < TARGET.since ? 'Your target at that time' : trains(n) ? 'Training day target' : '');
+export function goal(n = TODAY) { if (L.nogoal) { const t = planned(n); return { kcal: t.kcal, p: t.p, c: t.c, f: t.f }; } const o = L.over[n] || L.wkday?.[wkOf(n)]; return four(o || (n < TARGET.since ? TARGET.old : trains(n) ? TARGET.training : TARGET.base)); }
+export const why = (n = TODAY) => (L.plan === 'none' ? 'No target yet' : L.nogoal ? "Your day's plan is the goal" : L.over[n] ? `Adjusted for ${n === TODAY ? 'today' : 'this day'}` : L.wkday?.[wkOf(n)] ? `Your ${DN[wkOf(n)]} target` : n < TARGET.since ? 'Your target at that time' : trains(n) ? 'Training day target' : '');
 
 /* logging */
 // logs a planned meal. Where there is a choice, the other one comes off. Gives back how to undo it
@@ -63,14 +63,14 @@ export const dotOf = (n) => { if (!dayLog(n).length) return 'nn'; const h = hits
 // days in a row with a logged day. A day her coach excused neither counts nor breaks it
 export const streak = () => { let k = L.before; for (let d = TODAY - BACK; d <= TODAY; d++) { if (L.excused[d]) continue; if (logged(d)) k++; else if (d < TODAY) k = 0; } return k; };
 export const nextMeal = () => (mode(TODAY) === 'flex' ? -1 : slotsOn(TODAY).findIndex((s) => s.groups.length && !slotLog(s.name, TODAY).length));
-// the meal that fits the time of day (9:41 is breakfast). When that one is already logged, the next one that is not
-export const byTime = () => { const l = slotNames(TODAY), i = Math.max(0, l.findIndex((n) => /break|brunch/i.test(n))); if (L.night) return l.at(-1); return [...l.slice(i), ...l.slice(0, i)].find((n) => !slotLog(n, TODAY).length) || l.at(-1); };
+// the meal that fits the time of day: breakfast before 10:30, lunch before 3, a snack before 5, then dinner (L.clock is minutes after midnight, 9:41). When that one is already logged, the next one that is not
+export const byTime = () => { const t = L.clock, k = t < 630 ? /break|brunch/i : t < 900 ? /lunch/i : t < 1020 ? /snack|workout/i : /dinner/i, l = slotNames(TODAY), i = Math.max(0, l.findIndex((n) => k.test(n))); if (L.night) return l.at(-1); return [...l.slice(i), ...l.slice(0, i)].find((n) => !slotLog(n, TODAY).length) || l.at(-1); };
 export const add = (list, n = L.day) => { dayLog(n).push(...list); list.forEach((x) => { if (L.nosignal) x.wait = true; const k = x.food || (x.meal ? (x.meal.startsWith('my:') ? x.meal : `m:${x.meal}`) : x.mine !== undefined ? `my:${x.mine}` : ''); if (k) L.recent = [k, ...L.recent.filter((r) => r !== k)]; }); };
 export const drop = (i, n = L.day) => { const l = dayLog(n), at = l.findIndex((x) => x.id === i); return at < 0 ? null : [l.splice(at, 1)[0], at]; };
 export const get = (i, n = L.day) => dayLog(n).find((x) => x.id === i), copyOf = (x, o = {}) => ({ ...structuredClone(x), id: ++id + 5000, talk: undefined, wait: undefined, ...o });
 export function seed() {
   id = 0; OWN.clear(); UNIT.oz = false; setPlan(PLAN); Object.keys(SKIP).forEach((k) => delete SKIP[k]); Object.assign(SKIP, structuredClone(ONEDAY));
-  Object.assign(L, { day: TODAY, mode: 'hybrid', plan: 'full', nogoal: false, over: { ...TARGET.over }, log: {}, before: 6, excused: { 13: 'Travelling' }, fail: false, broken: false, nosignal: false, night: false, next: null, endon: null, shared: 0, done: new Set([10, 11, 12, 14, 15, 16]), fav: new Set(['chai', 'roti', 'yogurt', 'm:crepes']), recent: ['chai', 'roti', 'moong', 'yogurt', 'my:0', 'almonds', 'bhindi', 'm:smoothie', 'curry'] });
+  Object.assign(L, { day: TODAY, mode: 'hybrid', plan: 'full', nogoal: false, over: { ...TARGET.over }, log: {}, before: 6, excused: { 13: 'Travelling' }, fail: false, broken: false, nosignal: false, night: false, clock: 581, next: null, endon: null, shared: 0, done: new Set([10, 11, 12, 14, 15, 16]), fav: new Set(['chai', 'roti', 'yogurt', 'm:crepes']), recent: ['chai', 'roti', 'moong', 'yogurt', 'my:0', 'almonds', 'bhindi', 'm:smoothie', 'curry'] });
   const I = (f, s, n, oil) => ofFood('Dinner', f, s, n, oil), F = (slot, f, s, n, oil, o) => ofFood(slot, f, s, n, oil, o);
   L.mine = [{ name: "Mom's rajma", type: 'Dinner', makes: 4, times: 6, note: 'Soak the beans overnight. Cook them soft before the masala goes in.', items: [I('rajma', 0, 4), I('rice', 0, 4), I('raita', 0, 2)] }, { name: 'Usual weekday breakfast', type: 'Breakfast', makes: 1, times: 11, items: [I('egg', 0, 2), I('roti', 1, 1), I('chai', 0, 1)] }];
   const whole = (n, extra = []) => { L.log[n] = [...slotsOn(n).flatMap((s) => s.groups.map(([c]) => ofMeal(s.name, c.k, c.n))), ...extra]; };

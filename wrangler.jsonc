@@ -15,5 +15,11 @@
   },
   "kv_namespaces": [
     { "binding": "PREVIEW_STATS", "id": "4c893634f9da4bfeb452501b485cb20f" }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "REVIEW_BOARD", "class_name": "ReviewBoard" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ReviewBoard"] }
   ]
 }

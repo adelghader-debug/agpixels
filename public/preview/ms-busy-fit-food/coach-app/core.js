@@ -44,10 +44,10 @@ export function view(id, label, wall, floor, { cls = '', foot = '' } = {}) {
 export const backBar = (title = '', end = '') => `<div class="top"><button class="ib" data-act="back" aria-label="Back">${icon('left')}</button><p class="tt">${title}</p>${end || '<i class="gap"></i>'}</div>`;
 export const isTab = (v) => TABS.includes(v);
 // behind the clock the phone shows the same wall and floor as the screen below it; Safari on the iPhone takes the colour above the page from the edge piece
-export const lid = () => { const v = views[S.view]; if (!v) return; $('.lid').classList.toggle('off', v.scrollTop < 1); $('.edge').classList.toggle('low', $('.hero', v).offsetHeight - v.scrollTop < 4); $('.lid').style.setProperty('--l', `${isTab(S.view) || v.scrollTop ? Math.max(0, $('.hero', v).offsetHeight - v.scrollTop) : 999}px`); if (v) $('.lid svg').style.transform = 'translateY(999px)'; };
+export const lid = () => { const v = views[S.view]; if (!v) return; $('.lid').classList.toggle('off', v.scrollTop < 1); $('.edge').classList.toggle('low', $('.hero', v).offsetHeight - v.scrollTop < 4); $('.lid').style.setProperty('--up', `${-v.scrollTop}px`); $('.lid').style.setProperty('--wh', `${$('.wall', v).offsetHeight}px`); if (v) $('.lid svg').style.transform = 'translateY(999px)'; $$('.stay', v).forEach((e) => e.classList.toggle('stuck', e.getBoundingClientRect().top <= v.getBoundingClientRect().top + 1)); };
 const line = (v) => { const h = $('.hero', v); return clamp(h.offsetHeight - v.scrollTop, 0, S.H); };
 // the line between wall and floor slides from where it was to where it belongs
-export function horizon(v, from) { const w = $('.wall', v), h = w.offsetHeight; from += v.scrollTop; if (!h || Math.abs(from - h) < 2 || !S.live) return; move(w, [{ transform: `scaleY(${from / h})` }, { transform: 'none' }], 560); }
+export function horizon(v, from) { const w = $('.wall', v), h = w.offsetHeight; from += v.scrollTop + h - $('.hero', v).offsetHeight; if (!h || Math.abs(from - h) < 2 || !S.live) return; move(w, [{ transform: `scaleY(${from / h})` }, { transform: 'none' }], 560); }
 export function go(id, { still = false, back = false } = {}) {
   const a = views[S.view], b = views[id]; if (id === S.view && !still) { b.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; }
   const from = line(a), was = S.view; hush(); if (!still && !back) { if (isTab(id)) S.trail = []; else { S.trail.push(was); if (!embed) history.pushState({ d: S.trail.length }, ''); } }
@@ -66,7 +66,8 @@ ACT.say = (x) => toast(x);
 /* pop-up sheets */
 const modal = $('.modal'), inner = $('.body', modal); let opener, gone;
 export const sheet = inner;
-export function ask(html, { tall = false, done } = {}) { if (!app.classList.contains('ask')) opener = document.activeElement; gone?.(); gone = done; inner.innerHTML = html; inner.scrollTop = 0; modal.classList.toggle('tall', tall); app.classList.add('ask'); modal.inert = false; views[S.view].inert = true; $('.tabs').inert = true; modal.style.transform = ''; modal.focus({ preventScroll: true, focusVisible: false }); }
+inner.addEventListener('scroll', () => modal.classList.toggle('down', inner.scrollTop > 2), { passive: true });
+export function ask(html, { tall = false, done } = {}) { if (!app.classList.contains('ask')) opener = document.activeElement; gone?.(); gone = done; inner.innerHTML = html; inner.scrollTop = 0; modal.classList.remove('down'); modal.classList.toggle('tall', tall); app.classList.add('ask'); modal.inert = false; views[S.view].inert = true; $('.tabs').inert = true; modal.style.transform = ''; modal.focus({ preventScroll: true, focusVisible: false }); }
 export function shut() { if (!app.classList.contains('ask')) return; app.classList.remove('ask'); modal.inert = true; modal.style.transform = ''; views[S.view].inert = false; $('.tabs').inert = !isTab(S.view); gone?.(); gone = null; if (opener?.isConnected) opener.focus({ preventScroll: true, focusVisible: false }); }
 export const HOOK = { down: () => shut() };
 $('.veil').addEventListener('click', () => HOOK.down()); addEventListener('keydown', (e) => { if (e.key === 'Escape') HOOK.down(); });
@@ -88,7 +89,9 @@ export const seg = (list, on, act, label) => `<div class="seg" role="group" aria
 export const slide = (b) => { only(b); b.parentElement.style.setProperty('--at', [...b.parentElement.children].indexOf(b)); };
 const SHADE = ['#ffb4dc;color:#4b0c3b', '#a53d83;color:#fff', '#fff;color:#5d1149', '#d873b4;color:#2b0a26', '#5e2050;color:#fff', '#7d2c67;color:#fff', '#e9c3d9;color:#3d0b30', '#8a2f6d;color:#fff', '#f0d3e4;color:#5d1149'];
 export const FACES = { Taylor: SHADE[0], Jordan: SHADE[1], Rowan: SHADE[2] }, shade = (n) => FACES[n.split(' ')[0]] || SHADE[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % SHADE.length];
-export const face = (n, c = '') => `<span class="face ${c}" aria-hidden="true" style="background:${shade(n)}">${n[0].toUpperCase()}</span>`;
+// a photo where there is one, otherwise the first letter
+export const PICS = {};
+export const face = (n, c = '') => PICS[n.split(' ')[0]] ? `<span class="face ${c} xg-photo" aria-hidden="true">${PICS[n.split(' ')[0]]}</span>` : `<span class="face ${c}" aria-hidden="true" style="background:${shade(n)}">${n[0].toUpperCase()}</span>`;
 
 /* every tap lands here */
 app.addEventListener('click', (e) => { const b = e.target.closest('button,[data-act]'); if (!b || b.disabled || !app.contains(b)) return; const d = b.dataset; if (d.act) ACT[d.act]?.(d.x, b, e); else if (d.open) OPEN[d.open]?.(d.x, b, e); else if (d.go) { shut(); go(d.go); } });

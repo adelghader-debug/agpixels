@@ -1,0 +1,12 @@
+/* room above the button under the question when her period is late */
+.cyc .xl-below { margin-top: 14px; }
+/* small phones: the days stay inside the margins, and "Undo" and "Yesterday" stay on one line */
+@container (max-width: 345px) {
+  .xl-step output { min-width: 128px !important; }
+  .xl-cy .acts .btn { padding: 0 4px; font-size: 14px; }
+  .toast.act:has(.under) { gap: 0; padding-left: 12px; font-size: 14.5px; }
+  .toast.act:has(.under) button { padding-right: 7px; padding-left: 7px; }
+  .toast.act .under { padding-left: 28px !important; }
+}
+/* what happens to her days when Female is changed */
+.xl-kept { margin-top: 10px; }
