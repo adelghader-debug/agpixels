@@ -12,6 +12,7 @@ import { shopFor, setLib } from './food.js';
 import { setForm, NS } from './more.js';
 import { noTape } from './progress.js';
 import { tour, stops } from './tour.js';
+import { setEnter } from './enter.js';
 const at = (id, y) => { const e = typeof y === 'string' ? $(y, $(`#${id}`)) : null, v = $(`#${id}`); v.scrollTop = e ? e.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 96 : y || 0; };
 const see = (id, y) => { S.trail = ['today']; go(id, { still: true }); changed(); if (y) at(id, y); }, tab = (id, y) => { go(id, { still: true }); changed(); if (y) at(id, y); };
 const sheetTo = (y) => { const b = $('.modal .body'); b.scrollTop = typeof y === 'number' ? y : $(y, b).offsetTop - 60; }, tap = (s, n = 0) => $$(`.modal ${s}`)[n]?.click();
@@ -23,13 +24,14 @@ const onDay = (n, y) => { L.day = n; tab('nutrition', y); }, find = (q, o = {}) 
 const cyc = (s, y) => { scene(s); see('cycle', y); }, ctoday = (s) => { scene(s); tab('today', '[data-cyc]'); }, quizAt = (o) => { scene('setup'); setQuiz({ ok: true, profile: 'regular', ...o }); see('csetup'); };
 const swapper = (ref = '1', day) => { if (day) L.day = day; tab('nutrition'); OPEN.swap(ref); };
 const calOn = (d) => { tab('calendar'); $(`#calendar .grid [data-x="${d}"]`)?.click(); };
+const door = (id, o = {}) => () => { setEnter(o); S.trail = []; go(id, { still: true }); S.trail = []; }, setup = (step, o = {}) => door('setup1', { step, ...o }), BODY = { sex: 'Female', dd: 14, mm: 5, yy: 1991, ft: '5', inch: '6', kg: '154' };
 export const LIST = [
   ['Food', 'Everyday logging', [
     ['today', 'Today', 'The order you asked for: training, food, habits, then the rest. What she ate stands next to her target.', () => tab('today'), [110, 342, 351, 357]],
     ['today2', 'Food on Today', 'The next planned meal with "Ate it", and one button to log food or snap a meal. The card always opens today.', () => tab('today', '.daily'), [107, 113]],
     ['ateit', '"Ate it" can be undone', 'A second tap on "Eaten" takes the meal off again.', () => { tab('today', '.daily'); $('#today [data-act=ateit]')?.click(); }, [106]],
-    ['diary', 'Food diary', 'The new Nutrition tab. Protein, carbs and fat are rings, and the planned meals stand below them.', () => { lunchOn(); tab('nutrition'); }, [20, 21, 105, 113, 116]],
-    ['diary2', 'The meals of the day', 'The coach\'s own meal names and order, the planned total, and how many are logged. One tap on a planned meal logs it.', () => { lunchOn(); tab('nutrition', '[data-planhd]'); }, [4, 5, 12, 14, 17, 27, 108]],
+    ['diary', 'Food diary', 'The new Nutrition tab. Protein, carbs and fat are rings, and the planned meals stand below them.', () => { lunchOn(); tab('nutrition'); at('nutrition', 0); }, [20, 21, 105, 113, 116]],
+    ['diary2', 'The meals of the day', 'The coach\'s own meal names and order, the planned total, and how many are logged. What she finished is one line, and a tap opens it again.', () => { lunchOn(); tab('nutrition', '[data-planhd]'); }, [4, 5, 12, 14, 17, 27, 108]],
     ['diary3', 'End of the day', 'Copy yesterday, save as meal and "Finish day". Below it the supplements, which can be folded.', () => { lunchOn(); tab('nutrition', '[data-end]'); }, [22, 23, 109, 133]],
     ['plan', 'Meal plan mode', 'For clients who follow the plan: every meal has a tick, a swap button and "Add food".', () => { L.mode = 'plan'; L.log[TODAY] = [ofMeal('Breakfast', 'crepes')]; tab('nutrition', '[data-planhd]'); }, []],
     ['flex', 'Flexible macros mode', 'Targets and an empty diary. No suggestions and no grocery list.', () => { L.mode = 'flex'; L.log[TODAY] = [F('Breakfast', 'egg', 0, 2), F('Breakfast', 'roti', 1), F('Breakfast', 'chai')]; tab('nutrition'); }, [100]],
@@ -43,7 +45,7 @@ export const LIST = [
     ['fromday', 'Where it came from', 'After the tick, the food says which day of the plan it is from.', () => { tab('nutrition'); OPEN.another(); tap('[data-act=eatfrom]', 1); shut(); at('nutrition', '.meal:nth-child(2)'); }, [25]],
     ['changed', 'A portion outside the plan', 'More than 50 cal away from what her coach planned: it says "changed". Also when she logs it from the recipe.', () => { tab('nutrition'); OPEN.recipe('1'); ACT.serve(0.5); ACT.logmeal(); at('nutrition', '.meal:nth-child(2)'); }, [101]],
     ['flexcal', 'Flexible mode in the calendar', 'No planned meals, only her target.', () => { L.mode = 'flex'; calOn('2026-12-18'); at('calendar', '.floor'); }, [100]],
-    ['swipe', 'Fix a mistake', 'Swipe a food to the left to delete it. Every change can be undone for 5 seconds.', () => { lunchOn(); tab('nutrition', '[data-slots]'); const i = $$('#nutrition .item')[3]; i.classList.add('out'); i.style.transform = 'translate3d(-92px,0,0)'; }, []],
+    ['swipe', 'Fix a mistake', 'Swipe a food to the left to delete it. Every change can be undone for 5 seconds.', () => { lunchOn(); tab('nutrition'); ['Breakfast', 'Lunch'].forEach((n) => ACT.unfold(n)); at('nutrition', '[data-slots]'); const i = $$('#nutrition .item')[3]; i.classList.add('out'); i.style.transform = 'translate3d(-92px,0,0)'; }, []],
     ['goalhit', 'Goal hit', 'Protein counts from 95%. Carbs and fat within the limit also say "Goal hit".', () => { wholeDay(); tab('nutrition'); }, [18, 104, 139]],
     ['finish', 'Finish day', 'The summary, her coach\'s message, the four limits and the points.', () => { wholeDay(); tab('nutrition'); OPEN.finish(); }, [134, 138]],
     ['pickday', 'Pick a day', 'The same small calendar as for moving a workout.', () => { tab('nutrition'); OPEN.pickday(); }, [144]],
@@ -88,8 +90,8 @@ export const LIST = [
     ['copyslot', 'Copy to another day', 'If that day has other meal names, she picks the meal.', () => { lunchOn(); tab('nutrition'); OPEN.copyslot('Lunch'); }, [96]],
     ['copyname', 'The other day has no such meal', 'Then she says where it goes.', () => { wholeDay(); tab('nutrition'); OPEN.copyslot('Pre-workout'); ACT.todayset('2026-12-12'); ACT.copyto(); }, [96]],
     ['comment', 'Comment for the coach', 'It stays with the food and never goes into the chat.', () => { L.day = 16; tab('nutrition'); OPEN.comment(dayLog(16).find((x) => x.talk).id); }, []],
-    ['share', 'Share a food', 'She picks the group. It stands in that chat and counts as a post.', () => { lunchOn(); tab('nutrition'); OPEN.sharefood(dayLog().find((x) => x.meal).id); }, [136, 137]],
-    ['shared', 'The shared food in the group', 'Her circle sees the meal with its numbers.', () => { lunchOn(); tab('nutrition'); OPEN.sharefood(dayLog().find((x) => x.meal).id); ACT.shareto('December Reps'); ACT.chatwith('December Reps'); }, [136]],
+    ['share', 'Share a food', 'She picks the group and sees the post before it goes out. It counts as a post there.', () => { lunchOn(); tab('nutrition'); OPEN.sharefood(dayLog().find((x) => x.meal).id); ACT.shareto('December Reps'); }, [136, 137]],
+    ['shared', 'The shared food in the group', 'Her circle sees the meal with its numbers.', () => { lunchOn(); tab('nutrition'); OPEN.sharefood(dayLog().find((x) => x.meal).id); ACT.shareto('December Reps'); ACT.sharepost(); ACT.chatwith('December Reps'); }, [136]],
     ['progress', 'Progress', 'Average calories and protein, the target of every single day, and her weight beside it.', () => tab('progress', '[data-nut]'), [141]],
     ['calendar', 'Calendar', 'Workouts are circles, food is the white dot, habits the pink one. "What the marks mean" explains each mark.', () => { calOn('2026-12-14'); at('calendar', 0); }, [142, 143, 355, 357]],
     ['calday', 'The food of a day', 'Every planned meal with its calories, and the totals.', () => { calOn('2026-12-19'); at('calendar', '.pick'); }, [68, 69]],
@@ -112,7 +114,7 @@ export const LIST = [
     ['warn', 'Outside your plan', 'The app says what is different before she takes it.', () => { swapper(); ACT.nofilter(); ACT.picksw('crepes'); tap('[data-act=swapnow]'); }, [43, 44]],
     ['warn2', 'A meal without calories', 'It says that the meal may not match her plan.', () => { swapper(); ACT.nofilter(); ACT.picksw('soup'); tap('[data-act=swapnow]'); }, [45]],
     ['swapped', 'Swapping a meal she already ticked', 'The logged meal changes along, and she can undo it.', () => { swapper('0'); tap('.sw1 .hit'); tap('[data-act=swapnow]'); tap('.btn.w'); at('nutrition', '[data-planhd]'); }, [35, 101]],
-    ['either', "Your coach's choice", 'When you give two meals to choose from, she ticks one. Ticking the other replaces it, so only one counts.', () => { L.mode = 'plan'; L.log[TODAY] = [ofMeal('Breakfast', 'crepes'), ofMeal('Lunch', 'poke'), ofMeal('Pre-workout', 'smoothie'), ofMeal('Dinner', 'salmon')]; tab('nutrition', '.meal:nth-child(3)'); }, []],
+    ['either', "Your coach's choice", 'When you give two meals to choose from, she ticks one. Ticking the other replaces it, so only one counts.', () => { L.mode = 'plan'; L.log[TODAY] = [ofMeal('Breakfast', 'crepes'), ofMeal('Lunch', 'poke'), ofMeal('Pre-workout', 'smoothie'), ofMeal('Dinner', 'salmon')]; tab('nutrition'); ACT.unfold('Dinner'); at('nutrition', '.meal:last-child'); }, []],
     ['choose', 'The choice on Today', 'The next meal shows both, and she picks from there.', () => { L.log[TODAY] = [ofMeal('Breakfast', 'crepes'), ofMeal('Lunch', 'poke'), ofMeal('Pre-workout', 'smoothie')]; tab('today', '.daily'); OPEN.choose('3'); }, []],
   ]],
   ['Food', 'Grocery list and meal library', [
@@ -154,7 +156,7 @@ export const LIST = [
   ]],
   ['Cycle', 'Every day', [
     ['ctoday', 'On Today', 'The day of her cycle, and one tap when her period starts.', () => ctoday('day9'), [163]],
-    ['started', 'Period started, in one tap', 'It is logged for today at once. Undo, "Yesterday" and "Add flow or symptoms" stand below.', () => { ctoday('premenstrual'); ACT.pstart(); }, [152, 158]],
+    ['started', 'Period started, in one tap', 'It is logged for today at once. Undo, "Yesterday" and "How do you feel?" stand below.', () => { ctoday('premenstrual'); ACT.pstart(); }, [152, 158]],
     ['nothing', 'Nothing logged yet', 'No "Day 0", only the two things she can do.', () => ctoday('first'), [162]],
     ['feel', 'How do you feel?', 'One tap is mild, two moderate, three severe.', () => { ctoday('period'); OPEN.feel(); }, [159]],
     ['feel2', 'Energy and sleep', 'Two sliders that can be cleared again.', () => { ctoday('period'); OPEN.feel(); sheetTo('[data-r5=energy]'); }, [157, 161]],
@@ -164,8 +166,8 @@ export const LIST = [
     ['months', 'Month and past cycles', 'Filled days are logged, dotted days are only expected.', () => cyc('both', '.cgrid'), []],
     ['hist', 'Past cycles', 'Average cycle, average period, and more than five on one tap.', () => { cyc('day9', '.trip.avg'); ACT.allp(); at('cycle', '.trip.avg'); }, [166, 167]],
     ['oldp', 'Add an old period', 'Also while one is going on.', () => { cyc('period'); OPEN.fixperiod('new'); }, [155]],
-    ['oldflow', 'Flow on an old day', 'Light flow or more, away from another period.', () => { cyc('day9'); OPEN.feel('2026-10-28'); tap('[data-act=flow]', 2); }, [154]],
-    ['oldflow2', 'It became a period', 'Every day after it is worked out again.', () => { cyc('day9'); OPEN.feel('2026-10-28'); tap('[data-act=flow]', 2); ACT.savefeel(); at('cycle', '.trip.avg'); }, [154]],
+    ['oldflow', 'Flow on an old day', 'One light day, away from another period: the app asks before it counts as a period.', () => { cyc('day9'); OPEN.feel('2026-10-28'); tap('[data-act=flow]', 2); ACT.savefeel(); }, [154]],
+    ['oldflow2', 'It became a period', 'Every day after it is worked out again.', () => { cyc('day9'); OPEN.feel('2026-10-28'); tap('[data-act=flow]', 2); ACT.savefeel(); ACT.isperiod('2026-10-28'); at('cycle', '.trip.avg'); }, [154]],
     ['patterns', 'Patterns', 'Appears after three cycles.', () => cyc('day9', '.flowrow'), []],
     ['cday', 'One day', 'Edit it, ask her coach about it, or delete it.', () => { cyc('day9'); OPEN.cycday('2026-12-09'); }, [156, 170]],
     ['fix', 'Change a period', 'First day, last day, save. Everything is worked out again.', () => { cyc('day9'); OPEN.fixperiod('2026-12-09'); }, []],
@@ -229,6 +231,40 @@ export const LIST = [
   ['All', 'The welcome tour', [
     ['whatsnew', 'For clients you already have', 'After the update they are asked once to look around.', () => { tab('today'); OPEN.whatsnew(); }, [150]],
     ...[['tour1', 'What is left for today', 'The food card on Today.', [74]], ['tour2', 'Your cycle', 'Only for clients who turned it on.', [197, 199]], ['tour3', 'Your food diary', 'New words and places for food.', [74, 149]], ['tour4', 'The tick on a meal', '', [149]], ['tour5', 'Add food', '', [149]], ['tour6', 'Your cycle, day by day', 'Only for clients who turned it on.', [198, 199]]].map(([id, t, x, c]) => [id, `Tour: ${t}`, x, () => { scene('day9'); tour(stops().indexOf(t)); }, c]),
+  ]],
+  ['Start', 'Signing in', [
+    ['signin', 'Sign in', 'The first screen of the app, for clients and coaches.', door('signin'), []],
+    ['signin-err', 'Wrong password', 'The message stands right above the button.', door('signin', { m: 'maya@msbusyfit.com', p: 'wrong-one', err: 'Invalid login credentials' }), []],
+    ['signin-out', 'Signed out for security', 'It says why she has to sign in again. It goes away when she types.', door('signin', { why: 'You were signed out for security. Please sign in again.' }), []],
+    ['forgot', 'Forgot password', 'She types her email and gets a link.', door('forgot'), []],
+    ['forgot-sent', 'The link is on its way', '', door('forgot', { m: 'maya@msbusyfit.com', sent: 'Check your email for a password reset link.' }), []],
+    ['newpass', 'A new password', 'After the link in the reset email.', door('setpass', { reset: true }), []],
+  ]],
+  ['Start', 'The invite from her coach', [
+    ['linkin', 'Coming from the email', 'For a moment, while the link signs her in.', door('linkin'), []],
+    ['link-slow', 'The link takes too long', 'After 8 seconds she gets a way back.', door('linkin', { slow: true }), []],
+    ['link-bad', 'The link was already used', 'One tap sends her a fresh one.', door('linkin', { bad: true }), []],
+    ['link-old', 'The link is not valid anymore', '', door('badlink'), []],
+    ['setpass', 'Set your password', 'The first time, with a tip.', door('setpass'), []],
+    ['pass-err', 'The passwords are not the same', '', door('setpass', { p: 'plates-and-bar', p2: 'plates-and', err: "Passwords don't match." }), []],
+  ]],
+  ['Start', 'The first set-up', [
+    ['ob-you', 'Step 1: her profile', 'One plate for every page. What her coach typed is already filled in.', setup(0), []],
+    ['ob-zone', 'Time zone', 'Filled in by itself. She can search for another city.', () => { setup(0)(); OPEN.enpick('tz'); }, []],
+    ['ob-body', 'Step 2: units and body', 'Cycle tracking is only offered to clients who pick Female.', setup(1, BODY), []],
+    ['ob-miss', 'Something is missing', 'It names what is still needed.', () => { setup(1, { sex: 'Female', err: 'Pick your full birth date.' })(); at('setup1', '.say2'); }, []],
+    ['ob-active', 'Step 3: how active she is', '', setup(2, { act: 'Lightly Active' }), []],
+    ['ob-photo', 'A profile photo', 'She can skip it.', setup(3), []],
+    ['ob-health', 'Apple Health', 'Only on an iPhone. She can do it later.', setup(4), []],
+    ['ob-done', "You're all set", 'With small plates falling down.', door('allset'), []],
+    ['welcome', 'Welcome', "What her coach has ready for her. From here she can take the tour.", door('welcome'), []],
+    ['welcome2', 'Her plan is not ready yet', '', door('welcome', { plan: false }), []],
+    ['rules', 'Community rules', 'Agreed to once, before the app opens.', door('rules'), []],
+  ]],
+  ['Start', 'When the app cannot open', [
+    ['boot-off', 'No internet while starting', '', door('boot', { off: true }), []],
+    ['boot-slow', 'It takes too long', '', door('boot', { off: false }), []],
+    ['boot-none', 'The account is not ready', '', door('boot', { off: 'none' }), []],
   ]],
 ];
 export const FLAT = LIST.flatMap(([part, group, l]) => l.map(([id, name, text, run, covers = []]) => ({ part, group, id, name, text, run, covers }))).map((s, i) => ({ ...s, n: i + 1 }));

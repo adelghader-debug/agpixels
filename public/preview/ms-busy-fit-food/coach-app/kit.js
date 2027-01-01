@@ -2,10 +2,25 @@
 import { $, $$, calm } from './stage.js';
 import { S, ACT, SHOW, RESET, HOOK, app, views, view, icon, ask, shut, sheet, safe, clamp, toast, buzz, go, face, go_, lid, move } from './core.js';
 export const F = [], on = (fn, more = '') => `data-act="f" data-x="${F.push(fn) - 1}" ${more}`;
-ACT.f = (x, b, e) => F[x]?.(b, e);
+// what was asked for last, so that "Try again" can do exactly that once more
+let act = null; export const doing = (fn) => { act = fn; return fn(); };
+ACT.f = (x, b, e) => { const fn = F[x]; if (fn) doing(() => fn(b, e)); };
 export const Z = {}, OPENED = {};                                              // loading, failed or empty; which sections are open
 RESET.push(() => { for (const k in Z) delete Z[k]; for (const k in OPENED) delete OPENED[k]; });
-export const bad = (t) => toast(t, true), cap = (t) => t[0].toUpperCase() + t.slice(1), first = (n) => n.split(' ')[0], many = (n, w, p = `${w}s`) => `${n} ${n === 1 ? w : p}`;
+// When something fails, the message gets a strip of its own at the very bottom and the page ends above it: nothing is covered. What a second try can solve keeps "Try again" and stays until it is done or closed
+const AGAIN = /check your connection|couldn't|failed|could not be/i, NOT = /permission|^allow|your access|too big|over \d|longer than|shorter|web link|already|^client added|^challenge created|^saved, but|go to |camera|up to \d/i, KEEP = ['hold', 'preview'];
+let since = 0, offT; export const unbad = () => { const e = $('.toast', app); clearTimeout(offT); if (!e.classList.contains('bad')) return; e.classList.remove('on', 'bad'); app.classList.remove('err'); app.style.removeProperty('--err'); };
+export const bad = (t, redo) => {
+  const fn = redo || act, can = !!fn && AGAIN.test(t) && !NOT.test(t), e = $('.toast', app); toast(can ? t.replace(/ and try again\./, '.').replace(/, try again\.$/, '.') : t, true); since = Date.now(); const s = document.createElement('span'); s.textContent = e.textContent; e.replaceChildren(s);
+  const add = (c, html, label, f) => { const b = document.createElement('button'); b.className = c; b.innerHTML = html; if (label) b.setAttribute('aria-label', label); b.onclick = f; e.append(b); return b; };
+  if (can) { const b = add('btn s', 'Try again', '', () => { if (b.disabled) return; b.disabled = true; b.innerHTML = spin(); setTimeout(() => { for (const k in Z) if (!KEEP.includes(k) && !['load', 'empty'].includes(Z[k])) delete Z[k]; unbad(); doing(fn); }, calm.matches ? 60 : 650); }); }
+  add('ib', icon('x'), 'Close this message', () => unbad()); app.classList.add('err'); app.style.setProperty('--err', `${e.offsetHeight}px`); clearTimeout(offT); if (!can) offT = setTimeout(unbad, 6000);
+};
+// a short message goes above the buttons at the bottom of the page or window, never on top of them
+const lift = () => { const e = $('.toast', app), r = app.getBoundingClientRect(), l = app.classList.contains('ask') ? $('.modal', app) : $('.view.on', app), f = l && [...l.querySelectorAll('.foot')].find((x) => x.offsetHeight > 20), b = f && !e.classList.contains('bad') ? f.getBoundingClientRect() : null; e.style.bottom = b && b.top < r.bottom ? `${Math.round((r.bottom - b.top) * app.offsetHeight / r.height + 10)}px` : ''; };
+HOOK.toast = (isBad) => { if (!isBad) unbad(); $('.toast', app).style.bottom = ''; if (!isBad) requestAnimationFrame(lift); }; RESET.push(() => { act = null; unbad(); });
+new MutationObserver(() => { if (Date.now() - since > 700) unbad(); }).observe(app, { attributes: true, attributeFilter: ['data-view'] });
+export const cap = (t) => t[0].toUpperCase() + t.slice(1), first = (n) => n.split(' ')[0], many = (n, w, p = `${w}s`) => `${n} ${n === 1 ? w : p}`;
 
 /* screens */
 const DEF = {};
@@ -27,13 +42,13 @@ export const leave = () => { if (cur?.guard?.()) { sure('Discard changes?', cur.
 HOOK.down = leave; ACT.shut = leave; RESET.push(() => { cur = null; UNDER.length = 0; });
 export const x_ = (label = 'Close') => `<button class="ib" ${on(() => leave())} aria-label="${label}">${icon('x')}</button>`;
 export const wtop = (t, end = x_()) => `<div class="wtop"><h2>${t}</h2>${end}</div>`;
-export const sure = (title, text, yes, fn, { red, no = 'Cancel' } = {}) => sub(() => `<h2>${title}</h2><p class="mut">${text}</p><div class="acts pair">${b_('g', no, () => up())}${b_(red ? 'r' : 'w', yes, () => { up(); fn(); })}</div>`);
+export const sure = (title, text, yes, fn, { red, no = 'Cancel' } = {}) => sub(() => `<h2>${title}</h2><p class="mut">${text}</p><div class="acts pair">${b_('g', no, () => up())}${b_(red ? 'r' : 'w', yes, () => { up(); doing(fn); })}</div>`);
 
 /* buttons, fields, rows */
 export const b_ = (c, t, fn, more = '') => `<button class="btn ${c}" ${on(fn, more)}>${t}</button>`, l_ = (t, fn, more = '') => `<button class="lk" ${on(fn, more)}>${t}</button>`, i_ = (n, label, fn, c = '', more = '') => `<button class="ib ${c}" ${on(fn, more)} aria-label="${label}">${icon(n)}</button>`;
 export const spin = (c = '') => `<i class="spin ${c}" role="img" aria-label="Loading"></i>`;
 // a button that takes a moment: a turning circle, then the result
-export const busy = (b, fn, word) => { if (b.classList.contains('busy')) return; const h = b.innerHTML; b.classList.add('busy'); b.innerHTML = word ? `${spin()}${word}` : spin(); if (Z.hold) return; setTimeout(() => { b.classList.remove('busy'); if (b.isConnected) b.innerHTML = h; fn(); }, calm.matches ? 60 : 650); };
+export const busy = (b, fn, word) => { if (b.classList.contains('busy')) return; const h = b.innerHTML; b.classList.add('busy'); b.innerHTML = word ? `${spin()}${word}` : spin(); if (Z.hold) return; setTimeout(() => { b.classList.remove('busy'); if (b.isConnected) b.innerHTML = h; doing(fn); }, calm.matches ? 60 : 650); };
 export const r_ = (lead, t, s, fn, end = go_, more = '') => (fn ? `<button class="row" ${on(fn, more)}>` : '<div class="row">') + `${lead}<span class="tx"><b>${t}</b>${s ? `<small>${String(s).replace(/(\w)@(\w)/g, '$1@<wbr>$2')}</small>` : ''}</span>${end}${fn ? '</button>' : '</div>'}`;
 export const who = (n, c = '') => face(n, c), ico = (n, c = '') => `<span class="ic ${c}">${icon(n)}</span>`;
 export const chips = (list, is, fn, label = '') => `<div class="chips" role="group" aria-label="${label}">${list.map((t) => { const [v, n] = Array.isArray(t) ? t : [t, t]; return `<button ${on((b) => fn(v, b), `aria-pressed="${!!is(v)}"`)}>${n}</button>`; }).join('')}</div>`;

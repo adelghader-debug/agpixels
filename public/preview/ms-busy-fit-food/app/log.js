@@ -63,6 +63,8 @@ export const dotOf = (n) => { if (!dayLog(n).length) return 'nn'; const h = hits
 // days in a row with a logged day. A day her coach excused neither counts nor breaks it
 export const streak = () => { let k = L.before; for (let d = TODAY - BACK; d <= TODAY; d++) { if (L.excused[d]) continue; if (logged(d)) k++; else if (d < TODAY) k = 0; } return k; };
 export const nextMeal = () => (mode(TODAY) === 'flex' ? -1 : slotsOn(TODAY).findIndex((s) => s.groups.length && !slotLog(s.name, TODAY).length));
+// the meal that fits the time of day (9:41 is breakfast). When that one is already logged, the next one that is not
+export const byTime = () => { const l = slotNames(TODAY), i = Math.max(0, l.findIndex((n) => /break|brunch/i.test(n))); if (L.night) return l.at(-1); return [...l.slice(i), ...l.slice(0, i)].find((n) => !slotLog(n, TODAY).length) || l.at(-1); };
 export const add = (list, n = L.day) => { dayLog(n).push(...list); list.forEach((x) => { if (L.nosignal) x.wait = true; const k = x.food || (x.meal ? (x.meal.startsWith('my:') ? x.meal : `m:${x.meal}`) : x.mine !== undefined ? `my:${x.mine}` : ''); if (k) L.recent = [k, ...L.recent.filter((r) => r !== k)]; }); };
 export const drop = (i, n = L.day) => { const l = dayLog(n), at = l.findIndex((x) => x.id === i); return at < 0 ? null : [l.splice(at, 1)[0], at]; };
 export const get = (i, n = L.day) => dayLog(n).find((x) => x.id === i), copyOf = (x, o = {}) => ({ ...structuredClone(x), id: ++id + 5000, talk: undefined, wait: undefined, ...o });

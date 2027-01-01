@@ -33,7 +33,7 @@ function items(d) {
     if (w.st === 'missed') add('Workouts', 'r', `missed ${w.name}`, 'Nothing was logged', 'End of day', 'workout');
     if (x.pain) add('Notes & pain', 'r', 'reported pain', `${x.pain.side} ${x.pain.part}, ${x.pain.n}/10. “${x.pain.note}”`, '8:30 PM', 'workout');
     x.meals.filter((m) => m.was && m.done).forEach((m) => add('Nutrition', 'n', `swapped ${m.slot.toLowerCase()}`, `${MEALS[m.was].name} → ${MEALS[m.id].name}`, m.at, 'food'));
-    if (x.planned && (!x.today || x.eaten)) add('Nutrition', x.nut, x.today ? `has ticked ${x.eaten} of ${x.planned} meals so far` : { g: 'hit their macros', a: 'was close on macros', r: x.eaten ? `missed ${many(4 - x.eaten, 'meal')}` : 'was off on macros' }[x.nut], `${num(x.got.kcal)} of 1,820 cal, protein ${x.got.p} of 140 g`, x.today ? `9:${20 + c.n.length % 12} AM` : 'End of day', 'food');
+    if (x.planned && (!x.today || x.eaten)) add('Nutrition', x.nut, x.today ? `has ticked ${x.eaten} of ${x.planned} meals so far` : { g: 'hit their macros', a: 'was close on macros', r: x.eaten ? `missed ${many(4 - x.eaten, 'meal')}` : 'was off on macros' }[x.nut], `${num(x.got.kcal)} of 1,825 cal, protein ${x.got.p} of 140 g`, x.today ? `9:${20 + c.n.length % 12} AM` : 'End of day', 'food');
     if (x.steps !== null && !x.today) add('Steps', x.stK, x.steps >= x.goal ? 'hit their step goal' : 'missed their step goal', `${num(x.steps)} of ${num(x.goal)} steps, ${Math.floor(x.steps / x.goal * 100)}%`, 'End of day', 'steps');
   });
   const mins = (t) => { const m = /(\d+):(\d+) (AM|PM)/.exec(t); return m ? (+m[1] % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2] : 1e6; };

@@ -48,7 +48,7 @@ export const HABITS = [
 export const HABITWEEK = [4, 4, 4];                     // how many of the 4 habits were done on Monday, Tuesday, Wednesday
 export const WATER = { ml: 1750, goal: 3000, streak: 5, week: [['Fri', 2750], ['Sat', 3000], ['Sun', 3250], ['Mon', 3000], ['Tue', 3000], ['Wed', 3000]] };
 
-export const GOAL = { kcal: 1820, p: 140, c: 170, f: 65 };
+export const GOAL = { kcal: 1825, p: 140, c: 170, f: 65 };
 const I = (s) => s.split('; ').map((x) => x.split(' | '));
 export const MEALS = {
   crepes: { name: 'Protein Crepes', type: 'Breakfast', fits: ['Breakfast', 'Snack'], food: 'American', meat: 'No meat', kcal: 534, p: 52, c: 40, f: 18, min: 10, ing: I('Eggs | 2; Egg whites | 120 ml; Vanilla protein powder | 30 g; Greek yogurt | 150 g; Strawberries | 120 g; Almond butter | 15 g'), how: ['Blend the eggs, egg whites and protein powder until smooth.', 'Cook thin crepes in a non-stick pan, about one minute on each side.', 'Fill with yogurt and berries, then top with almond butter.'] },
@@ -107,7 +107,7 @@ export const NEWS = [
   { icon: 'talk', t: 'New message from Taylor', s: "Love it. Squats are at 105 lb today. If set 3 moves fast, you've earned 110 on the last set.", w: '2 hours ago', go: 'chat', fresh: true },
   { icon: 'clipboard', t: 'Check-in form assigned', s: 'Weekly check-in', w: '3 hours ago', go: 'form', fresh: true },
   { icon: 'cup', t: 'Badge unlocked', s: 'Semi Strength', w: '3 days ago', go: 'badges' },
-  { icon: 'bowl', t: 'Nutrition goal updated', s: 'Your nutrition goal is now 1,820 cal, 140 g protein, 170 g carbs, 65 g fat.', w: '1 week ago', go: 'nutrition' },
+  { icon: 'bowl', t: 'Nutrition goal updated', s: 'Your nutrition goal is now 1,825 cal, 140 g protein, 170 g carbs, 65 g fat.', w: '1 week ago', go: 'nutrition' },
   { icon: 'calendar-i', t: 'New program assigned', s: 'Strong & Lean has been assigned to you.', w: '7 weeks ago', go: 'calendar' },
 ];
 

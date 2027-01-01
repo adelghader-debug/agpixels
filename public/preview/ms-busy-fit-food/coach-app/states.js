@@ -5,7 +5,8 @@ import { screen, paint, on, b_, l_, i_, ico, field, wheel, spin, busy, none, Z, 
 import { openChat, chat } from './inbox.js';
 import { openDay, openClient } from './client.js';
 const G = {}; const wipe = () => Object.assign(G, { why: '', m: '', p: '', p2: '', err: '', sent: '', n: '', studio: 'Ms Busy Fit' }); RESET.push(wipe); wipe();
-const gate = (id, label, d) => screen(id, label, { cls: 'gate', ...d }), mark = '<div class="brand"><img src="img/disc-now.webp" alt=""><b>Ms Busy Fit</b></div>', er = () => (G.err ? `<p class="red er">${G.err}</p>` : ''), to = (id) => { G.err = ''; G.sent = ''; G.p = ''; G.p2 = ''; S.trail = []; go(id); S.trail = []; };
+// the logo and the plates stand on the wall, the heading and the form on the floor, as on the client side
+const gate = (id, label, d) => screen(id, label, { cls: 'gate', ...d, wall: () => { const w = d.wall(); return w.startsWith(mark) ? mark : w; }, floor: () => { const w = d.wall(); return (w.startsWith(mark) ? w.slice(mark.length) : '') + d.floor(); } }), mark = '<div class="brand"><img class="logo" src="img/logo.png" alt="Ms Busy Fit"><span class="two-pl" aria-hidden="true"><img class="reflect" src="img/d164-lit.webp" alt=""><img class="reflect" src="img/d164-now.webp" alt=""></span></div>', er = () => (G.err ? `<p class="red er">${G.err}</p>` : ''), to = (id) => { G.err = ''; G.sent = ''; G.p = ''; G.p2 = ''; S.trail = []; go(id); S.trail = []; };
 export const out = () => { G.why = ''; to('signin'); };
 export const openBooks = () => go('books');
 const home = () => { S.trail = []; go('home'); };

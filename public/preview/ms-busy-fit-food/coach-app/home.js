@@ -21,7 +21,7 @@ RESET.push(() => { NEWS.splice(0, NEWS.length,
 const news = (x, end = '') => `<button class="row nw${x.un ? ' un' : ''}" ${on(() => { if (!x.chat) x.un = false; close(); x.go(); })}>${ico(KIND[x.k])}<span class="tx"><b>${x.t}</b><small>${x.s}</small><small class="ago">${x.ago} ago</small></span>${x.un ? '<i class="undot"></i>' : ''}${end}</button>`;
 export const fresh_ = () => (Z.news === 'empty' ? [] : NEWS).filter((x) => x.un).length;
 export function bell() { win(() => { const u = NEWS.filter((x) => x.un), e = NEWS.filter((x) => !x.un); return `${wtop('Notifications')}${Z.news === 'load' ? sk(4) : Z.news === 'empty' ? none("You're all caught up", 'New assignments and messages will show up here.') : `${u.length ? `<h3>New</h3><div class="lines">${u.map((x) => news(x)).join('')}</div>` : ''}${e.length ? `<h3>Earlier</h3><div class="lines">${e.map((x) => news(x)).join('')}</div>` : ''}`}`; }, { tall: true, done: 1 }); BELL = true; }
-let BELL = false; export const shutBell = () => { if (BELL) { if (Z.read) { BELL = false; bad("Couldn't mark notifications read. Check your connection and try again."); return; } NEWS.forEach((x) => { if (!x.chat) x.un = false; }); BELL = false; paint(); } };
+let BELL = false; export const shutBell = () => { if (BELL) { if (Z.read) { BELL = false; bad("Couldn't mark notifications read. Check your connection and try again.", () => { BELL = true; shutBell(); }); return; } NEWS.forEach((x) => { if (!x.chat) x.un = false; }); BELL = false; paint(); } };
 new MutationObserver(() => { if (BELL && !$('#app').classList.contains('ask')) shutBell(); }).observe($('#app'), { attributes: true, attributeFilter: ['class'] });
 
 screen('home', 'Home', {

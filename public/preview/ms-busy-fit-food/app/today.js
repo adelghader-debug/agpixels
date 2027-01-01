@@ -31,13 +31,13 @@ export function about(d) { if (d.is === 'rest') return `${d.day}, nothing planne
 function acts(d, i) { const plan = `data-act="plan" data-x="${i}"`; if (d.is === 'today') return btn('w', 'Start workout', 'data-act="start"') + btn('g', 'See exercises', plan); if (d.is === 'done') return btn('w', 'See summary', `data-open="record" data-x="${i}"`) + (d.list ? btn('g', 'See exercises', plan) : ''); if (d.is === 'next') return (d.list ? btn('w', 'See exercises', plan) : '') + btn(d.list ? 'g' : 'w', 'Reschedule', `data-open="shift" data-x="2026-12-${d.date}"`); return btn('g', 'Open calendar', 'data-go="calendar"'); }
 export function day(i, quiet) {
   if (i === T.day && !quiet) return; const way = i > T.day ? 1 : -1, d = WEEK[i], h = $('h1', v), s = $('.say .sub', v), a = $('.acts', v); T.day = i;
-  $$('.days button', v).forEach((b, n) => press(b, n === i)); h.innerHTML = d.head.join('<br>'); s.textContent = about(d); a.innerHTML = acts(d, i); if (quiet) return; buzz(); bar.show(weekOn());
+  $$('.days button', v).forEach((b, n) => press(b, n === i)); h.textContent = d.head.join(' '); s.textContent = about(d); a.innerHTML = acts(d, i); if (quiet) return; buzz(); bar.show(weekOn());
   [h, s].forEach((e) => move(e, [{ opacity: 0.25, transform: `translate3d(${way * 16}px,0,0)` }, { opacity: 1, transform: 'none' }], 320)); move(a, [{ opacity: 0.25 }, { opacity: 1 }], 260);
 }
 { const el = $('.days', v); scrub(el, (e) => { const r = el.getBoundingClientRect(); day(clamp(Math.floor((e.clientX - r.left) / r.width * 7), 0, 6)); }); el.addEventListener('click', (e) => { const b = e.target.closest('[data-day]'); if (b) day(+b.dataset.day); }); }
 // the bar takes the room it needs, and less on a low phone so that the day stays in sight
 export function place(still) {
-  const slot = $('.slot', v), above = slot.offsetTop, s = Math.min(S.k, Math.max(0.6 * S.k, (S.H - above - 12 - 238) / 164)); slot.style.height = `${Math.round(164 * s + 12)}px`; $('.days', v).style.setProperty('--up', `${Math.round(164 * s + 6)}px`);
+  const slot = $('.slot', v), above = slot.offsetTop, s = clamp((S.H - above - 12 - 408) / 164, 0.46 * S.k, 0.68 * S.k) * (WEEK[T.day].is === 'done' && WEEK[T.day].date === 17 ? 0.8 : 1); slot.style.height = `${Math.round(164 * s + 12)}px`; $('.days', v).style.setProperty('--up', `${Math.round(164 * s + 6)}px`);
   stand({ edge: above + Math.round(164 * s + 12), s, big: 164, still }); bar.show(weekOn(), { still: still || !S.live });
 }
 SHOW.today = ({ still }) => { carry('today'); place(still); };

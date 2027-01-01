@@ -30,7 +30,7 @@ export function roll(el, text, up) { if (el.textContent === String(text)) return
 let turn = 0; export const fresh = (el) => el.style.setProperty('--turn', ++turn);
 export const anim = (el, frames, o) => { const a = el.animate(frames, o); ['finish', 'cancel'].forEach((n) => a.addEventListener(n, () => fresh(el))); return a; };
 export const move = (el, frames, o) => { if (el && !calm.matches) return anim(el, frames, typeof o === 'number' ? { duration: o, easing: EASE } : { easing: EASE, ...o }); };
-let toastT; export function toast(t, bad) { const e = $('.toast'); e.textContent = t; e.classList.remove('act'); e.classList.toggle('bad', !!bad); if (bad) buzz([10, 60, 10]); e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), bad ? 4000 : 2500); }
+let toastT; export function toast(t, bad) { HOOK.toast?.(bad); const e = $('.toast'); e.textContent = t; e.classList.remove('act'); e.classList.toggle('bad', !!bad); if (bad) buzz([10, 60, 10]); e.classList.add('on'); clearTimeout(toastT); if (!bad) toastT = setTimeout(() => e.classList.remove('on'), 2500); }
 export const hush = () => $('.toast').classList.remove('on');
 // a message that can be taken back for five seconds
 export function undo(t, fn, more) { const e = $('.toast'); toast(t); e.classList.add('act'); const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = () => { hush(); fn(); }; e.append(b); if (more) { const m = document.createElement('button'); [m.textContent] = more; m.onclick = () => { hush(); more[1](); }; e.append(m); } clearTimeout(toastT); toastT = setTimeout(hush, 5000); }

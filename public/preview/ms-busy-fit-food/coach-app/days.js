@@ -4,7 +4,7 @@ import { MEALS, LISTS } from './data.js';
 import { NOW, plus, dat, gap, WD, MON } from './cal.js';
 import { RESET } from './core.js';
 const seed = (t) => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
-export const GOALS = { kcal: 1820, p: 140, c: 170, f: 65, steps: 8000, water: 3 };
+export const GOALS = { kcal: 1825, p: 140, c: 170, f: 65, steps: 8000, water: 3 };
 const MENU = [['acai', 'steak', 'smoothie', 'stirfry'], ['crepes', 'poke', 'smoothie', 'salmon'], ['acai', 'stirfry', 'smoothie', 'chicken'], ['crepes', 'poke', 'smoothie', 'chicken'], ['acai', 'steak', 'smoothie', 'salmon'], ['crepes', 'salmon', 'smoothie', 'stirfry'], ['acai', 'poke', 'smoothie', 'steak']];
 export const SLOT = ['Breakfast', 'Lunch', 'Snack', 'Dinner'], TIMES = ['8:10 AM', '12:41 PM', '3:55 PM', '7:20 PM'], menu = (d) => MENU[(dat(d).getDay() + 6) % 7];
 const PLANW = [['upper', 'Upper Body Sculpt', 45], ['walk', 'Incline Walk', 30], null, ['lower', 'Lower Body Strength', 50], ['full', 'Full Body Power', 40], ['walk', 'Incline Walk', 30], null];

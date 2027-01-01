@@ -3,7 +3,7 @@ import { MEALS, SLOTNAMES } from './data.js';
 import { $, $$ } from './stage.js';
 import { S, ACT, OPEN, SHOW, RESET, changed, view, go, back, backBar, icon, btn, press, only, pills, head, row, pic, go_, ask, shut, sheet, fmt, clamp, buzz, move, toast, undo, safe, roll } from './core.js';
 import { food, find, makeFood, OWN, UNIT, half } from './foods.js';
-import { L, TODAY, plan, slotNames, info, goal, onPlan, ofFood, ofMeal, ofMine, ofQuick, add, dayLog, get, eaten, total, perServing, short } from './log.js';
+import { L, TODAY, plan, slotNames, info, goal, onPlan, ofFood, ofMeal, ofMine, ofQuick, add, dayLog, get, eaten, total, perServing, short, byTime } from './log.js';
 import { thumb, sure, said, outOf } from './food.js';
 import { line, nameOf } from './diary.js';
 export const A = { slot: 'Breakfast', tray: [], tab: 'Recent', q: '', kind: 'All', type: 'All', to: 'log', photo: null, rep: null, did: [] };
@@ -20,7 +20,7 @@ const key = (x) => x.food || (x.meal ? `m:${x.meal}` : `my:${x.mine}`), many = (
 const mineList = () => L.mine.map((m, i) => (m.gone ? '' : `my:${i}`)).filter(Boolean).reverse();
 const one = (k) => {
   const x = pick(k), f = x.food && food(k), n = many(k), pic_ = x.meal ? thumb(x.meal) : x.mine !== undefined && L.mine[x.mine].photo ? thumb(L.mine[x.mine].photo) : '', own = x.mine !== undefined;
-  return `<div class="row fd"><button class="hit" data-open="food" data-x="${k}">${pic_}<span class="tx"><b>${safe(x.name)}${(f && f.ok) || (x.meal && !x.meal.startsWith('my:')) ? seal : ''}</b><small>${f?.brand ? `${safe(f.brand)}, ` : f?.own ? 'Your food, ' : ''}${x.at}, ${fmt(x.kcal)} cal</small><small class="pcf">${own && A.tab === 'My meals' ? L.mine[x.mine].items.map((i) => safe(i.name)).join(', ') : `${x.p} p, ${x.c} c, ${x.f} f${L.fibre && own ? `, ${x.fib} fibre` : ''}`}</small></span></button><button class="rb${n ? ' has' : ''}" data-act="plus" data-x="${k}" aria-label="Add ${safe(x.name)}${n ? `, ${half(n)} ${L.once ? 'logged' : 'in the tray'}` : ''}">${n ? half(n) : icon('plus')}</button></div>`;
+  return `<div class="row fd"><button class="hit" data-open="food" data-x="${k}">${pic_}<span class="tx"><b>${safe(x.name)}${(f && f.ok) || (x.meal && !x.meal.startsWith('my:')) ? seal : ''}</b><small>${f?.brand ? `${safe(f.brand)}, ` : f?.own ? 'Your food, ' : ''}${x.at}, ${fmt(x.kcal)} cal</small><small class="pcf">${own && A.tab === 'My meals' ? L.mine[x.mine].items.map((i) => safe(i.name)).join(', ') : `${x.p} p, ${x.c} c, ${x.f} f${L.fibre && own ? `, ${x.fib} fibre` : ''}`}</small></span></button>${n ? `<span class="pmn" role="group" aria-label="${safe(x.name)}"><button class="rb" data-act="less" data-x="${k}" aria-label="One less, ${safe(x.name)}">${icon(n <= 1 ? 'x' : 'minus')}</button><b aria-live="polite" aria-label="${half(n)} ${L.once ? 'logged' : 'in the tray'}">${half(n)}</b>` : ''}<button class="rb" data-act="plus" data-x="${k}" aria-label="Add ${n ? 'one more, ' : ''}${safe(x.name)}">${icon('plus')}</button>${n ? '</span>' : ''}</div>`;
 };
 const list = (l) => (l.length ? `<div class="panel">${l.map(one).join('')}</div>` : ''), quick = () => (A.rep ? '' : `<button class="row more solo" data-open="quick">${icon('bolt')}<span class="tx"><b>Quick add calories</b><small>For a restaurant meal, or when nothing fits</small></span>${go_}</button>`);
 const names = () => { const o = new Map(); plan().days.flat().forEach((s) => { if (!o.has(s.name)) o.set(s.name, new Set()); s.groups.flat().forEach((c) => o.get(s.name).add(c.k)); }); return [...o]; };
@@ -44,6 +44,9 @@ function tray() {
   const l = L.once ? A.did : A.tray, t = total(l), n = l.length; foot.hidden = !n; v.classList.toggle('bare', !n); if (!n) return;
   $('.tray', foot).innerHTML = L.once ? `<span class="tx"><b>${n} logged in ${low(A.slot)}</b><small>${fmt(t.kcal)} cal</small></span>${btn('g', 'Undo', 'data-act="unonce"')}${btn('w', 'Done', 'data-act="back"')}` : `<button class="hit" data-open="tray"><span class="tx"><b>${n} ${n === 1 ? 'item' : 'items'}</b><small>${fmt(t.kcal)} cal${icon('up')}</small></span></button>${btn('w', A.to === 'meal' ? 'Add to meal' : `Add to ${low(A.slot)}`, 'data-act="savetray"')}`;
 }
+// the same food in another amount
+const sized = (x, n) => ({ ...(x.food ? ofFood(x.slot, x.food, x.s, n, x.oil, { mix: x.mix }) : x.meal ? ofMeal(x.slot, x.meal, n, { on: x.on }) : ofMine(x.slot, x.mine, n)), id: x.id }), byOne = (x) => !x.quick && !x.g_ && x.s !== -1 && !(x.g && !x.food);
+function fewer(x, l) { if (byOne(x) && x.n > 1) Object.assign(x, sized(x, x.n - 1)); else { l.splice(l.indexOf(x), 1); if (l === A.did) L.log[L.day] = dayLog().filter((y) => y !== x); } if (l === A.did) changed(); }
 const same = (x) => (t) => t.food === x.food && t.s === x.s && t.oil === x.oil && `${t.mix}` === `${x.mix}`;
 // where a picked food goes: into the place of another one, straight into the diary, or into the tray
 const put = (x) => {
@@ -53,17 +56,18 @@ const put = (x) => {
 };
 input.addEventListener('input', (e) => { A.q = e.target.value; draw(); });
 SHOW.add = () => { input.value = A.q; draw(); };
-// the meal that fits the time of day: 9:41 is breakfast
-export const byTime = () => { const l = slotNames(TODAY); return L.night ? l.at(-1) : l.find((n) => /break|brunch/i.test(n)) || l[0]; };
+export { byTime };
 OPEN.add = (x) => { fresh(); if (S.view !== 'nutrition' || L.day > TODAY) L.day = TODAY; A.slot = x || byTime(); shut(); go('add'); };
 const log = (l, slot) => { const day = L.day; l.forEach((x) => { x.slot = slot; if (A.photo) x.photo = A.photo; }); add(l, day); A.tray = []; if (S.view === 'add') back(); changed(); said(`${l.length === 1 ? l[0].name : `${l.length} items`} added to ${slot.toLowerCase()}`, () => { L.log[day] = L.log[day].filter((x) => !l.includes(x)); changed(); }); };
 Object.assign(ACT, {
   tabof: (x) => { A.tab = x; draw(); buzz(); }, kindof: (x) => { A.kind = x; draw(); buzz(); }, rtype: (x) => { A.type = x; draw(); buzz(); }, clearq: () => { A.q = input.value = ''; draw(); input.focus({ preventScroll: true }); }, nightly: () => { L.day = L.day === TODAY ? TODAY - 1 : TODAY; if (!slotNames().includes(A.slot)) A.slot = slotNames().at(-1); draw(); buzz(); },
   plus: (x) => { if (x.startsWith('my:') && !A.rep) { OPEN.food(x); return; } put(pick(x)); buzz(18); },                    // her own meal asks how many servings
+  // one less of the food she added last; at the last one it goes out again
+  less: (x) => { const l = L.once && A.to === 'log' ? A.did : A.tray, t = [...l].reverse().find((q) => key(q) === x); if (t) fewer(t, l); draw(); buzz(); }, trayset: (x) => { const [i, by] = x.split('|').map(Number), t = A.tray.find((q) => q.id === i); if (by < 0) fewer(t, A.tray); else Object.assign(t, sized(t, t.n + 1)); draw(); if (A.tray.length) OPEN.tray(); else shut(); buzz(); },
   savetray: () => { if (A.to === 'meal') { K.items.push(...A.tray); A.tray = []; back(); return; } log(A.tray, A.slot); }, unonce: () => { const x = A.did.pop(); L.log[L.day] = dayLog().filter((y) => y !== x); changed(); draw(); },
   untray: (x) => { A.tray = A.tray.filter((t) => t.id !== +x); draw(); if (A.tray.length) OPEN.tray(); else shut(); }, slotof: (x) => { A.slot = x; A.tray.forEach((t) => { t.slot = x; }); shut(); draw(); },
 });
-OPEN.tray = () => ask(`<h2>In the tray</h2><p class="mut">Nothing is logged until you add it.</p><div class="lines">${A.tray.map((x) => `<div class="row">${line(x)}<button class="ib flat" data-act="untray" data-x="${x.id}" aria-label="Remove ${safe(x.name)}">${icon('x')}</button></div>`).join('')}</div>${btn('w xl', 'Close', 'data-act="shut"')}`);
+OPEN.tray = () => ask(`<h2>In the tray</h2><p class="mut">Nothing is logged until you add it.</p><div class="lines">${A.tray.map((x) => `<div class="row">${line(x)}${byOne(x) ? `<span class="pmn" role="group" aria-label="${safe(x.name)}"><button class="rb" data-act="trayset" data-x="${x.id}|-1" aria-label="${x.n > 1 ? 'One less' : 'Remove'}, ${safe(x.name)}">${icon(x.n > 1 ? 'minus' : 'x')}</button><b>${half(x.n)}</b><button class="rb" data-act="trayset" data-x="${x.id}|1" aria-label="One more, ${safe(x.name)}">${icon('plus')}</button></span>` : `<button class="ib flat" data-act="untray" data-x="${x.id}" aria-label="Remove ${safe(x.name)}">${icon('x')}</button>`}</div>`).join('')}</div>${btn('w xl', 'Close', 'data-act="shut"')}`);
 OPEN.whichmeal = () => { if (A.to === 'meal') return; ask(`<h2>Add to</h2><div class="picks top">${slotNames().map((n) => `<button data-act="slotof" data-x="${safe(n)}" aria-pressed="${n === A.slot}">${safe(n)}<i class="cb rd">${icon('check')}</i></button>`).join('')}</div>`); };
 OPEN.replace = (x) => { const guess = E.guess, old = E.old; shut(); fresh(); A.slot = old.slot; A.rep = { old, guess }; go('add'); };
 
@@ -72,9 +76,10 @@ const E = {};
 const kk = () => E.k.slice(E.k.startsWith('m:') ? 2 : 0), isMeal = () => !food(E.k), gram = () => E.s === -1;
 const now = () => { if (!isMeal()) return ofFood(E.slot, E.k, E.s, E.n, E.oil, { mix: E.mix }); const n = gram() ? E.n / info(kk()).g : E.n, o = gram() ? { g: Math.round(E.n) } : {}; return E.k.startsWith('m:') ? ofMeal(E.slot, kk(), n, o) : ofMine(E.slot, +E.k.slice(3), n, o); };
 const step = () => (gram() ? (UNIT.oz ? 14.175 : 5) : 0.5);
-function live(way = 0) {
-  const x = now(), left = goal(L.day).kcal - Math.round(eaten(L.day).kcal - (E.old && !E.guess ? E.old.kcal : 0) + x.kcal); roll($('.step span', sheet), gram() ? `${UNIT.num(E.n)}` : half(E.n), way > 0); $('.eq b', sheet).textContent = fmt(x.kcal); ['p', 'c', 'f'].forEach((k) => { $(`[data-n=${k}]`, sheet).textContent = x[k]; }); const fb = $('[data-fb]', sheet); if (fb) fb.textContent = `${x.fib} g fibre`;
-  const e = $('[data-after]', sheet); if (e) e.textContent = L.plan === 'none' ? 'Your coach has not set a target yet' : left >= 0 ? `${fmt(left)} cal left for the day after this` : `${fmt(-left)} cal over for the day after this`; $('[data-serv]', sheet).textContent = gram() ? UNIT.name() : unit(); $$('.step .rb', sheet)[0].setAttribute('aria-disabled', E.n <= step()); $$('[data-act=halfs]', sheet).forEach((b) => press(b, !gram() && +b.dataset.x === E.n));
+function live(way = 0) { const box = $('.step .num', sheet); if (box) box.replaceWith(document.createElement('span')); roll($('.step span', sheet), gram() ? `${UNIT.num(E.n)}` : half(E.n), way > 0); figures(); }
+function figures() {
+  const x = now(), left = goal(L.day).kcal - Math.round(eaten(L.day).kcal - (E.old && !E.guess ? E.old.kcal : 0) + x.kcal); $('.eq b', sheet).textContent = fmt(x.kcal); ['p', 'c', 'f'].forEach((k) => { $(`[data-n=${k}]`, sheet).textContent = x[k]; }); const fb = $('[data-fb]', sheet); if (fb) fb.textContent = `${x.fib} g fibre`;
+  const e = $('[data-after]', sheet); if (e) e.textContent = L.plan === 'none' ? 'Your coach has not set a target yet' : left >= 0 ? `${fmt(left)} cal left for the day after this` : `${fmt(-left)} cal over for the day after this`; $('[data-serv]', sheet).textContent = gram() ? UNIT.name() : unit(); $$('.step .rb', sheet)[0].setAttribute('aria-disabled', E.n <= step()); $$('[data-act=halfs]', sheet).forEach((b) => press(b, !gram() && +b.dataset.x === E.n)); const hf = $('.halfs', sheet); if (hf) hf.hidden = gram(); const ty = $('.typed', sheet); if (ty) ty.setAttribute('aria-label', `${$('.typed', sheet).textContent} ${$('[data-serv]', sheet).textContent}. Tap to type the amount`);
 }
 const unit = () => { if (isMeal()) return E.n > 1 ? 'servings' : 'serving'; const l = food(E.k).srv[E.s].label; return l === 'Restaurant portion' ? (E.n > 1 ? 'portions' : 'portion') : l; };
 const grams = () => ['-1', UNIT.oz ? 'Ounces' : 'Grams'];
@@ -83,8 +88,8 @@ function amount() {
   ask(`${shot ? `<div class="photo low"><img src="img/f-${shot}.webp" alt=""></div>` : ''}<div class="ttl"><h2>${safe(x.name)}</h2>${old ? '' : `<button class="ib star" data-act="star" aria-pressed="${star}" aria-label="Favourite">${icon('star')}</button>`}</div><p class="mut">${f ? (f.own ? 'Your own food. Your coach checks the numbers' : f.ok ? `${seal}Checked by your coaches` : f.brand ? `${f.brand}, from the barcode` : 'From the food database') : mine ? 'Your own meal' : `${seal}From your coach's recipes`}</p>
     ${old && !old.on ? `<button class="lk repb" data-open="replace">${E.guess ? 'Not right? Change the food' : 'Change the food'}</button>` : ''}
     ${f ? pills([...f.srv.map((s, i) => [`${i}`, s.label === '100 g' || f.own ? s.label : `${s.label[0].toUpperCase()}${s.label.slice(1)}, ${UNIT.say(s.g)}`]), ...(f.nog ? [] : [grams()])], [`${E.s}`], 'serving', 'Serving') : pills([['0', 'Servings'], grams()], [`${E.s}`], 'serving', 'Serving')}
-    <div class="step"><button class="rb" data-act="much" data-x="-1" aria-label="Less">${icon('minus')}</button><output><span></span><small data-serv></small></output><button class="rb" data-act="much" data-x="1" aria-label="More">${icon('plus')}</button></div>
-    ${mine ? `<div class="halfs">${pills([['0.5', '½'], ['1', '1'], ['1.5', '1½'], ['2', '2']], [], 'halfs', 'Servings')}</div>` : ''}
+    <div class="step"><button class="rb" data-act="much" data-x="-1" aria-label="Less">${icon('minus')}</button><output><button class="typed" data-act="typeit" aria-label="Type the amount"><span></span></button><small data-serv></small></output><button class="rb" data-act="much" data-x="1" aria-label="More">${icon('plus')}</button></div>
+    <p class="mut mid tapit">Tap the number to type it</p><div class="halfs">${pills([['0.5', '½'], ['1', '1'], ['1.5', '1½'], ['2', '2']], [], 'halfs', 'Servings')}</div>
     <div class="eq"><p><b></b>cal</p>${[['p', 'protein'], ['c', 'carbs'], ['f', 'fat']].map(([k, t]) => `<p><b data-n="${k}"></b>g ${t}</p>`).join('')}</div>${L.fibre ? '<p class="mut mid fb" data-fb></p>' : ''}
     ${(f?.mix || []).map((q, i) => `<h3>${q.t}</h3>${pills(q.l.map(([t], j) => [`${i}|${j}`, t]), [`${i}|${E.mix[i]}`], 'mixit', q.t)}`).join('')}
     ${f?.oil ? `<h3>Extra oil or ghee</h3>${pills([['none', 'None'], ['tsp', '1 tsp'], ['tbsp', '1 tbsp']], [E.oil], 'oil', 'Extra oil or ghee')}` : ''}
@@ -98,9 +103,15 @@ OPEN.item = (x) => { const e = get(+x); if (e.quick) { OPEN.quick(e); return; } 
 let how = '';
 Object.assign(ACT, {
   serving: (x, b) => { const per = isMeal() ? info(kk()).g : 0, g = gram() ? E.n : isMeal() ? per * E.n : food(E.k).srv[E.s].g * E.n; E.s = +x; E.n = gram() ? Math.round(g) : 1; only(b); live(); buzz(); }, much: (x) => { E.n = gram() ? clamp(E.n + step() * x, step(), 2000) : clamp(E.n + 0.5 * x, 0.5, 40); live(+x); buzz(); }, halfs: (x) => { E.s = 0; E.n = +x; $$('[data-act=serving]', sheet).forEach((b) => press(b, b.dataset.x === '0')); live(); buzz(); }, oil: (x, b) => { E.oil = x; only(b); live(); buzz(); }, mixit: (x, b) => { const [i, j] = x.split('|').map(Number); E.mix[i] = j; only(b); live(); buzz(); }, eslot: (x, b) => { E.slot = A.slot = x; only(b); const s = $('[data-sl]', sheet); if (s) s.textContent = x.toLowerCase(); buzz(); },
+  // type the amount: a comma works too, and nothing below one gram or a quarter of a serving
+  typeit: () => { const s = $('.step .typed span', sheet); if (!s) return; const i = document.createElement('input'); i.type = 'text'; i.inputMode = 'decimal'; i.className = 'num'; i.autocomplete = 'off'; i.setAttribute('aria-label', gram() ? `Amount in ${UNIT.oz ? 'ounces' : 'grams'}` : 'Number of servings'); i.value = gram() ? UNIT.num(E.n) : +E.n.toFixed(2); const keep_ = E.n; s.replaceWith(i); i.focus({ preventScroll: true }); i.select();
+    const use = () => { const q = parseFloat(i.value.replace(',', '.').replace(/[^\d.]/g, '')); E.n = !q ? keep_ : gram() ? clamp(UNIT.oz ? q * 28.35 : Math.round(q), 1, 2000) : clamp(Math.round(q * 100) / 100, 0.25, 40); }; i.addEventListener('input', () => { use(); figures(); }); i.addEventListener('blur', () => { if (!i.isConnected) return; use(); live(); }); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); i.blur(); } }); },
   star: (x, b) => { if (L.fav.has(E.k)) L.fav.delete(E.k); else L.fav.add(E.k); press(b, L.fav.has(E.k)); toast(L.fav.has(E.k) ? 'Added to favourites' : 'Taken off favourites'); }, wrong: () => { toast('Sent. Your coach checks the numbers.'); },
   takeit: (x) => { how = x; const e = now(); if (e.kcal > 3000) sure(e.name, e.at, e.kcal, surely, amount); else surely(); },
 });
+// holding plus or minus runs, and runs faster the longer she holds
+{ let t, n = 0; const stop = () => { clearTimeout(t); t = null; }; sheet.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-act=much]'); stop(); n = 0; if (!b) return; const run = () => { n += 1; if (!b.isConnected) return; for (let i = 0; i < (gram() && n > 24 ? 4 : gram() && n > 10 ? 2 : 1); i++) ACT.much(b.dataset.x); t = setTimeout(run, n > 6 ? 70 : 130); }; t = setTimeout(run, 420); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((k) => addEventListener(k, stop)); sheet.addEventListener('click', (e) => { if (n && e.target.closest('[data-act=much]')) { e.stopPropagation(); e.preventDefault(); } n = 0; }, true); }
 function surely() {
   const x = now(); shut(); buzz(18); if (E.old) { const on = E.old.on; Object.assign(E.old, x, { id: E.old.id, on, name: x.name }); E.old.changed = on ? outOf(E.old, L.day) : undefined; if (!x.g && !x.food) delete E.old.g; if (E.guess) seen(); else { changed(); toast('Saved'); } return; }
   if (how === 'now' && A.to === 'log' && !A.rep) { log([x], E.slot); return; } if (S.view === 'add') put(x); else { const p = A.photo; fresh(); A.photo = p; A.slot = E.slot; A.tray = [x]; go('add'); }
