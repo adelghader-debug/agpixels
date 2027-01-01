@@ -91,7 +91,7 @@ export const LIST = [
     ['share', 'Share a food', 'She picks the group. It stands in that chat and counts as a post.', () => { lunchOn(); tab('nutrition'); OPEN.sharefood(dayLog().find((x) => x.meal).id); }, [136, 137]],
     ['shared', 'The shared food in the group', 'Her circle sees the meal with its numbers.', () => { lunchOn(); tab('nutrition'); OPEN.sharefood(dayLog().find((x) => x.meal).id); ACT.shareto('December Reps'); ACT.chatwith('December Reps'); }, [136]],
     ['progress', 'Progress', 'Average calories and protein, the target of every single day, and her weight beside it.', () => tab('progress', '[data-nut]'), [141]],
-    ['calendar', 'Calendar', 'Food, habits and workouts in one month. The words below say what fills a dot.', () => { calOn('2026-12-14'); at('calendar', 0); }, [142, 143, 355, 357]],
+    ['calendar', 'Calendar', 'Workouts are circles, food is the white dot, habits the pink one. "What the marks mean" explains each mark.', () => { calOn('2026-12-14'); at('calendar', 0); }, [142, 143, 355, 357]],
     ['calday', 'The food of a day', 'Every planned meal with its calories, and the totals.', () => { calOn('2026-12-19'); at('calendar', '.pick'); }, [68, 69]],
     ['oldfood', 'A day from last month', 'Days older than a week still open their numbers.', () => { tab('calendar'); OPEN.oldfood('2026-12-03'); }, [140]],
     ['race', 'Challenge', 'Today\'s points from food and shared meals, and the four limits. Her total changes at once.', () => { wholeDay(); L.done.add(TODAY); L.shared = 1; see('race', '[data-pt]'); }, [134, 135]],
